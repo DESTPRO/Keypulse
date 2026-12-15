@@ -1999,9 +1999,300 @@ canvas#arcadeCanvas { width: 100%; height: 100%; display: block; }
   .key-pill { display: none; }
 }
 
+
+/* =========================================================
+   v8 FOCUS MODE: PHONE-OS PREMIUM PILL BANNER + PURE ZERO-GLOW FOCUS
+========================================================= */
+/* Pure zero-distraction focus state while typing: ZERO glow, ZERO animation */
+body.focus-on {
+  background-image: none !important;
+}
+body.focus-on .header.chrome,
+body.focus-on .dock.chrome,
+body.focus-on .footer.chrome {
+  opacity: 0 !important;
+  transform: translateY(-6px);
+  pointer-events: none !important;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+body.focus-on .footer.chrome {
+  transform: translateY(6px);
+}
+body.focus-on .action-bar.chrome {
+  opacity: 0.2;
+  transition: opacity 0.2s ease;
+}
+body.focus-on .action-bar.chrome:hover {
+  opacity: 0.9;
+}
+body.focus-on.typing-active .action-bar.chrome {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+body.focus-on .hud-bar {
+  opacity: 0.65;
+  transition: opacity 0.22s ease;
+}
+body.focus-on.typing-active .hud-bar {
+  opacity: 0.35;
+}
+body.focus-on #caret {
+  box-shadow: none !important;
+}
+body.focus-on #caretTrail {
+  display: none !important;
+}
+
+/* Minimal Flat Exit Pill (Appears quietly AFTER top banner tucks away) */
+.focus-pill {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-14px);
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 7px 5px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border-2);
+  font-family: var(--type-font);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--dim);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+body.focus-on:not(.focus-banner-showing) .focus-pill {
+  opacity: 0.72;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+body.focus-on.typing-active:not(.focus-banner-showing) .focus-pill {
+  opacity: 0.16;
+}
+body.focus-on .focus-pill:hover,
+body.focus-on .focus-pill:active {
+  opacity: 0.96 !important;
+}
+.focus-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.focus-pill-state {
+  letter-spacing: 0.9px;
+  color: var(--text);
+}
+.focus-pill-exit {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: var(--type-font);
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+.focus-pill-exit:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+/* =========================================================
+   PREMIUM PHONE-OS FLOATING TOP CAPSULE (Dynamic Island / Game Turbo Style)
+   Drops cleanly from top, expands with subtle glass sheen, then tucks away.
+   Zero full-screen blocking overlay.
+========================================================= */
+.os-focus-banner {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  z-index: 9500;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 6px 14px 6px 8px;
+  border-radius: 999px;
+  background: rgba(14, 18, 27, 0.86);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 12px 34px rgba(0, 0, 0, 0.45),
+    0 2px 8px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(-50%, -64px, 0) scale(0.76);
+  will-change: transform, opacity, max-width;
+}
+[data-theme="daylight"] .os-focus-banner {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow:
+    0 12px 32px rgba(15, 23, 42, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  color: #0f172a;
+}
+
+/* Single soft premium glass shimmer across the pill */
+.os-focus-banner::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -80%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.16) 50%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.os-focus-banner.show {
+  visibility: visible;
+  animation: osPillLifecycle 1.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.os-focus-banner.show::after {
+  animation: osPillSheen 0.85s ease-out 0.24s forwards;
+}
+
+@keyframes osPillLifecycle {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, -58px, 0) scale(0.72);
+  }
+  16% {
+    opacity: 1;
+    transform: translate3d(-50%, 3px, 0) scale(1.02);
+  }
+  24% {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+  82% {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -44px, 0) scale(0.84);
+    visibility: hidden;
+  }
+}
+
+@keyframes osPillSheen {
+  0%   { left: -70%; opacity: 0; }
+  20%  { opacity: 1; }
+  100% { left: 140%; opacity: 0; }
+}
+
+.os-fb-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 48%, transparent);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.os-fb-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.os-focus-banner.show .os-fb-icon svg {
+  animation: osIconPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.12s both;
+}
+@keyframes osIconPop {
+  0%   { transform: scale(0.45); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.os-fb-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.18;
+  padding-right: 4px;
+}
+.os-fb-title {
+  font-family: var(--ui-font);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: -0.15px;
+}
+.os-fb-sub {
+  font-family: var(--ui-font);
+  font-size: 0.66rem;
+  font-weight: 500;
+  color: var(--dim);
+  margin-top: 1px;
+}
+
+.os-fb-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--type-font);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  padding: 4px 8px;
+  border-radius: 999px;
+  margin-left: 2px;
+}
+.os-fb-status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
 </style>
 </head>
 <body data-theme="emerald">
+
+<!-- PHONE-OS PREMIUM TOP PILL BANNER (1-SHOT, ZERO FULLSCREEN OVERLAY) -->
+<div class="os-focus-banner" id="osFocusBanner" role="status" aria-live="polite" aria-hidden="true">
+  <div class="os-fb-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"></circle>
+      <circle cx="12" cy="12" r="3"></circle>
+    </svg>
+  </div>
+  <div class="os-fb-copy">
+    <span class="os-fb-title" id="osFbTitle">Focus Mode</span>
+    <span class="os-fb-sub" id="osFbSub">Distractions hidden</span>
+  </div>
+  <span class="os-fb-status" id="osFbStatus"><i></i>ON</span>
+</div>
+
+<!-- MINIMAL FLAT FOCUS EXIT PILL -->
+<div class="focus-pill" id="focusPill">
+  <span class="focus-pill-dot"></span>
+  <span class="focus-pill-state">FOCUS</span>
+  <button class="focus-pill-exit" id="btnExitFocusPill" title="Exit Focus Mode (Alt+Z)">Exit</button>
+</div>
 
 <!-- Off-screen input bridge: zero scroll jumps, zero left-edge artifacts -->
 <input type="text" id="typingInput" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" inputmode="text" enterkeyhint="done" aria-label="Typing input">
@@ -2117,6 +2408,13 @@ canvas#arcadeCanvas { width: 100%; height: 100%; display: block; }
             <polygon points="5 3 19 12 5 21 5 3"></polygon>
           </svg>
           <span>Replay</span>
+        </button>
+        <button class="quiet-btn" id="btnFocusQuick" data-help="focus_mode" title="Toggle Focus Mode (Alt+Z)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span id="btnFocusLabel">Focus</span>
         </button>
         <button class="quiet-btn" id="btnSoundQuick" data-help="sound" title="Cycle Key Sound (Alt+S)">Sound: On</button>
         <button class="quiet-btn" id="btnKeyMapQuick" data-help="keymap" style="display:none;" title="Toggle Keyboard Guide (Alt+K)">Key Map</button>
@@ -2719,7 +3017,7 @@ canvas#arcadeCanvas { width: 100%; height: 100%; display: block; }
       </select>
     </div>
     <div class="pref-row">
-      <div><strong>Full Zen Fade</strong><span>Hide all UI while typing</span></div>
+      <div><strong>Focus Mode</strong><span>Clean top pill notification, then 100% pure zero-glow typing</span></div>
       <button class="toggle-chip" id="togZen">Off</button>
     </div>
   </div>
@@ -2883,6 +3181,7 @@ canvas#arcadeCanvas { width: 100%; height: 100%; display: block; }
           <div class="sc-row"><span>Practice / Letters / Exam / Games</span><span class="sc-keys"><span class="kbd">Alt</span>+<span class="kbd">1</span>–<span class="kbd">4</span></span></div>
           <div class="sc-row"><span>Switch EN / हिन्दी</span><span class="sc-keys"><span class="kbd">Alt</span>+<span class="kbd">L</span></span></div>
           <div class="sc-row"><span>Sound / Key Map / History / Cloud</span><span class="sc-keys"><span class="kbd">Alt</span>+<span class="kbd">S</span>/<span class="kbd">K</span>/<span class="kbd">H</span>/<span class="kbd">C</span></span></div>
+          <div class="sc-row"><span>Focus Mode (Pure Zero-Distraction)</span><span class="sc-keys"><span class="kbd">Alt</span>+<span class="kbd">Z</span></span></div>
           <div class="sc-row"><span>Fullscreen Mode Toggle</span><span class="sc-keys"><span class="kbd">Alt</span>+<span class="kbd">F</span></span></div>
           <div class="sc-row"><span>Global Leaderboard / Settings</span><span class="sc-keys"><span class="kbd">Alt</span>+<span class="kbd">B</span> / <span class="kbd">Alt</span>+<span class="kbd">,</span></span></div>
         </div>
@@ -8431,6 +8730,84 @@ window.typingGamesModule = new StudioGamesHost();
   }
 
   /* -------------------------------------------------------
+     FOCUS MODE CONTROLLER (PHONE-OS PREMIUM TOP PILL + PURE FOCUS)
+  ------------------------------------------------------- */
+  const osFocusBanner = $('osFocusBanner');
+  const osFbTitle = $('osFbTitle');
+  const osFbSub = $('osFbSub');
+  const osFbStatus = $('osFbStatus');
+  const btnFocusQuick = $('btnFocusQuick');
+  const btnFocusLabel = $('btnFocusLabel');
+  let focusBannerTimer = null;
+
+  function isFocusVisualActive() {
+    return !!prefs.zenFull && prefs.tab !== 'games' && !state.finished &&
+      !(window.typingGamesModule && window.typingGamesModule.isArenaOpen);
+  }
+
+  function playFocusChime(entering) {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const notes = entering ? [587.33, 880] : [659.25, 440]; // Soft D5->A5 / E5->A4 glass chime
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      const t0 = now + i * 0.065;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0008, t0);
+      g.gain.linearRampToValueAtTime(0.045, t0 + 0.018);
+      g.gain.exponentialRampToValueAtTime(0.0006, t0 + 0.22);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.24);
+    });
+  }
+
+  function showOsFocusBanner(entering) {
+    if (!osFocusBanner) return;
+    clearTimeout(focusBannerTimer);
+    document.body.classList.add('focus-banner-showing');
+
+    if (osFbTitle) osFbTitle.textContent = entering ? 'Focus Mode' : 'Focus Mode Off';
+    if (osFbSub) osFbSub.textContent = entering ? 'Distractions hidden' : 'Standard view restored';
+    if (osFbStatus) osFbStatus.innerHTML = entering ? '<i></i>ON' : 'OFF';
+
+    osFocusBanner.classList.remove('show');
+    void osFocusBanner.offsetWidth;
+    osFocusBanner.classList.add('show');
+
+    if (navigator.vibrate) { try { navigator.vibrate(entering ? 14 : 8); } catch (_) {} }
+
+    focusBannerTimer = setTimeout(() => {
+      osFocusBanner.classList.remove('show');
+      document.body.classList.remove('focus-banner-showing');
+    }, 1780);
+  }
+
+  function syncFocusModeVisuals() {
+    const active = isFocusVisualActive();
+    document.body.classList.toggle('focus-on', active);
+    if (btnFocusQuick) btnFocusQuick.classList.toggle('on', !!prefs.zenFull);
+    if (btnFocusLabel) btnFocusLabel.textContent = prefs.zenFull ? 'Focus: On' : 'Focus';
+  }
+
+  function toggleFocusMode(forceVal = null) {
+    const next = forceVal === null ? !prefs.zenFull : !!forceVal;
+    if (next === !!prefs.zenFull) return;
+    prefs.zenFull = next;
+    savePrefs();
+    document.body.classList.toggle('zen-full', next);
+    syncOptionsModalUI();
+    syncFocusModeVisuals();
+    playFocusChime(next);
+    showOsFocusBanner(next);
+    if (next && prefs.tab !== 'games' && !state.finished) focusTyping();
+  }
+
+  /* -------------------------------------------------------
      LANGUAGE, STAGE & VISUAL KEYBOARD HELPERS
   ------------------------------------------------------- */
   function getStageList() { return prefs.lang === 'hi' ? HI_LETTER_STAGES : EN_LETTER_STAGES; }
@@ -9035,6 +9412,7 @@ window.typingGamesModule = new StudioGamesHost();
     typingSection.style.display = 'none';
     resultsPanel.classList.remove('active');
     gamesHub.classList.add('active');
+    syncFocusModeVisuals();
     renderTopTabs();
     renderControlRow();
     if (window.typingGamesModule) window.typingGamesModule.loadPersistentStats();
@@ -9115,6 +9493,7 @@ window.typingGamesModule = new StudioGamesHost();
       renderTopTabs();
       buildVisualKeyboard();
       refreshLettersFocusStripAndKeyboard();
+      syncFocusModeVisuals();
 
       caret.classList.add('idle');
       caretTrail.style.opacity = '0';
@@ -9488,7 +9867,7 @@ window.typingGamesModule = new StudioGamesHost();
         state.typedWords.pop();
         recordGhostFrame();
         renderActiveWord();
-        refreshLettersFocusStripAndKeyboard();
+            refreshLettersFocusStripAndKeyboard();
         updateCaretTarget(false);
         playKeyTone(false);
       }
@@ -9607,6 +9986,7 @@ window.typingGamesModule = new StudioGamesHost();
       if (k === 'c') { e.preventDefault(); openModal('cloudModal'); return; }
       if (k === 'b') { e.preventDefault(); window.openKeyPulseLeaderboard(); return; }
       if (k === 'f') { e.preventDefault(); if (window.toggleKeyPulseFullscreen) window.toggleKeyPulseFullscreen(); return; }
+      if (k === 'z') { e.preventDefault(); toggleFocusMode(); return; }
       if (k === ',') { e.preventDefault(); openModal('settingsModal'); return; }
       if (k === '/' || k === '?') { e.preventDefault(); openModal('shortcutsModal'); return; }
     }
@@ -10005,6 +10385,7 @@ window.typingGamesModule = new StudioGamesHost();
 
     typingSection.style.display = 'none';
     resultsPanel.classList.add('active');
+    syncFocusModeVisuals();
     updateFooterStats();
     requestAnimationFrame(() => drawPerfChart());
   }
@@ -10206,6 +10587,7 @@ window.typingGamesModule = new StudioGamesHost();
   function applyPrefs() {
     document.body.setAttribute('data-theme', prefs.theme);
     document.body.classList.toggle('zen-full', !!prefs.zenFull);
+    syncFocusModeVisuals();
     document.documentElement.style.setProperty('--type-font', prefs.font);
     document.documentElement.style.setProperty('--type-size', prefs.fontSize);
 
@@ -10326,7 +10708,10 @@ window.typingGamesModule = new StudioGamesHost();
   $('togPunct').onclick = () => { prefs.punctuation = !prefs.punctuation; savePrefs(); syncOptionsModalUI(); renderControlRow(); initSession(); };
   $('togNumbers').onclick = () => { prefs.numbers = !prefs.numbers; savePrefs(); syncOptionsModalUI(); renderControlRow(); initSession(); };
   $('togNoBksp').onclick = () => { prefs.noBackspace = !prefs.noBackspace; savePrefs(); syncOptionsModalUI(); renderControlRow(); initSession(); };
-  $('togZen').onclick = () => { prefs.zenFull = !prefs.zenFull; savePrefs(); applyPrefs(); };
+  $('togZen').onclick = () => toggleFocusMode();
+  if (btnFocusQuick) btnFocusQuick.onclick = () => toggleFocusMode();
+  const exitFocusPillBtn = $('btnExitFocusPill');
+  if (exitFocusPillBtn) exitFocusPillBtn.onclick = () => toggleFocusMode(false);
   $('optPaceQuick').onchange = (e) => { prefs.paceGhostWpm = parseInt(e.target.value, 10) || 0; savePrefs(); applyPrefs(); initSession(); };
   $('optWordCount').onchange = (e) => { prefs.wordCount = parseInt(e.target.value, 10) || 25; savePrefs(); renderControlRow(); if (prefs.practiceSub === 'words') initSession(); };
 
@@ -10593,6 +10978,11 @@ window.typingGamesModule = new StudioGamesHost();
       badge: 'INSTANT REPLAY', title: 'Replay Exact Same Passage', shortcut: 'Alt+R',
       desc: 'Wahi exact same words dobara type karein taki aap apni pichli galti sudhar sakein aur speed beat kar sakein.',
       tip: 'Result screen par sirf "R" dabane se direct Ghost ke sath replay start ho jata hai!'
+    },
+    focus_mode: {
+      badge: 'DEEP FOCUS', title: 'Focus Mode', shortcut: 'Alt+Z',
+      desc: 'On karte hi phone ke Gaming Mode jaisa clean frosted top pill drop hokar activate hota hai — aur uske baad screen par koi glow, animation ya extra menu nahi rehta, sirf pure typing focus!',
+      tip: 'Alt+Z dabakar ya upar ke Exit button se kabhi bhi Focus Mode band kar sakte hain.'
     },
     sound: {
       badge: 'AUDIO FEEDBACK', title: 'Mechanical Key Sound', shortcut: 'Alt+S',
