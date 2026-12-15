@@ -939,7 +939,7 @@ canvas#arcadeCanvas { width: 100%; height: 100%; display: block; }
 #liveCombo { color: #f59e0b; }
 #liveLives { color: #fb7185; }
 .arena-buttons { display: flex; gap: 6px; }
-#pauseGameBtn, #exitGameBtn { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 8px; padding: 6px 11px; color: #fff; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; cursor: pointer; }
+#fsGameBtn, #pauseGameBtn, #exitGameBtn { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 8px; padding: 6px 11px; color: #fff; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; cursor: pointer; }
 #gameInputPromptBar { position: fixed; opacity: 0; pointer-events: none; width: 1px; height: 1px; overflow: hidden; }
 .game-overlay { position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 999999; }
 .countdown-number { font-size: 7rem; font-weight: 800; font-family: 'Sora', sans-serif; color: #00ffcc; text-shadow: 0 0 40px rgba(0, 255, 204, 0.7); }
@@ -1988,9 +1988,13 @@ canvas#arcadeCanvas { width: 100%; height: 100%; display: block; }
 }
 
 @media (max-width: 640px) {
+  .header-actions { gap: 4px; }
+  .lang-btn { padding: 4px 7px; font-size: 0.68rem; }
+  .icon-btn { width: 31px; height: 31px; }
+  .icon-btn svg { width: 16px; height: 16px; }
   .arcade-xp-strip { grid-template-columns: 1fr; gap: 9px; }
   .arcade-total-pts { text-align: left; display: flex; align-items: center; justify-content: space-between; }
-  .cloud-pill { max-width: 112px; padding: 0 8px 0 7px; }
+  .cloud-pill { max-width: 84px; height: 30px; padding: 0 7px; gap: 5px; font-size: 0.66rem; }
   .cloud-lv { display: none; }
   .key-pill { display: none; }
 }
@@ -2025,6 +2029,20 @@ canvas#arcadeCanvas { width: 100%; height: 100%; display: block; }
           <path d="M3 3v5h5"></path>
           <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"></path>
           <path d="M12 7v5l4 2"></path>
+        </svg>
+      </button>
+      <button class="icon-btn" id="btnFullscreen" data-help="fullscreen" title="Fullscreen Mode (Alt+F)" aria-label="Toggle Fullscreen">
+        <svg id="fsIconExpand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 3 21 3 21 9"></polyline>
+          <polyline points="9 21 3 21 3 15"></polyline>
+          <line x1="21" y1="3" x2="14" y2="10"></line>
+          <line x1="3" y1="21" x2="10" y2="14"></line>
+        </svg>
+        <svg id="fsIconCompress" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="4 14 10 14 10 20"></polyline>
+          <polyline points="20 10 14 10 14 4"></polyline>
+          <line x1="14" y1="10" x2="21" y2="3"></line>
+          <line x1="3" y1="21" x2="10" y2="14"></line>
         </svg>
       </button>
       <button class="icon-btn" id="btnSettings" data-help="settings" title="Settings (Alt+,)">
@@ -2342,21 +2360,128 @@ canvas#arcadeCanvas { width: 100%; height: 100%; display: block; }
               <defs>
                 <linearGradient id="sunG" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stop-color="#fde047"/>
+                  <stop offset="55%" stop-color="#fb7185"/>
                   <stop offset="100%" stop-color="#ec4899"/>
                 </linearGradient>
+                <linearGradient id="skyRacer" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#050414"/>
+                  <stop offset="100%" stop-color="#1e0a36"/>
+                </linearGradient>
+                <linearGradient id="carBody" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#27324d"/>
+                  <stop offset="50%" stop-color="#111829"/>
+                  <stop offset="100%" stop-color="#060912"/>
+                </linearGradient>
+                <linearGradient id="carGlass" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55"/>
+                  <stop offset="100%" stop-color="#090d1a" stop-opacity="0.95"/>
+                </linearGradient>
+                <radialGradient id="underGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#00ffcc" stop-opacity="0.72"/>
+                  <stop offset="60%" stop-color="#ec4899" stop-opacity="0.32"/>
+                  <stop offset="100%" stop-color="#ec4899" stop-opacity="0"/>
+                </radialGradient>
+                <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="2.2" result="blur"/>
+                  <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
               </defs>
-              <circle cx="215" cy="58" r="32" fill="url(#sunG)" opacity="0.88"/>
-              <line x1="180" y1="48" x2="250" y2="48" stroke="#0b1220" stroke-width="2.5"/>
-              <line x1="180" y1="56" x2="250" y2="56" stroke="#0b1220" stroke-width="3"/>
-              <rect x="0" y="60" width="320" height="60" fill="#090817"/>
-              <line x1="215" y1="60" x2="90" y2="120" stroke="#ec4899" stroke-width="2"/>
-              <line x1="215" y1="60" x2="318" y2="120" stroke="#ec4899" stroke-width="2"/>
-              <line x1="215" y1="60" x2="215" y2="120" stroke="#00ffcc" stroke-width="1.8" stroke-dasharray="7 6"/>
-              <line x1="0" y1="74" x2="320" y2="74" stroke="rgba(236,72,153,0.28)" stroke-width="1"/>
-              <line x1="0" y1="92" x2="320" y2="92" stroke="rgba(236,72,153,0.34)" stroke-width="1"/>
-              <polygon points="184,104 194,88 236,88 246,104" fill="#181826" stroke="#00ffcc" stroke-width="1.8"/>
-              <rect x="192" y="96" width="12" height="4" fill="#ff0055"/>
-              <rect x="226" y="96" width="12" height="4" fill="#ff0055"/>
+
+              <!-- Synthwave Sky & Stars -->
+              <rect x="0" y="0" width="320" height="54" fill="url(#skyRacer)"/>
+              <circle cx="38" cy="18" r="1" fill="#fff" opacity="0.6"/>
+              <circle cx="118" cy="14" r="1.2" fill="#00ffcc" opacity="0.75"/>
+              <circle cx="152" cy="28" r="0.9" fill="#fff" opacity="0.5"/>
+              <circle cx="282" cy="19" r="1.2" fill="#fde047" opacity="0.7"/>
+              <circle cx="298" cy="34" r="1" fill="#fff" opacity="0.55"/>
+
+              <!-- Retro Sun with Horizon Slices -->
+              <circle cx="215" cy="52" r="30" fill="url(#sunG)" opacity="0.92"/>
+              <rect x="180" y="37" width="70" height="2" fill="#17082b"/>
+              <rect x="180" y="43" width="70" height="2.6" fill="#19092f"/>
+              <rect x="180" y="49" width="70" height="3.2" fill="#1b0a33"/>
+
+              <!-- Distant Cyber Mountains -->
+              <polygon points="0,54 34,36 68,54 106,30 144,54" fill="#0d0821" stroke="rgba(236,72,153,0.45)" stroke-width="0.9"/>
+              <polygon points="248,54 276,34 302,46 320,38 320,54" fill="#0d0821" stroke="rgba(0,255,204,0.35)" stroke-width="0.9"/>
+
+              <!-- 3D Perspective Highway & Grid -->
+              <rect x="0" y="54" width="320" height="66" fill="#080716"/>
+              <line x1="0" y1="54" x2="320" y2="54" stroke="#ec4899" stroke-width="1.3" opacity="0.85"/>
+              <line x1="0" y1="64" x2="320" y2="64" stroke="rgba(236,72,153,0.22)" stroke-width="1"/>
+              <line x1="0" y1="78" x2="320" y2="78" stroke="rgba(236,72,153,0.26)" stroke-width="1"/>
+              <line x1="0" y1="96" x2="320" y2="96" stroke="rgba(236,72,153,0.3)" stroke-width="1"/>
+
+              <!-- Road Surface Polygon -->
+              <polygon points="198,54 232,54 316,120 98,120" fill="#0c0b1e"/>
+              <line x1="198" y1="54" x2="98" y2="120" stroke="#ec4899" stroke-width="2.2"/>
+              <line x1="232" y1="54" x2="316" y2="120" stroke="#ec4899" stroke-width="2.2"/>
+              <line x1="215" y1="54" x2="215" y2="120" stroke="#00ffcc" stroke-width="1.5" stroke-dasharray="5 6" opacity="0.7"/>
+
+              <!-- SLEEK REAR-VIEW CYBERPUNK SUPERCAR (Centered at x=215) -->
+              <g transform="translate(215, 86)">
+                <!-- Underglow & Ground Shadow -->
+                <ellipse cx="0" cy="21" rx="54" ry="9" fill="url(#underGlow)"/>
+                <ellipse cx="0" cy="19" rx="44" ry="5" fill="#020308" opacity="0.85"/>
+
+                <!-- Wide Rear Tires -->
+                <rect x="-43" y="4" width="14" height="17" rx="3" fill="#07090f" stroke="#1e293b" stroke-width="1"/>
+                <rect x="29" y="4" width="14" height="17" rx="3" fill="#07090f" stroke="#1e293b" stroke-width="1"/>
+                <line x1="-40" y1="10" x2="-32" y2="10" stroke="#334155" stroke-width="1"/>
+                <line x1="-40" y1="14" x2="-32" y2="14" stroke="#334155" stroke-width="1"/>
+                <line x1="32" y1="10" x2="40" y2="10" stroke="#334155" stroke-width="1"/>
+                <line x1="32" y1="14" x2="40" y2="14" stroke="#334155" stroke-width="1"/>
+
+                <!-- Side Mirrors -->
+                <polygon points="-32,-12 -39,-14 -37,-10 -30,-9" fill="#1e293b" stroke="#00ffcc" stroke-width="0.8"/>
+                <polygon points="32,-12 39,-14 37,-10 30,-9" fill="#1e293b" stroke="#00ffcc" stroke-width="0.8"/>
+
+                <!-- Sculpted Widebody Rear Chassis -->
+                <path d="M-44,12 L-45,2 L-38,-7 L-28,-12 L28,-12 L38,-7 L45,2 L44,12 L36,16 L-36,16 Z"
+                      fill="url(#carBody)" stroke="#38bdf8" stroke-width="1.2" stroke-linejoin="round"/>
+
+                <!-- Tapered Fastback Roof & Rear Windshield -->
+                <path d="M-27,-11 L-19,-22 L19,-22 L27,-11 Z" fill="#0e172a" stroke="#64748b" stroke-width="1"/>
+                <polygon points="-22,-12 -16,-20 16,-20 22,-12" fill="url(#carGlass)"/>
+                <!-- Rear Engine Louvers -->
+                <line x1="-14" y1="-17.5" x2="14" y2="-17.5" stroke="#0b1120" stroke-width="1.2"/>
+                <line x1="-16" y1="-14.5" x2="16" y2="-14.5" stroke="#0b1120" stroke-width="1.2"/>
+
+                <!-- Aggressive GT Rear Spoiler + Twin Struts -->
+                <rect x="-18" y="-16" width="2.5" height="7" fill="#0f172a"/>
+                <rect x="15.5" y="-16" width="2.5" height="7" fill="#0f172a"/>
+                <path d="M-40,-18 L40,-18 L37,-14.5 L-37,-14.5 Z" fill="#090d16" stroke="#ec4899" stroke-width="1.1"/>
+                <polygon points="-42,-20 -39,-20 -38,-13 -41,-13" fill="#ec4899"/>
+                <polygon points="42,-20 39,-20 38,-13 41,-13" fill="#ec4899"/>
+
+                <!-- Rear Diffuser & Aero Fins -->
+                <path d="M-31,16 L-27,9 L27,9 L31,16 Z" fill="#05070e" stroke="#1e293b" stroke-width="1"/>
+                <line x1="-8" y1="10" x2="-9" y2="16" stroke="#334155" stroke-width="1.3"/>
+                <line x1="0" y1="10" x2="0" y2="16" stroke="#334155" stroke-width="1.3"/>
+                <line x1="8" y1="10" x2="9" y2="16" stroke="#334155" stroke-width="1.3"/>
+
+                <!-- Twin Nitro Exhaust Pipes + Cyan Flame Burst -->
+                <circle cx="-20" cy="13.5" r="3" fill="#0b1120" stroke="#94a3b8" stroke-width="1"/>
+                <circle cx="20" cy="13.5" r="3" fill="#0b1120" stroke="#94a3b8" stroke-width="1"/>
+                <polygon points="-22.5,14 -17.5,14 -20,25" fill="#00ffcc" opacity="0.9" filter="url(#neonGlow)"/>
+                <polygon points="-21.2,14 -18.8,14 -20,20.5" fill="#ffffff"/>
+                <polygon points="17.5,14 22.5,14 20,25" fill="#00ffcc" opacity="0.9" filter="url(#neonGlow)"/>
+                <polygon points="18.8,14 21.2,14 20,20.5" fill="#ffffff"/>
+
+                <!-- Signature Neon LED Tail-Light Bar & Angular Brake Clusters -->
+                <rect x="-38" y="-1" width="76" height="2.4" rx="1.2" fill="#ff0055" filter="url(#neonGlow)"/>
+                <polygon points="-40,-3 -22,-3 -19,3 -38,3" fill="#ff1744" filter="url(#neonGlow)"/>
+                <polygon points="40,-3 22,-3 19,3 38,3" fill="#ff1744" filter="url(#neonGlow)"/>
+                <line x1="-36" y1="0" x2="-23" y2="0" stroke="#ffe4e6" stroke-width="1.2" stroke-linecap="round"/>
+                <line x1="23" y1="0" x2="36" y2="0" stroke="#ffe4e6" stroke-width="1.2" stroke-linecap="round"/>
+
+                <!-- Center License Plate Badge -->
+                <rect x="-11" y="3.5" width="22" height="5" rx="1.2" fill="#020617" stroke="#00ffcc" stroke-width="0.7"/>
+                <line x1="-7" y1="6" x2="7" y2="6" stroke="#00ffcc" stroke-width="1" stroke-dasharray="3 2"/>
+              </g>
             </svg>
             <div class="art-top-row">
               <span class="arcade-genre-tag">03 · 3D SYNTHWAVE</span>
@@ -2513,6 +2638,7 @@ canvas#arcadeCanvas { width: 100%; height: 100%; display: block; }
       <span>Lives: <strong id="liveLives">HP 3</strong></span>
     </div>
     <div class="arena-buttons">
+      <button id="fsGameBtn" title="Toggle Fullscreen">FULL</button>
       <button id="pauseGameBtn">PAUSE</button>
       <button id="exitGameBtn">EXIT</button>
     </div>
@@ -2757,6 +2883,7 @@ canvas#arcadeCanvas { width: 100%; height: 100%; display: block; }
           <div class="sc-row"><span>Practice / Letters / Exam / Games</span><span class="sc-keys"><span class="kbd">Alt</span>+<span class="kbd">1</span>–<span class="kbd">4</span></span></div>
           <div class="sc-row"><span>Switch EN / हिन्दी</span><span class="sc-keys"><span class="kbd">Alt</span>+<span class="kbd">L</span></span></div>
           <div class="sc-row"><span>Sound / Key Map / History / Cloud</span><span class="sc-keys"><span class="kbd">Alt</span>+<span class="kbd">S</span>/<span class="kbd">K</span>/<span class="kbd">H</span>/<span class="kbd">C</span></span></div>
+          <div class="sc-row"><span>Fullscreen Mode Toggle</span><span class="sc-keys"><span class="kbd">Alt</span>+<span class="kbd">F</span></span></div>
           <div class="sc-row"><span>Global Leaderboard / Settings</span><span class="sc-keys"><span class="kbd">Alt</span>+<span class="kbd">B</span> / <span class="kbd">Alt</span>+<span class="kbd">,</span></span></div>
         </div>
       </div>
@@ -9479,6 +9606,7 @@ window.typingGamesModule = new StudioGamesHost();
       if (k === 'h') { e.preventDefault(); openModal('historyModal'); return; }
       if (k === 'c') { e.preventDefault(); openModal('cloudModal'); return; }
       if (k === 'b') { e.preventDefault(); window.openKeyPulseLeaderboard(); return; }
+      if (k === 'f') { e.preventDefault(); if (window.toggleKeyPulseFullscreen) window.toggleKeyPulseFullscreen(); return; }
       if (k === ',') { e.preventDefault(); openModal('settingsModal'); return; }
       if (k === '/' || k === '?') { e.preventDefault(); openModal('shortcutsModal'); return; }
     }
@@ -10252,6 +10380,55 @@ window.typingGamesModule = new StudioGamesHost();
   /* -------------------------------------------------------
      v4 BUTTONS, CLOUD MODAL, LEADERBOARD & LONG-PRESS EXPLAINER
   ------------------------------------------------------- */
+  /* Fullscreen Controller (Header + Game Arena) */
+  function isFullscreenNow() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+  }
+
+  function syncFullscreenUI() {
+    const active = isFullscreenNow();
+    const btn = $('btnFullscreen');
+    const exp = $('fsIconExpand');
+    const cmp = $('fsIconCompress');
+    const gBtn = $('fsGameBtn');
+    if (btn) btn.classList.toggle('active', active);
+    if (exp) exp.classList.toggle('hidden', active);
+    if (cmp) cmp.classList.toggle('hidden', !active);
+    if (gBtn) gBtn.textContent = active ? 'EXIT FS' : 'FULL';
+  }
+
+  window.toggleKeyPulseFullscreen = function() {
+    const docEl = document.documentElement;
+    if (!isFullscreenNow()) {
+      const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.msRequestFullscreen;
+      if (req) {
+        Promise.resolve(req.call(docEl)).then(() => {
+          syncFullscreenUI();
+          window.kpShowToast('Fullscreen Mode On');
+        }).catch(() => {
+          window.kpShowToast('Browser ne fullscreen block kiya — Chrome me try karein', 2600);
+        });
+      } else {
+        window.kpShowToast('Is browser me native Fullscreen supported nahi hai', 2600);
+      }
+    } else {
+      const ex = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+      if (ex) {
+        Promise.resolve(ex.call(document)).then(() => {
+          syncFullscreenUI();
+          window.kpShowToast('Exited Fullscreen');
+        }).catch(() => {});
+      }
+    }
+  };
+
+  $('btnFullscreen').onclick = () => window.toggleKeyPulseFullscreen();
+  const fsGameBtnEl = $('fsGameBtn');
+  if (fsGameBtnEl) fsGameBtnEl.onclick = () => window.toggleKeyPulseFullscreen();
+  document.addEventListener('fullscreenchange', syncFullscreenUI);
+  document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
+  syncFullscreenUI();
+
   $('btnReplaySame').onclick = () => triggerReplaySame();
   $('btnShortcuts').onclick = () => openModal('shortcutsModal');
   $('btnHoldHint').onclick = () => openFeatureGuide('hold_tip', $('btnHoldHint'));
@@ -10316,6 +10493,11 @@ window.typingGamesModule = new StudioGamesHost();
       badge: 'ANALYTICS', title: 'Session History', shortcut: 'Alt+H',
       desc: 'Aapke pichle 40 typing tests ka record — Net WPM, Raw Speed, Accuracy aur Consistency sab ek jagah dekhein.',
       tip: 'Apni daily improvement track karne ke liye har roz 15-minute practice ke baad graph check karein.'
+    },
+    fullscreen: {
+      badge: 'FOCUS MODE', title: 'Full Screen Mode', shortcut: 'Alt+F',
+      desc: 'Browser ki address bar aur extra bars chhupa kar KeyPulse ko poori screen par open karta hai — distraction-free typing aur full arcade immersion ke liye!',
+      tip: 'Keyboard par Alt+F dabakar kabhi bhi Fullscreen on ya off kar sakte hain.'
     },
     settings: {
       badge: 'CUSTOMIZE', title: 'Studio Settings', shortcut: 'Alt+,',
