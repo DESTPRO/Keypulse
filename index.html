@@ -1060,6 +1060,16 @@ canvas#arcadeCanvas { width: 100%; height: 100%; display: block; }
 
 .custom-area { width: 100%; min-height: 135px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border-2); border-radius: 11px; padding: 12px; font-family: var(--type-font); font-size: 0.85rem; line-height: 1.55; outline: none; resize: vertical; margin-bottom: 14px; }
 
+.history-summary-wrap { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
+.history-summary-head { display: flex; align-items: center; justify-content: space-between; font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: var(--dim); }
+.h-total-pill { font-family: var(--type-font); font-size: 0.64rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.history-avg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.h-avg-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.h-avg-card.featured { background: linear-gradient(155deg, var(--accent-soft), var(--surface-2) 72%); border-color: color-mix(in srgb, var(--accent) 36%, var(--border)); }
+.h-avg-lbl { font-size: 0.61rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--dim); }
+.h-avg-val { font-family: var(--type-font); font-size: 1.18rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; line-height: 1.15; }
+.h-avg-card.featured .h-avg-val { color: var(--accent); }
+.history-list-head { display: flex; align-items: center; justify-content: space-between; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.65px; color: var(--dim); padding-top: 4px; border-top: 1px solid var(--border); }
 .history-items { display: flex; flex-direction: column; gap: 8px; }
 .h-row { background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 10px 13px; display: flex; align-items: center; justify-content: space-between; font-family: var(--type-font); }
 .h-wpm { font-size: 0.95rem; font-weight: 700; color: var(--accent); }
@@ -4008,6 +4018,34 @@ body.focus-on::before {
         <button class="icon-btn" data-close="historyModal" aria-label="Close">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
+      </div>
+    </div>
+    <div id="historySummaryWrap" class="history-summary-wrap" style="display:none;">
+      <div class="history-summary-head">
+        <span>All-Time Average</span>
+        <span class="h-total-pill" id="histTotalRuns">0 runs</span>
+      </div>
+      <div class="history-avg-grid">
+        <div class="h-avg-card featured">
+          <span class="h-avg-lbl">Avg WPM</span>
+          <strong class="h-avg-val" id="histAvgWpm">0</strong>
+        </div>
+        <div class="h-avg-card">
+          <span class="h-avg-lbl">Avg Accuracy</span>
+          <strong class="h-avg-val" id="histAvgAcc">0%</strong>
+        </div>
+        <div class="h-avg-card">
+          <span class="h-avg-lbl">Avg Consistency</span>
+          <strong class="h-avg-val" id="histAvgCons">0%</strong>
+        </div>
+        <div class="h-avg-card">
+          <span class="h-avg-lbl">Avg KDPH</span>
+          <strong class="h-avg-val" id="histAvgKdph">0</strong>
+        </div>
+      </div>
+      <div class="history-list-head">
+        <span>Latest 10 Sessions</span>
+        <span id="histShowingMeta"></span>
       </div>
     </div>
     <div class="history-items" id="historyItems"></div>
@@ -12345,7 +12383,7 @@ window.typingGamesModule = new StudioGamesHost();
     const isPB = entry.wpm > 0 && entry.wpm > prevBest;
     const isOverallBest = entry.wpm > 0 && entry.wpm > prevOverallBest;
     list.unshift(entry);
-    if (list.length > 40) list.length = 40;
+    if (list.length > 500) list.length = 500;
     try { localStorage.setItem('keypulse_history_v1', JSON.stringify(list)); } catch (_) {}
     return { isPB, prevBest, isOverallBest };
   }
@@ -12369,12 +12407,33 @@ window.typingGamesModule = new StudioGamesHost();
   }
 
   function renderHistory() {
-    const box = $('historyItems'), list = readHistory();
+    const box = $('historyItems'), sumWrap = $('historySummaryWrap'), list = readHistory();
     if (!list.length) {
+      if (sumWrap) sumWrap.style.display = 'none';
       box.innerHTML = `<div style="text-align:center;color:var(--dim);padding:26px 0;font-size:0.85rem;">No sessions yet. Complete a run to track progress.</div>`;
       return;
     }
-    box.innerHTML = list.map(h => `
+    const total = list.length;
+    const avgWpm = Math.round(list.reduce((s, x) => s + (Number(x.wpm) || 0), 0) / total);
+    const avgAcc = Math.round(list.reduce((s, x) => s + (Number(x.acc) || 0), 0) / total);
+    const avgCons = Math.round(list.reduce((s, x) => s + (Number(x.consistency) || 0), 0) / total);
+    const avgKdph = Math.round(list.reduce((s, x) => {
+      const k = typeof x.kdph === 'number' ? x.kdph : Math.round((Number(x.wpm) || 0) * 300);
+      return s + k;
+    }, 0) / total);
+
+    if (sumWrap) {
+      sumWrap.style.display = 'flex';
+      $('histTotalRuns').textContent = `${total} ${total === 1 ? 'run' : 'runs'}`;
+      $('histAvgWpm').textContent = avgWpm;
+      $('histAvgAcc').textContent = `${avgAcc}%`;
+      $('histAvgCons').textContent = `${avgCons}%`;
+      $('histAvgKdph').textContent = avgKdph.toLocaleString('en-IN');
+      $('histShowingMeta').textContent = total > 10 ? `10 of ${total}` : '';
+    }
+
+    const latestTen = list.slice(0, 10);
+    box.innerHTML = latestTen.map(h => `
       <div class="h-row">
         <div>
           <div class="h-wpm">${h.wpm} WPM <span style="color:var(--text);font-size:0.78rem;font-weight:600;">${h.acc}% acc</span></div>
@@ -12723,7 +12782,7 @@ window.typingGamesModule = new StudioGamesHost();
     },
     history: {
       badge: 'ANALYTICS', title: 'Session History', shortcut: 'Alt+H',
-      desc: 'Aapke pichle 40 typing tests ka record — Net WPM, Raw Speed, Accuracy aur Consistency sab ek jagah dekhein.',
+      desc: 'Upar aapke sabhi tests ka All-Time Average (WPM, Accuracy, Consistency, KDPH) aur neeche latest 10 sessions ka record dikhta hai.',
       tip: 'Apni daily improvement track karne ke liye har roz 15-minute practice ke baad graph check karein.'
     },
     fullscreen: {
