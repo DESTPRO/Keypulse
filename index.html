@@ -3075,12 +3075,11 @@ body.focus-on .focus-pill:active {
       </select>
     </div>
     <div class="pref-row">
-      <div><strong>Key Sound</strong><span>Web Audio synth</span></div>
+      <div><strong>Key Sound</strong><span>Realistic mechanical keyboard audio</span></div>
       <select class="pref-select" id="optSound">
-        <option value="thock">Deep Thock</option>
-        <option value="tactile">Crisp Tactile</option>
-        <option value="soft">Soft Tap</option>
-        <option value="off">Muted</option>
+        <option value="on">On (100%)</option>
+        <option value="soft">Soft (55%)</option>
+        <option value="off">Off</option>
       </select>
     </div>
     <div class="pref-row">
@@ -3212,7 +3211,7 @@ body.focus-on .focus-pill:active {
       <div class="profile-avatar" id="cloudAvatar">G</div>
       <div class="profile-meta">
         <strong id="cloudDisplayName">Guest Pilot</strong>
-        <span id="cloudStatusText">Connecting to Firebase...</span>
+        <span id="cloudStatusText">Connecting...</span>
       </div>
     </div>
 
@@ -3408,8 +3407,10 @@ window.KeyPulseCloud = (() => {
   let currentLbDiff = 'medium';
 
   function getPlayerName() {
+    const custom = (localStorage.getItem('dest_playerName') || '').trim();
+    if (custom) return custom;
     if (user && user.displayName) return user.displayName;
-    return localStorage.getItem('dest_playerName') || 'Player';
+    return 'Player';
   }
 
   function setStatus(mode, text) {
@@ -3441,9 +3442,9 @@ window.KeyPulseCloud = (() => {
 
   function init() {
     window.LevelEngine.refreshUI();
-    setStatus('local', 'Connecting to KeyPulse Cloud...');
+    setStatus('local', 'Connecting...');
     if (typeof firebase === 'undefined') {
-      setStatus('local', 'Offline Mode (Local Storage Active)');
+      setStatus('local', 'Offline Mode · Saved on this device');
       return;
     }
     try {
@@ -3491,7 +3492,7 @@ window.KeyPulseCloud = (() => {
       return;
     }
     if (location.protocol === 'file:') {
-      window.kpShowToast('Host on GitHub Pages / HTTPS for Google Popup', 3200);
+      window.kpShowToast('Google Sign-In works on the live website', 2800);
       return;
     }
     try {
@@ -3499,15 +3500,18 @@ window.KeyPulseCloud = (() => {
       const provider = new firebase.auth.GoogleAuthProvider();
       const res = await auth.signInWithPopup(provider);
       if (res && res.user) {
-        if (res.user.displayName) localStorage.setItem('dest_playerName', res.user.displayName);
-        window.kpShowToast(`Signed in as ${res.user.displayName || 'Player'}`);
+        if (res.user.displayName && !localStorage.getItem('dest_playerName')) {
+          localStorage.setItem('dest_playerName', res.user.displayName);
+        }
+        window.kpShowToast(`Signed in as ${getPlayerName()}`);
+        await pullProfileFromCloud();
         await syncProfileNow(true);
       }
     } catch (e) {
       console.warn('Google sign-in error:', e);
       const code = e && e.code ? e.code : '';
       if (code === 'auth/unauthorized-domain') {
-        window.kpShowToast('Add this domain in Firebase Auth Authorized Domains', 3600);
+        window.kpShowToast('Google Sign-In unavailable right now · Continuing as Guest', 2800);
       } else if (code !== 'auth/popup-closed-by-user') {
         window.kpShowToast('Sign-in failed · Continuing in Guest Cloud mode', 2800);
       }
@@ -3524,13 +3528,47 @@ window.KeyPulseCloud = (() => {
     } catch (_) {}
   }
 
-  function savePlayerName(newName) {
+  async function propagateNameToLeaderboards(clean) {
+    if (!db || !user) return;
+    const boards = ['typing_en', 'typing_hi'];
+    const games = ['spaceTyper', 'wordRush', 'typingRacer', 'keyboardNinja', 'typingSurvivor'];
+    const diffs = ['easy', 'medium', 'hard', 'extreme'];
+    games.forEach(g => diffs.forEach(d => boards.push(`${g}_${d}`)));
+
+    await Promise.all(boards.map(async (boardId) => {
+      try {
+        const ref = db.collection('leaderboards').doc(boardId).collection('scores').doc(user.uid);
+        const snap = await ref.get();
+        if (snap.exists) {
+          await ref.set({ name: clean }, { merge: true });
+        }
+      } catch (_) {}
+    }));
+  }
+
+  async function savePlayerName(newName) {
     const clean = (newName || '').trim().slice(0, 20);
-    if (!clean) return;
+    if (!clean) {
+      window.kpShowToast('Please enter a valid name');
+      return;
+    }
     localStorage.setItem('dest_playerName', clean);
+    const inp = document.getElementById('playerNameInput');
+    if (inp) { inp.value = clean; inp.blur(); }
     setStatus(isOnline ? 'online' : 'local');
-    scheduleProfileSync();
     window.kpShowToast(`Name updated: ${clean}`);
+
+    if (user && !user.isAnonymous && typeof user.updateProfile === 'function') {
+      user.updateProfile({ displayName: clean }).catch(() => {});
+    }
+    if (db && user) {
+      try {
+        await syncProfileNow(false);
+        await propagateNameToLeaderboards(clean);
+        const lbModal = document.getElementById('leaderboardModal');
+        if (lbModal && lbModal.classList.contains('open')) loadLeaderboard();
+      } catch (_) {}
+    }
   }
 
   function getLocalBestWpm() {
@@ -3550,8 +3588,12 @@ window.KeyPulseCloud = (() => {
       }
       const data = doc.data() || {};
       if (data.xp) window.LevelEngine.mergeCloudXP(data.xp);
-      if (data.displayName && !localStorage.getItem('dest_playerName')) {
-        localStorage.setItem('dest_playerName', data.displayName);
+      if (data.displayName) {
+        const localSaved = (localStorage.getItem('dest_playerName') || '').trim();
+        if (!localSaved || (user && user.displayName && localSaved === user.displayName && data.displayName !== user.displayName)) {
+          localStorage.setItem('dest_playerName', data.displayName);
+        }
+        setStatus('online');
       }
       // Merge Letters mastery stages (never downgrade local)
       try {
@@ -3627,8 +3669,8 @@ window.KeyPulseCloud = (() => {
       if (showNotice) window.kpShowToast('Cloud Synced Successfully');
     } catch (err) {
       console.warn('Cloud sync warning:', err && err.message);
-      setStatus('online', 'Connected (Enable Firestore rules to save)');
-      if (showNotice) window.kpShowToast('Saved locally · Check Firestore rules');
+      setStatus('online', 'Connected · Local backup active');
+      if (showNotice) window.kpShowToast('Progress saved on this device');
     }
   }
 
@@ -3788,7 +3830,7 @@ window.KeyPulseCloud = (() => {
         `;
       }).join('');
     } catch (err) {
-      listEl.innerHTML = `<div style="text-align:center;color:var(--dim);padding:22px 10px;font-size:0.76rem;line-height:1.5;">Cloud leaderboard is ready, but Firestore read rules may be locked.<br><span style="color:var(--accent);">Enable Firestore in Firebase Console → keypulse-48e06</span></div>`;
+      listEl.innerHTML = `<div style="text-align:center;color:var(--dim);padding:22px 10px;font-size:0.76rem;line-height:1.5;">Leaderboard abhi load nahi ho pa raha.<br><span style="color:var(--accent);">Please thodi der baad dobara try karein.</span></div>`;
     }
   }
 
@@ -8458,7 +8500,7 @@ window.typingGamesModule = new StudioGamesHost();
     showKeyMap: 'auto',   // 'auto' (desktop only) | 'on' | 'off'
     caret: 'line',
     caretMotion: 'fly',
-    sound: 'thock',
+    sound: 'on',
     font: "'JetBrains Mono', monospace",
     fontSize: '1.85rem',
     zenFull: false,
@@ -8472,6 +8514,7 @@ window.typingGamesModule = new StudioGamesHost();
   try {
     const saved = JSON.parse(localStorage.getItem('keypulse_v6_prefs') || '{}');
     prefs = { ...DEFAULT_PREFS, ...saved };
+    if (prefs.sound === 'thock' || prefs.sound === 'tactile') prefs.sound = 'on';
   } catch (_) {}
   function savePrefs() { try { localStorage.setItem('keypulse_v6_prefs', JSON.stringify(prefs)); } catch (_) {} }
 
@@ -8664,68 +8707,156 @@ window.typingGamesModule = new StudioGamesHost();
   }
 
   /* -------------------------------------------------------
-     WEB AUDIO SYNTH
+     REAL MP3 KEYBOARD AUDIO ENGINE (ZERO SYNTH, ZERO LATENCY)
+     Loads: typing.mp3, Error.mp3, Enter.mp3, Shift.mp3, Space.mp3
+     (with automatic lowercase & sounds/ folder fallback)
   ------------------------------------------------------- */
-  let audioCtx = null, noiseBuffer = null;
+  let audioCtx = null;
+  let mp3PreloadStarted = false;
+  let lastShiftSoundTs = 0;
 
-  function getAudio() {
-    if (prefs.sound === 'off') return null;
+  const MP3_CANDIDATES = {
+    normal:    ['typing.mp3', 'Typing.mp3', 'sounds/typing.mp3', 'sounds/Typing.mp3'],
+    error:     ['Error.mp3', 'error.mp3', 'sounds/Error.mp3', 'sounds/error.mp3'],
+    enter:     ['Enter.mp3', 'enter.mp3', 'sounds/Enter.mp3', 'sounds/enter.mp3'],
+    shift:     ['Shift.mp3', 'shift.mp3', 'sounds/Shift.mp3', 'sounds/shift.mp3'],
+    space:     ['Space.mp3', 'space.mp3', 'sounds/Space.mp3', 'sounds/space.mp3'],
+    backspace: ['Backspace.mp3', 'backspace.mp3', 'sounds/Backspace.mp3', 'typing.mp3', 'sounds/typing.mp3']
+  };
+
+  const mp3Buffers = {};     // Decoded Web Audio API AudioBuffers (0ms latency, full polyphony)
+  const mp3HtmlPools = {};   // Fallback HTMLAudioElement pools for local file:// testing
+  const mp3PoolIdx = {};
+
+  function ensureAudioContext() {
     if (!audioCtx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       audioCtx = new AC();
-      const len = Math.floor(audioCtx.sampleRate * 0.03);
-      noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-      const data = noiseBuffer.getChannelData(0);
-      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.25));
     }
-    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     return audioCtx;
   }
 
-  function playKeyTone(isError = false) {
-    const ctx = getAudio();
+  function getAudio() {
+    if (prefs.sound === 'off') return null;
+    return ensureAudioContext();
+  }
+
+  function initHtmlFallbackPool(slot, url) {
+    if (mp3HtmlPools[slot]) return;
+    const pool = [];
+    for (let i = 0; i < 5; i++) {
+      const a = new Audio(url);
+      a.preload = 'auto';
+      pool.push(a);
+    }
+    mp3HtmlPools[slot] = pool;
+    mp3PoolIdx[slot] = 0;
+  }
+
+  async function loadSingleMp3(slot, urls) {
+    const ctx = ensureAudioContext();
     if (!ctx) return;
-    const now = ctx.currentTime;
-    if (isError) {
-      const osc = ctx.createOscillator(), g = ctx.createGain();
-      osc.type = 'triangle'; osc.frequency.setValueAtTime(145, now); osc.frequency.exponentialRampToValueAtTime(85, now + 0.075);
-      g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-      osc.connect(g); g.connect(ctx.destination);
-      osc.onended = () => { osc.disconnect(); g.disconnect(); };
-      osc.start(now); osc.stop(now + 0.085);
+
+    // On file:// protocol, fetch() is blocked by browser CORS -> use HTML5 Audio pool directly
+    if (location.protocol === 'file:') {
+      initHtmlFallbackPool(slot, urls[0]);
       return;
     }
-    const jitter = 0.94 + Math.random() * 0.12;
-    if (prefs.sound === 'thock') {
-      const osc = ctx.createOscillator(), g = ctx.createGain();
-      osc.type = 'sine'; osc.frequency.setValueAtTime(195 * jitter, now); osc.frequency.exponentialRampToValueAtTime(58, now + 0.045);
-      g.gain.setValueAtTime(0.11, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-      osc.connect(g); g.connect(ctx.destination);
-      osc.onended = () => { osc.disconnect(); g.disconnect(); };
-      osc.start(now); osc.stop(now + 0.055);
-      if (noiseBuffer) {
-        const src = ctx.createBufferSource(); src.buffer = noiseBuffer;
-        const flt = ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = 950 * jitter;
-        const ng = ctx.createGain(); ng.gain.setValueAtTime(0.05, now); ng.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
-        src.connect(flt); flt.connect(ng); ng.connect(ctx.destination);
-        src.onended = () => { src.disconnect(); flt.disconnect(); ng.disconnect(); };
-        src.start(now);
+
+    for (const url of urls) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) continue;
+        const arrBuf = await res.arrayBuffer();
+        const decoded = await ctx.decodeAudioData(arrBuf);
+        mp3Buffers[slot] = decoded;
+        return;
+      } catch (_) {
+        // Try next candidate filename/path
       }
-    } else if (prefs.sound === 'tactile') {
-      const osc = ctx.createOscillator(), g = ctx.createGain();
-      osc.type = 'triangle'; osc.frequency.setValueAtTime(1180 * jitter, now); osc.frequency.exponentialRampToValueAtTime(280, now + 0.024);
-      g.gain.setValueAtTime(0.06, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
-      osc.connect(g); g.connect(ctx.destination);
-      osc.onended = () => { osc.disconnect(); g.disconnect(); };
-      osc.start(now); osc.stop(now + 0.03);
-    } else if (prefs.sound === 'soft') {
-      const osc = ctx.createOscillator(), g = ctx.createGain();
-      osc.type = 'sine'; osc.frequency.setValueAtTime(440 * jitter, now); osc.frequency.exponentialRampToValueAtTime(210, now + 0.03);
-      g.gain.setValueAtTime(0.045, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
-      osc.connect(g); g.connect(ctx.destination);
-      osc.onended = () => { osc.disconnect(); g.disconnect(); };
-      osc.start(now); osc.stop(now + 0.04);
+    }
+  }
+
+  function preloadRealMp3Sounds() {
+    if (mp3PreloadStarted) return;
+    mp3PreloadStarted = true;
+    Object.entries(MP3_CANDIDATES).forEach(([slot, urls]) => {
+      loadSingleMp3(slot, urls);
+    });
+  }
+
+  // Unlock & preload MP3s on first interaction (and kick off buffer fetch immediately on HTTP/HTTPS)
+  if (location.protocol.startsWith('http')) {
+    preloadRealMp3Sounds();
+  }
+  ['pointerdown', 'keydown'].forEach(evt => {
+    window.addEventListener(evt, () => {
+      ensureAudioContext();
+      preloadRealMp3Sounds();
+    }, { once: true, passive: true });
+  });
+
+  function playKeyTone(kindOrErr = 'normal', keyHint = '') {
+    if (prefs.sound === 'off') return;
+    preloadRealMp3Sounds();
+
+    const rawKind = (kindOrErr === true) ? 'error' : (kindOrErr === false ? 'normal' : (kindOrErr || 'normal'));
+    const vol = prefs.sound === 'soft' ? 0.55 : 1.0;
+
+    let slot = rawKind;
+    let rate = 1.0;
+
+    if (rawKind === 'shift') {
+      lastShiftSoundTs = performance.now();
+      slot = 'shift';
+    } else if (rawKind === 'shift_char') {
+      // On mobile keyboards (no separate Shift keydown), play Shift.mp3 for capitals/symbols;
+      // On physical keyboards where Shift was just pressed, play typing.mp3 slightly crisper.
+      if (performance.now() - lastShiftSoundTs > 220 && (mp3Buffers.shift || mp3HtmlPools.shift)) {
+        slot = 'shift';
+      } else {
+        slot = 'normal';
+        rate = 1.04;
+      }
+    } else if (rawKind === 'normal') {
+      // Tiny organic pitch variance (±2%) so rapid typing sounds 100% natural
+      rate = 0.98 + Math.random() * 0.04;
+    } else if (rawKind === 'backspace') {
+      slot = mp3Buffers.backspace ? 'backspace' : 'normal';
+      if (slot === 'normal') rate = 0.94;
+    }
+
+    // 1. Primary: Ultra-low-latency Web Audio AudioBufferSourceNode
+    const ctx = ensureAudioContext();
+    const buf = mp3Buffers[slot] || (slot !== 'error' ? mp3Buffers.normal : null);
+    if (ctx && buf) {
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.playbackRate.value = rate;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(vol, ctx.currentTime);
+      src.connect(g);
+      g.connect(ctx.destination);
+      src.onended = () => { src.disconnect(); g.disconnect(); };
+      src.start(0);
+      return;
+    }
+
+    // 2. Fallback for local file:// preview (HTMLAudioElement pool)
+    const pool = mp3HtmlPools[slot] || (slot !== 'error' ? mp3HtmlPools.normal : null);
+    if (pool && pool.length) {
+      const idx = mp3PoolIdx[slot] || 0;
+      mp3PoolIdx[slot] = (idx + 1) % pool.length;
+      const a = pool[idx];
+      try {
+        a.pause();
+        a.currentTime = 0;
+        a.volume = vol;
+        a.playbackRate = rate;
+        a.play().catch(() => {});
+      } catch (_) {}
     }
   }
 
@@ -9727,7 +9858,7 @@ window.typingGamesModule = new StudioGamesHost();
     }
   }
 
-  function handleChar(str, physicalKey = null) {
+  function handleChar(str, physicalKey = null, isShifted = false) {
     if (state.finished || !str) return;
     startTimerOnce();
     wakeCaret();
@@ -9747,14 +9878,15 @@ window.typingGamesModule = new StudioGamesHost();
         state.currentStreak++;
         if (state.currentStreak > state.bestStreak) state.bestStreak = state.currentStreak;
         recordKeyMastery(expected, true);
-        playKeyTone(false);
+        const charIsShifted = isShifted || (physicalKey && physicalKey.length === 1 && (/[A-Z~!@#$%^&*()_+{}|:"<>?]/.test(physicalKey))) || (ch.length === 1 && /[A-Z~!@#$%^&*()_+{}|:"<>?]/.test(ch));
+        playKeyTone(charIsShifted ? 'shift_char' : 'normal', physicalKey || ch);
         pulseVisualKey(physicalKey || ch, true);
       } else {
         state.errorKeystrokes++;
         state.secErrors++;
         state.currentStreak = 0;
         if (expected) recordKeyMastery(expected, false);
-        playKeyTone(true);
+        playKeyTone('error', physicalKey || ch);
         pulseVisualKey(physicalKey || ch, false);
         if (prefs.tab === 'letters' && prefs.stopOnError) {
           refreshLettersFocusStripAndKeyboard();
@@ -9791,7 +9923,7 @@ window.typingGamesModule = new StudioGamesHost();
       state.errorKeystrokes++;
       state.secErrors++;
       state.currentStreak = 0;
-      playKeyTone(true);
+      playKeyTone('error');
       pulseVisualKey(' ', false);
       return;
     }
@@ -9807,13 +9939,13 @@ window.typingGamesModule = new StudioGamesHost();
       state.correctKeystrokes++;
       state.currentStreak++;
       if (state.currentStreak > state.bestStreak) state.bestStreak = state.currentStreak;
-      playKeyTone(false);
+      playKeyTone('space');
     } else {
       state.errorKeystrokes++;
       state.secErrors++;
       state.currentStreak = 0;
       if (state.currentTyped.length < target.length) recordKeyMastery(target[state.currentTyped.length], false);
-      playKeyTone(true);
+      playKeyTone('error');
     }
 
     pulseVisualKey(' ', exact);
@@ -9838,13 +9970,13 @@ window.typingGamesModule = new StudioGamesHost();
 
   function handleBackspace(clearWord = false) {
     if (state.finished || !state.started) return;
-    if (prefs.noBackspace) { playKeyTone(true); return; }
+    if (prefs.noBackspace) { playKeyTone('error'); return; }
     wakeCaret();
 
     if (state.pendingRemingtonI) {
       state.pendingRemingtonI = false;
       matraBadge.classList.remove('show');
-      playKeyTone(false);
+      playKeyTone('backspace');
       return;
     }
 
@@ -9854,7 +9986,7 @@ window.typingGamesModule = new StudioGamesHost();
       renderActiveWord();
       refreshLettersFocusStripAndKeyboard();
       updateCaretTarget(false);
-      playKeyTone(false);
+      playKeyTone('backspace');
       return;
     }
 
@@ -9867,9 +9999,9 @@ window.typingGamesModule = new StudioGamesHost();
         state.typedWords.pop();
         recordGhostFrame();
         renderActiveWord();
-            refreshLettersFocusStripAndKeyboard();
+        refreshLettersFocusStripAndKeyboard();
         updateCaretTarget(false);
-        playKeyTone(false);
+        playKeyTone('backspace');
       }
     }
   }
@@ -10020,11 +10152,13 @@ window.typingGamesModule = new StudioGamesHost();
       const lk = (e.key || '').toLowerCase();
       if ((lk === 'r' && !e.ctrlKey && !e.metaKey) || (e.key === 'Enter' && e.shiftKey)) {
         e.preventDefault();
+        if (e.key === 'Enter') playKeyTone('enter');
         triggerReplayGhost();
         return;
       }
       if (e.key === 'Enter' || e.key === 'Tab' || lk === 'n' || e.key === 'Escape') {
         e.preventDefault();
+        if (e.key === 'Enter') playKeyTone('enter');
         initSession();
         return;
       }
@@ -10063,6 +10197,7 @@ window.typingGamesModule = new StudioGamesHost();
       if (e.key === 'Enter') {
         e.preventDefault();
         lastTabPressTs = 0;
+        playKeyTone('enter');
         initSession();
         window.kpShowToast('Restarted');
         return;
@@ -10077,7 +10212,22 @@ window.typingGamesModule = new StudioGamesHost();
 
     if (e.key === 'Escape' || (e.key === 'Enter' && e.shiftKey)) {
       e.preventDefault();
+      if (e.key === 'Enter') playKeyTone('enter');
       initSession();
+      return;
+    }
+
+    // Play authentic stabilized Shift modifier click on physical Shift press
+    if (e.key === 'Shift' && !e.repeat) {
+      playKeyTone('shift');
+      return;
+    }
+
+    // Play authentic Enter key clack-thud when pressing Enter while typing
+    if (e.key === 'Enter' && !e.repeat) {
+      e.preventDefault();
+      playKeyTone('enter');
+      if (state.currentTyped.length > 0) handleSpace();
       return;
     }
 
@@ -10104,7 +10254,7 @@ window.typingGamesModule = new StudioGamesHost();
       e.preventDefault();
       state.lastPhysicalKeyTs = performance.now();
       const out = mapPhysicalKeyForHindi(e.key);
-      if (out) handleChar(out, e.key);
+      if (out) handleChar(out, e.key, !!e.shiftKey);
       syncHiddenInput();
     }
   });
@@ -10120,8 +10270,10 @@ window.typingGamesModule = new StudioGamesHost();
 
     const cleaned = raw.replace(/\u200B/g, '');
     if (cleaned.includes(' ') || cleaned.includes('\n')) {
+      const hasNewline = cleaned.includes('\n');
       const parts = cleaned.replace(/\n/g, ' ').split(' ');
       applyWordDiff(parts[0]);
+      if (hasNewline) playKeyTone('enter');
       handleSpace();
       for (let i = 1; i < parts.length; i++) {
         if (parts[i]) {
@@ -10596,7 +10748,7 @@ window.typingGamesModule = new StudioGamesHost();
     else if (prefs.caret === 'underline') caret.classList.add('style-underline');
     else if (prefs.caret === 'off') caret.classList.add('style-off');
 
-    const soundLabels = { thock: 'Sound: Thock', tactile: 'Sound: Crisp', soft: 'Sound: Soft', off: 'Sound: Off' };
+    const soundLabels = { on: 'Sound: On', soft: 'Sound: Soft', off: 'Sound: Off' };
     btnSoundQuick.textContent = soundLabels[prefs.sound] || 'Sound: On';
     btnSoundQuick.classList.toggle('on', prefs.sound !== 'off');
     if (window.typingGamesModule) window.typingGamesModule.soundEnabled = prefs.sound !== 'off';
@@ -10684,10 +10836,11 @@ window.typingGamesModule = new StudioGamesHost();
   };
 
   btnSoundQuick.onclick = () => {
-    const order = ['thock', 'tactile', 'soft', 'off'];
-    prefs.sound = order[(order.indexOf(prefs.sound) + 1) % order.length];
+    const order = ['on', 'soft', 'off'];
+    const idx = order.indexOf(prefs.sound);
+    prefs.sound = order[(idx === -1 ? 0 : idx + 1) % order.length];
     savePrefs(); applyPrefs();
-    if (prefs.sound !== 'off') playKeyTone(false);
+    if (prefs.sound !== 'off') playKeyTone('normal');
   };
 
   btnKeyMapQuick.onclick = () => {
@@ -10829,6 +10982,12 @@ window.typingGamesModule = new StudioGamesHost();
     const val = $('playerNameInput').value;
     if (window.KeyPulseCloud) window.KeyPulseCloud.savePlayerName(val);
   };
+  $('playerNameInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (window.KeyPulseCloud) window.KeyPulseCloud.savePlayerName($('playerNameInput').value);
+    }
+  });
   $('btnCloudToLb').onclick = () => {
     closeModals();
     window.openKeyPulseLeaderboard();
@@ -10870,7 +11029,7 @@ window.typingGamesModule = new StudioGamesHost();
       tip: 'Hindi typing me matra aur grapheme bilkul clean dikhte hain bina dotted circle glitch ke.'
     },
     cloud: {
-      badge: 'FIREBASE CLOUD', title: 'Cloud Sync & Player Profile', shortcut: 'Alt+C',
+      badge: 'CLOUD SYNC', title: 'Cloud Sync & Player Profile', shortcut: 'Alt+C',
       desc: 'Yahan se aap Google Sign-In kar sakte hain, apna Leaderboard Name set kar sakte hain, aur apni XP, Level, Streak aur Best WPM cloud me save rakh sakte hain.',
       tip: 'Dusre phone ya PC par login karne par aapki progress aur stages auto-sync ho jati hain.'
     },
@@ -10887,7 +11046,7 @@ window.typingGamesModule = new StudioGamesHost();
     settings: {
       badge: 'CUSTOMIZE', title: 'Studio Settings', shortcut: 'Alt+,',
       desc: 'Themes (Emerald, Cobalt, Amber, Daylight), 120fps Caret flight style, Key Sound, Font size aur Hindi keyboard layout yahan se badlein.',
-      tip: 'Mechanical keyboard jaisa feel chahiye toh "Deep Thock" sound aur "Silky Fly" caret try karein.'
+      tip: 'Smooth typing experience ke liye "Silky Fly" caret aur "Key Sound: On" try karein.'
     },
     tab_practice: {
       badge: 'MODE 01', title: 'Practice Mode', shortcut: 'Alt+1',
@@ -10985,9 +11144,9 @@ window.typingGamesModule = new StudioGamesHost();
       tip: 'Alt+Z dabakar ya upar ke Exit button se kabhi bhi Focus Mode band kar sakte hain.'
     },
     sound: {
-      badge: 'AUDIO FEEDBACK', title: 'Mechanical Key Sound', shortcut: 'Alt+S',
-      desc: 'Web Audio synthesizer se realistic Deep Thock, Crisp Tactile, Soft Tap ya Muted sound cycle karein.',
-      tip: 'Rhythmic sound feedback se typing tempo aur consistency dono improve hoti hai.'
+      badge: 'AUDIO FEEDBACK', title: 'Typing Key Sound', shortcut: 'Alt+S',
+      desc: 'Real keyboard typing sound on ya off karein — normal keys, Space, Enter, Shift aur error par alag-alag natural sound aata hai.',
+      tip: 'Alt+S dabakar kabhi bhi Sound ko On, Soft ya Off kar sakte hain.'
     },
     keymap: {
       badge: 'VISUAL GUIDE', title: 'On-Screen Key Map', shortcut: 'Alt+K',
@@ -11030,14 +11189,14 @@ window.typingGamesModule = new StudioGamesHost();
       tip: 'WhatsApp status ya friends ke sath apna High Score flex karne ke liye best!'
     },
     leaderboard: {
-      badge: 'FIREBASE LIVE', title: 'Global Leaderboard', shortcut: 'L / Alt+B',
+      badge: 'LIVE RANKS', title: 'Global Leaderboard', shortcut: 'L / Alt+B',
       desc: 'India aur duniya bhar ke KeyPulse players ke Top 20 Typing WPM aur 5 Arcade Games ke High Scores live dekhein.',
       tip: 'Apna naam top par laane ke liye Cloud Profile me apna callsign set karein.'
     },
     arcade_xp: {
       badge: 'PROGRESSION', title: 'Arcade Rank & XP System',
       desc: 'Har typing test aur har arcade game khelne par aapko XP milti hai. XP badhne par aapka Level aur Pilot Rank upgrade hota hai!',
-      tip: 'ROOKIE PILOT se TYPING GOD tak ka safar Firebase cloud me save rehta hai.'
+      tip: 'ROOKIE PILOT se TYPING GOD tak ka safar aapke cloud profile me save rehta hai.'
     },
     game_space: {
       badge: 'ARCADE 01', title: 'Space Typer', shortcut: 'Key 1',
