@@ -1334,8 +1334,13 @@ canvas#arcadeCanvas { width: 100%; height: 100%; display: block; }
   color: #03141a;
   font-weight: 900;
   font-size: 0.85rem;
-  display: grid;
-  place-items: center;
+  line-height: 1;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
   box-shadow: 0 0 14px rgba(0, 255, 204, 0.4);
 }
 .rank-meta strong {
@@ -3017,8 +3022,11 @@ body.focus-on::before {
 }
 
 /* Subtle Header / Hub Level Badge Settle */
-.lv-up-pop, .footer-best-pop {
+.footer-best-pop {
   display: inline-block;
+  animation: kpBadgeSoftPop 0.55s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+.lv-up-pop {
   animation: kpBadgeSoftPop 0.55s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 @keyframes kpBadgeSoftPop {
@@ -6759,9 +6767,15 @@ class WordRushGame {
         
         this.activeWords = [];
         this.particles = [];
+        this.shockwaves = [];
+        this.lightningBolts = [];
+        this.screenFlash = 0;
         this.spawnTimer = 0;
         this.currentInput = "";
         this.targetedWord = null;
+
+        this.superCharge = 0;
+        this.superMax = 5;
 
         //  ELECTRIC COMBO GREETINGS
         this.greetings = [];
@@ -6931,7 +6945,7 @@ class WordRushGame {
         // Overlap Check
         while(overlap && attempts < 15) {
             x = Math.max(20, Math.random() * (this.canvas.width - width - 20));
-            y = Math.max(80, Math.random() * (this.canvas.height - 100)); // HUD se door
+            y = Math.max(76, Math.random() * Math.max(80, this.canvas.height - 165)); // HUD & Super Strike bar se door
 
             overlap = this.activeWords.some(w => {
                 let existingW = w.width;
@@ -6955,9 +6969,99 @@ class WordRushGame {
     }
 
 
+    triggerSuperStrike() {
+        this.superCharge = 0;
+        if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('super_strike');
+
+        const cx = this.canvas.width / 2;
+        const cy = this.canvas.height / 2;
+        const maxR = Math.hypot(this.canvas.width, this.canvas.height) * 0.72;
+
+        // Multi-layered electric blast SFX + screen shake + flash
+        this.playSound(110, 'sawtooth', 0.45, 24);
+        this.playSound(1600, 'triangle', 0.22, 180);
+        this.screenShake(24);
+        this.screenFlash = 0.72;
+
+        // Concentric shockwaves
+        this.shockwaves.push(
+            { x: cx, y: cy, radius: 14, maxRadius: maxR, speed: 34, color: '#00e5ff', width: 14, alpha: 1.0 },
+            { x: cx, y: cy, radius: 6, maxRadius: maxR * 0.88, speed: 24, color: '#eab308', width: 8, alpha: 0.95 },
+            { x: cx, y: cy, radius: 2, maxRadius: maxR * 0.65, speed: 18, color: '#ffffff', width: 4, alpha: 0.9 }
+        );
+
+        const wordsToBlast = [...this.activeWords];
+        const blastedCount = wordsToBlast.length;
+        if (blastedCount > 0) {
+            this.combo += blastedCount;
+            if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+            const comboMult = Math.min(5, 1 + Math.floor(this.combo / 5));
+
+            wordsToBlast.forEach((w) => {
+                const tx = w.x + w.width / 2;
+                const ty = w.y + 24;
+                this.score += Math.round(w.text.length * 10 * this.config.multiplier * comboMult);
+
+                // Jagged lightning bolt from center to each blasted word
+                const segs = [];
+                const steps = 7;
+                for (let s = 0; s <= steps; s++) {
+                    const t = s / steps;
+                    const jitter = (s === 0 || s === steps) ? 0 : (Math.random() - 0.5) * 34;
+                    segs.push({
+                        x: cx + (tx - cx) * t + jitter,
+                        y: cy + (ty - cy) * t + jitter
+                    });
+                }
+                this.lightningBolts.push({ points: segs, alpha: 1.0 });
+
+                // Local shock-ring + multi-color debris burst on every word
+                this.shockwaves.push({
+                    x: tx, y: ty, radius: 8, maxRadius: 95, speed: 9, color: '#eab308', width: 5, alpha: 0.95
+                });
+                this.createExplosion(tx, ty, '#00e5ff', 28, 14);
+                this.createExplosion(tx, ty, '#eab308', 20, 11);
+            });
+        }
+
+        // Center burst sparks
+        this.createExplosion(cx, cy, '#00e5ff', 36, 16);
+        this.createExplosion(cx, cy, '#eab308', 24, 12);
+
+        this.activeWords = [];
+        this.targetedWord = null;
+        this.currentInput = "";
+        this.updateHUD();
+
+        this.greetings.push({
+            text: "SUPER STRIKE!",
+            comboVal: "OVERCHARGE",
+            y: cy * 0.85,
+            alpha: 1.0,
+            scale: 0.45
+        });
+
+        setTimeout(() => {
+            if (this.state === 'PLAYING' && this.activeWords.length === 0) {
+                this.spawnWord();
+                this.spawnWord();
+            }
+        }, 420);
+    }
+
     handleKeyDown(e) {
         if(this.state !== 'PLAYING') return;
         if(e.key === 'Escape') { this.pause(); return; }
+
+        if(e.key === ' ') {
+            if(e.preventDefault) e.preventDefault();
+            if(this.superCharge >= this.superMax) {
+                this.triggerSuperStrike();
+            } else {
+                this.playSound(190, 'sawtooth', 0.08, 140);
+            }
+            return;
+        }
         
         if(e.key === 'Backspace') {
             e.preventDefault();
@@ -7034,6 +7138,13 @@ class WordRushGame {
                 let timeBonus = word.lifeLeft > (word.maxLife * 0.7) ? 2 : 1; 
                 
                 this.score += Math.round(word.text.length * 10 * this.config.multiplier * comboMult * timeBonus);
+
+                if (this.superCharge < this.superMax) {
+                    this.superCharge++;
+                    if (this.superCharge === this.superMax) {
+                        this.playSound(980, 'triangle', 0.14, 1520);
+                    }
+                }
                 
                 this.createExplosion(word.x + word.width/2, word.y + 15, '#eab308', 20, 10); 
                 this.playSound(800, 'square', 0.1, 1600); 
@@ -7115,10 +7226,13 @@ class WordRushGame {
             let w = this.activeWords[i];
             let isTarget = (this.targetedWord === w);
             
-            w.lifeLeft -= dt;
-            if(w.lifeLeft <= 0) {
-                this.destroyWord(w, false); 
-                continue;
+            // Freeze active word timer while typing it
+            if(!isTarget) {
+                w.lifeLeft -= dt;
+                if(w.lifeLeft <= 0) {
+                    this.destroyWord(w, false); 
+                    continue;
+                }
             }
 
             let fontSize = 22;
@@ -7182,9 +7296,9 @@ class WordRushGame {
             this.ctx.fillStyle = isTarget ? '#ffffff' : '#64748b'; // Untyped
             this.ctx.fillText(w.text.substring(w.typed.length), startX + typedW, textY);
 
-            //  GLOWING TIMER LINE (Box ke ekdum neeche health-bar style)
+            //  GLOWING TIMER LINE (Frozen cyan when actively typing!)
             let lifeRatio = Math.max(0, w.lifeLeft / w.maxLife);
-            let barColor = lifeRatio > 0.5 ? '#10b981' : (lifeRatio > 0.25 ? '#eab308' : '#ef4444');
+            let barColor = isTarget ? '#38bdf8' : (lifeRatio > 0.5 ? '#10b981' : (lifeRatio > 0.25 ? '#eab308' : '#ef4444'));
 
             // Faint background track
             this.ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
@@ -7195,11 +7309,32 @@ class WordRushGame {
             // Active glowing timer line
             this.ctx.fillStyle = barColor;
             this.ctx.shadowColor = barColor;
-            this.ctx.shadowBlur = 10;
+            this.ctx.shadowBlur = isTarget ? 14 : 10;
             this.ctx.beginPath();
             this.ctx.roundRect(boxX + 4, boxY + boxH - 8, (boxW - 8) * lifeRatio, 4, 2);
             this.ctx.fill();
             this.ctx.shadowBlur = 0;
+
+            if (isTarget) {
+                this.ctx.save();
+                this.ctx.font = "800 9px 'JetBrains Mono', monospace";
+                const tagW = 48;
+                const tagH = 14;
+                const tagX = boxX + boxW - tagW - 4;
+                const tagY = boxY - 11;
+                this.ctx.fillStyle = 'rgba(2, 132, 199, 0.92)';
+                this.ctx.strokeStyle = '#7dd3fc';
+                this.ctx.lineWidth = 1;
+                this.ctx.beginPath();
+                this.ctx.roundRect(tagX, tagY, tagW, tagH, 4);
+                this.ctx.fill();
+                this.ctx.stroke();
+                this.ctx.fillStyle = '#ffffff';
+                this.ctx.textAlign = 'center';
+                this.ctx.textBaseline = 'middle';
+                this.ctx.fillText('FROZEN', tagX + tagW / 2, tagY + tagH / 2 + 0.5);
+                this.ctx.restore();
+            }
         }
 
         // Draw Particles
@@ -7212,6 +7347,62 @@ class WordRushGame {
         }
         this.ctx.globalAlpha = 1.0;
 
+        // Draw Super Strike Shockwaves
+        for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+            const sw = this.shockwaves[i];
+            sw.radius += sw.speed * (dt / 16);
+            sw.alpha -= 0.028 * (dt / 16);
+            if (sw.alpha <= 0 || sw.radius >= sw.maxRadius) {
+                this.shockwaves.splice(i, 1);
+                continue;
+            }
+            this.ctx.save();
+            this.ctx.globalAlpha = Math.max(0, sw.alpha);
+            this.ctx.beginPath();
+            this.ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+            this.ctx.strokeStyle = sw.color;
+            this.ctx.lineWidth = Math.max(1.5, sw.width * sw.alpha);
+            this.ctx.shadowColor = sw.color;
+            this.ctx.shadowBlur = 24;
+            this.ctx.stroke();
+            this.ctx.restore();
+        }
+
+        // Draw Super Strike Electric Lightning Arcs
+        for (let i = this.lightningBolts.length - 1; i >= 0; i--) {
+            const bolt = this.lightningBolts[i];
+            bolt.alpha -= 0.045 * (dt / 16);
+            if (bolt.alpha <= 0) {
+                this.lightningBolts.splice(i, 1);
+                continue;
+            }
+            this.ctx.save();
+            this.ctx.globalAlpha = Math.max(0, bolt.alpha);
+            this.ctx.beginPath();
+            bolt.points.forEach((pt, idx) => {
+                if (idx === 0) this.ctx.moveTo(pt.x, pt.y);
+                else this.ctx.lineTo(pt.x, pt.y);
+            });
+            this.ctx.strokeStyle = '#00e5ff';
+            this.ctx.lineWidth = 4.5 * bolt.alpha;
+            this.ctx.shadowColor = '#00e5ff';
+            this.ctx.shadowBlur = 18;
+            this.ctx.stroke();
+            this.ctx.strokeStyle = '#ffffff';
+            this.ctx.lineWidth = 1.6 * bolt.alpha;
+            this.ctx.stroke();
+            this.ctx.restore();
+        }
+
+        // Screen Flash Overlay on Super Strike
+        if (this.screenFlash > 0) {
+            this.ctx.save();
+            this.ctx.fillStyle = `rgba(0, 229, 255, ${this.screenFlash * 0.28})`;
+            this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+            this.ctx.restore();
+            this.screenFlash = Math.max(0, this.screenFlash - 0.045 * (dt / 16));
+        }
+
         // Draw Greetings
         for (let i = this.greetings.length - 1; i >= 0; i--) {
             let g = this.greetings[i];
@@ -7221,15 +7412,56 @@ class WordRushGame {
             this.ctx.save();
             this.ctx.globalAlpha = Math.max(0, g.alpha);
             this.ctx.textAlign = 'center'; this.ctx.textBaseline = 'middle';
-            this.ctx.shadowColor = '#eab308'; this.ctx.shadowBlur = 25; this.ctx.fillStyle = '#ffffff'; 
+            this.ctx.shadowColor = g.comboVal === 'OVERCHARGE' ? '#00e5ff' : '#eab308';
+            this.ctx.shadowBlur = 25; this.ctx.fillStyle = '#ffffff'; 
             let currentScale = Math.min(g.scale, 1.2);
             this.ctx.font = `800 ${25 * currentScale}px 'JetBrains Mono', monospace`;
-            this.ctx.fillText(`${g.comboVal} COMBO!`, this.canvas.width / 2, g.y - (25 * currentScale));
+            const topTxt = typeof g.comboVal === 'number' ? `${g.comboVal} COMBO!` : g.comboVal;
+            this.ctx.fillText(topTxt, this.canvas.width / 2, g.y - (25 * currentScale));
             this.ctx.font = `900 ${45 * currentScale}px 'JetBrains Mono', monospace`;
             this.ctx.fillText(g.text, this.canvas.width / 2, g.y + (15 * currentScale));
             this.ctx.restore();
 
             if (g.alpha <= 0) this.greetings.splice(i, 1);
+        }
+
+        // Draw Bottom 5-Word Super Strike Charge Bar
+        {
+            const segs = this.superMax;
+            const barW = 210;
+            const barH = 9;
+            const barX = (this.canvas.width - barW) / 2;
+            const barY = this.canvas.height - 20;
+            const gap = 5;
+            const segW = (barW - gap * (segs - 1)) / segs;
+            const isReady = this.superCharge >= segs;
+            const pulse = isReady ? (0.7 + 0.3 * Math.sin(timestamp / 130)) : 1;
+
+            this.ctx.save();
+            for (let s = 0; s < segs; s++) {
+                const sx = barX + s * (segW + gap);
+                const filled = s < this.superCharge;
+                this.ctx.fillStyle = filled ? (isReady ? '#00ffcc' : '#eab308') : 'rgba(255, 255, 255, 0.1)';
+                if (filled) {
+                    this.ctx.shadowColor = isReady ? '#00ffcc' : '#eab308';
+                    this.ctx.shadowBlur = isReady ? 14 * pulse : 8;
+                } else {
+                    this.ctx.shadowBlur = 0;
+                }
+                this.ctx.beginPath();
+                this.ctx.roundRect(sx, barY, segW, barH, 4);
+                this.ctx.fill();
+            }
+            this.ctx.shadowBlur = 0;
+            this.ctx.font = "bold 11px 'JetBrains Mono', monospace";
+            this.ctx.textAlign = 'center';
+            this.ctx.fillStyle = isReady ? '#00ffcc' : '#94a3b8';
+            this.ctx.fillText(
+                isReady ? "SUPER STRIKE READY [SPACE]" : `SUPER STRIKE (${this.superCharge}/${segs})`,
+                this.canvas.width / 2,
+                barY - 10
+            );
+            this.ctx.restore();
         }
 
         if(this.state === 'PLAYING') this.loopReq = requestAnimationFrame(this.loopBind);
@@ -7350,6 +7582,9 @@ class TypingRacerGame {
         this.buildings = [];
         this.bullets = []; 
         this.muzzleFlashes = []; //  Muzzle flash effect
+        this.boomOrbs = [];
+        this.boomFlash = 0;
+        this.boomSafeTimer = 0;
         
         this.spawnTimer = 0;
         this.sceneryTimer = 0;
@@ -7585,6 +7820,61 @@ class TypingRacerGame {
         }
     }
 
+    triggerNitroEndBlast() {
+        if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('boom');
+        this.playSound(85, 'sawtooth', 0.5, 22);
+        this.screenShake(26);
+        this.boomFlash = 0.85;
+        this.boomSafeTimer = 900;
+
+        // Calculate exact car screen position for orb origin
+        const carZ = 10 + ((this.visualBoost || 0) * 300);
+        const carProj = this.project3D(this.playerX, this.cameraY, carZ);
+        const horizonY = this.canvas.height * 0.45;
+        const defaultCy = this.canvas.height - 80;
+        const maxBoostYOffset = (defaultCy - horizonY) * 0.25;
+        const ox = carProj.x;
+        const oy = defaultCy - ((this.visualBoost || 0) * maxBoostYOffset) - 18;
+        const maxR = Math.hypot(this.canvas.width, this.canvas.height) * 1.12;
+
+        // Launch multi-layered expanding plasma orb ("gola") from the car
+        this.boomOrbs.push({
+            x: ox,
+            y: oy,
+            radius: 16,
+            maxRadius: maxR,
+            speed: Math.max(28, maxR / 26),
+            alpha: 1.0,
+            sweptAll: false
+        });
+
+        // Radial fiery plasma sparks bursting out from the car
+        for (let i = 0; i < 48; i++) {
+            const ang = (Math.PI * 2 * i) / 48 + (Math.random() - 0.5) * 0.12;
+            const spd = 6 + Math.random() * 14;
+            this.particles.push({
+                x: ox,
+                y: oy,
+                vx: Math.cos(ang) * spd,
+                vy: Math.sin(ang) * spd,
+                life: 0.75 + Math.random() * 0.45,
+                color: i % 3 === 0 ? '#00ffcc' : (i % 3 === 1 ? '#ff00cc' : '#fde047'),
+                size: 2.5 + Math.random() * 3.5
+            });
+        }
+
+        // Clear target lock safely & display dramatic banner
+        this.targetedObstacle = null;
+        this.currentInput = "";
+        this.greetings.push({
+            text: "NITRO BOOM!",
+            comboVal: "SHOCKWAVE",
+            y: this.canvas.height * 0.34,
+            alpha: 1.0,
+            scale: 0.45
+        });
+    }
+
     handleKeyDown(e) {
         if(this.state !== 'PLAYING') return;
         if(e.key === 'Escape') { this.pause(); return; }
@@ -7683,7 +7973,7 @@ class TypingRacerGame {
                 this.createExplosion(proj.x, proj.y, '#00ffcc', 30, 8); 
                 this.playSound(800, 'square', 0.1, 100); 
             } else {
-                if(this.isNitroActive) {
+                if(this.isNitroActive || this.boomSafeTimer > 0) {
                     this.createExplosion(proj.x, proj.y, '#ff00cc', 30, 15);
                     this.playSound(400, 'sawtooth', 0.2, 50);
                 } else {
@@ -7733,12 +8023,15 @@ class TypingRacerGame {
         let dt = timestamp - this.lastFrameTime;
         this.lastFrameTime = timestamp;
 
+        if (this.boomSafeTimer > 0) this.boomSafeTimer = Math.max(0, this.boomSafeTimer - dt);
+
         if(this.isNitroActive) {
             this.currentSpeed = this.baseSpeed * 3.5;
             this.nitroCharge -= (this.config.nitroDrain * (dt/1000));
             if(this.nitroCharge <= 0) {
                 this.isNitroActive = false; this.nitroCharge = 0;
                 this.currentSpeed = this.baseSpeed + (Math.min(this.combo, 20) * 15);
+                this.triggerNitroEndBlast();
             }
             this.screenShake(2); // Constant speed vibration
         }
@@ -8206,6 +8499,94 @@ class TypingRacerGame {
 
         this.ctx.restore(); //  Restore canvas rotation
 
+        // 8.5 RENDER EXPANDING NITRO BOOM ORB ("GOLA") & BLAST OBSTACLES ON IMPACT
+        for (let i = this.boomOrbs.length - 1; i >= 0; i--) {
+            const orb = this.boomOrbs[i];
+            orb.radius += orb.speed * (dt / 16);
+            const prog = Math.min(1, orb.radius / orb.maxRadius);
+            orb.alpha = Math.max(0, 1 - Math.pow(prog, 1.45));
+
+            // Blast any obstacle whose projected position is reached by the expanding gola
+            for (let j = this.obstacles.length - 1; j >= 0; j--) {
+                const obs = this.obstacles[j];
+                const proj = this.project3D(this.laneOffsets[obs.lane], this.cameraY, obs.z);
+                const distFromOrb = Math.hypot(proj.x - orb.x, (proj.y - 35 * proj.scale) - orb.y);
+                if (distFromOrb <= orb.radius + 45 || prog > 0.62) {
+                    this.obstacles.splice(j, 1);
+                    if (this.targetedObstacle === obs) {
+                        this.targetedObstacle = null;
+                        this.currentInput = "";
+                    }
+                    this.combo++;
+                    if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+                    const by = Math.max(horizonY + 6, proj.y - 26 * proj.scale);
+                    this.createExplosion(proj.x, by, '#00ffcc', 28, 13);
+                    this.createExplosion(proj.x, by, '#ff00cc', 22, 11);
+                    this.createExplosion(proj.x, by, '#fde047', 12, 9);
+                }
+            }
+
+            // Draw glowing plasma gola (filled translucent core + bright outer shock-shell + trailing ring)
+            this.ctx.save();
+            const gGrad = this.ctx.createRadialGradient(orb.x, orb.y, orb.radius * 0.32, orb.x, orb.y, orb.radius);
+            gGrad.addColorStop(0, 'rgba(0, 255, 204, 0)');
+            gGrad.addColorStop(0.62, `rgba(255, 0, 204, ${0.14 * orb.alpha})`);
+            gGrad.addColorStop(0.86, `rgba(0, 255, 204, ${0.42 * orb.alpha})`);
+            gGrad.addColorStop(0.96, `rgba(255, 255, 255, ${0.88 * orb.alpha})`);
+            gGrad.addColorStop(1, 'rgba(0, 255, 204, 0)');
+
+            this.ctx.fillStyle = gGrad;
+            this.ctx.beginPath();
+            this.ctx.arc(orb.x, orb.y, orb.radius, 0, Math.PI * 2);
+            this.ctx.fill();
+
+            // Main neon cyan-white plasma ring
+            this.ctx.strokeStyle = `rgba(0, 255, 204, ${orb.alpha})`;
+            this.ctx.lineWidth = Math.max(2, 11 * orb.alpha);
+            this.ctx.shadowColor = '#00ffcc';
+            this.ctx.shadowBlur = 28;
+            this.ctx.beginPath();
+            this.ctx.arc(orb.x, orb.y, orb.radius, 0, Math.PI * 2);
+            this.ctx.stroke();
+
+            // Inner neon magenta energy ring
+            this.ctx.strokeStyle = `rgba(255, 0, 204, ${orb.alpha * 0.85})`;
+            this.ctx.lineWidth = Math.max(1.5, 6 * orb.alpha);
+            this.ctx.shadowColor = '#ff00cc';
+            this.ctx.shadowBlur = 22;
+            this.ctx.beginPath();
+            this.ctx.arc(orb.x, orb.y, orb.radius * 0.78, 0, Math.PI * 2);
+            this.ctx.stroke();
+
+            // Hot core sphere fading out right at the car
+            if (prog < 0.35) {
+                const coreAlpha = (1 - prog / 0.35);
+                const coreGrad = this.ctx.createRadialGradient(orb.x, orb.y, 0, orb.x, orb.y, 95 * (1 + prog));
+                coreGrad.addColorStop(0, `rgba(255, 255, 255, ${0.95 * coreAlpha})`);
+                coreGrad.addColorStop(0.45, `rgba(0, 255, 204, ${0.65 * coreAlpha})`);
+                coreGrad.addColorStop(1, 'rgba(255, 0, 204, 0)');
+                this.ctx.fillStyle = coreGrad;
+                this.ctx.beginPath();
+                this.ctx.arc(orb.x, orb.y, 95 * (1 + prog), 0, Math.PI * 2);
+                this.ctx.fill();
+            }
+            this.ctx.restore();
+
+            if (orb.radius >= orb.maxRadius || orb.alpha <= 0.01) {
+                this.boomOrbs.splice(i, 1);
+            }
+        }
+
+        if (this.boomFlash > 0) {
+            this.ctx.save();
+            this.ctx.fillStyle = `rgba(255, 0, 204, ${this.boomFlash * 0.2})`;
+            this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+            this.ctx.fillStyle = `rgba(0, 255, 204, ${this.boomFlash * 0.18})`;
+            this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+            this.ctx.restore();
+            this.boomFlash = Math.max(0, this.boomFlash - 0.04 * (dt / 16));
+        }
+
         // 9. DRAW PARTICLES
         for(let i=this.particles.length-1; i>=0; i--) {
             let p = this.particles[i];
@@ -8229,7 +8610,8 @@ class TypingRacerGame {
             let sc = Math.min(g.scale, 1.2);
             
             this.ctx.font = `800 ${25 * sc}px 'JetBrains Mono', monospace`;
-            this.ctx.fillText(`${g.comboVal} COMBO!`, centerX, g.y - (25 * sc));
+            const trTopLabel = typeof g.comboVal === 'number' ? `${g.comboVal} COMBO!` : g.comboVal;
+            this.ctx.fillText(trTopLabel, centerX, g.y - (25 * sc));
             this.ctx.font = `900 ${45 * sc}px 'JetBrains Mono', monospace`;
             this.ctx.fillText(g.text, centerX, g.y + (15 * sc));
             this.ctx.restore();
@@ -8256,7 +8638,10 @@ class TypingRacerGame {
         this.ctx.font = "bold 12px 'JetBrains Mono'";
         this.ctx.fillStyle = this.isNitroActive ? '#ff00cc' : (isReady ? '#00e5ff' : '#94a3b8');
         this.ctx.textAlign = 'center';
-        this.ctx.fillText(this.isNitroActive ? "NITRO BOOST ACTIVE!" : (isReady ? "NITRO READY [SPACE]" : "CHARGING NITRO..."), centerX, barY - 10);
+        const nitroTxt = this.isNitroActive
+            ? (this.nitroCharge < 25 ? "BOOM WAVE INCOMING!" : "NITRO BOOST ACTIVE!")
+            : (isReady ? "NITRO READY [SPACE]" : "CHARGING NITRO...");
+        this.ctx.fillText(nitroTxt, centerX, barY - 10);
 
         this.updateHUD(); 
         if(this.state === 'PLAYING') this.loopReq = requestAnimationFrame(this.loopBind);
@@ -9310,13 +9695,14 @@ class TypingSurvivorGame {
                 #ts-grenade-ui.ready #ts-grenade-text { color: var(--ts-heal); }
                 
                 .ts-heal-text { position: absolute; color: var(--ts-heal); font-weight: 900; font-size: 18px; animation: tsFloatUpHeal 2s forwards; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000; z-index: 8500; top: 40%; left: 50%; pointer-events: none; }
-                .ts-wave-banner { position: absolute; top: 21%; left: 50%; transform: translate(-50%, 0); z-index: 8600; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 11px 28px 12px; border-radius: 15px; background: rgba(6, 14, 28, 0.86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1.5px solid rgba(0, 229, 255, 0.65); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55), 0 0 26px rgba(0, 229, 255, 0.28); text-align: center; overflow: hidden; animation: tsWaveBannerAnim 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-                .ts-wave-banner::after { content: ''; position: absolute; top: 0; left: -110%; width: 55%; height: 100%; background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.25), transparent); transform: skewX(-20deg); animation: tsWaveSheen 0.9s ease-out 0.18s forwards; }
-                .ts-wave-kicker { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; font-weight: 800; letter-spacing: 2px; color: #ffea00; text-transform: uppercase; }
-                .ts-wave-num { font-family: 'Sora', 'JetBrains Mono', sans-serif; font-size: 1.75rem; font-weight: 800; letter-spacing: 2px; color: #ffffff; text-shadow: 0 0 16px rgba(0, 229, 255, 0.75); line-height: 1.05; }
-                .ts-wave-sub { font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; font-weight: 700; letter-spacing: 1px; color: #00e5ff; text-transform: uppercase; }
+                .ts-wave-banner { position: absolute; top: 52px; left: 50%; transform: translate(-50%, 0); z-index: 8600; pointer-events: none; min-width: 214px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 24px 10px; border-radius: 14px; background: rgba(6, 14, 28, 0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1.5px solid #00ffcc; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 22px rgba(0, 255, 204, 0.3); text-align: center; overflow: hidden; animation: tsWaveBannerAnim 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+                .ts-wave-accent { width: 76px; height: 2.5px; border-radius: 99px; background: #00ffcc; margin-bottom: 3px; box-shadow: 0 0 10px #00ffcc; }
+                .ts-wave-banner::after { content: ''; position: absolute; top: 0; left: -110%; width: 55%; height: 100%; background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.2), transparent); transform: skewX(-20deg); animation: tsWaveSheen 0.9s ease-out 0.16s forwards; }
+                .ts-wave-num { font-family: 'Sora', 'JetBrains Mono', sans-serif; font-size: 1.5rem; font-weight: 900; letter-spacing: 1px; color: #ffffff; line-height: 1.05; }
+                .ts-wave-sub { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.8px; color: #00ffcc; text-transform: uppercase; }
                 .ts-wave-pop { display: inline-block; animation: tsWaveHudPop 0.55s cubic-bezier(0.22, 1.4, 0.36, 1); }
-                @keyframes tsWaveBannerAnim { 0% { opacity: 0; transform: translate(-50%, 16px) scale(0.76); } 16% { opacity: 1; transform: translate(-50%, 0) scale(1.03); } 26% { opacity: 1; transform: translate(-50%, 0) scale(1); } 78% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -18px) scale(0.95); } }
+                @media (max-height: 480px) { .ts-wave-banner { top: 46px; min-width: 186px; padding: 7px 18px 8px; border-radius: 12px; } .ts-wave-accent { width: 60px; margin-bottom: 2px; } .ts-wave-num { font-size: 1.22rem; } .ts-wave-sub { font-size: 0.56rem; } }
+                @keyframes tsWaveBannerAnim { 0% { opacity: 0; transform: translate(-50%, 12px) scale(0.76); } 16% { opacity: 1; transform: translate(-50%, 0) scale(1.02); } 26% { opacity: 1; transform: translate(-50%, 0) scale(1); } 76% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -14px) scale(0.95); } }
                 @keyframes tsWaveSheen { 0% { left: -110%; } 100% { left: 160%; } }
                 @keyframes tsWaveHudPop { 0% { transform: scale(1); color: #00e5ff; } 40% { transform: scale(1.55); color: #ffea00; text-shadow: 0 0 14px #ffea00; } 100% { transform: scale(1); color: #00e5ff; } }
                 
@@ -9858,9 +10244,9 @@ class TypingSurvivorGame {
         const banner = document.createElement('div');
         banner.className = 'ts-wave-banner';
         banner.innerHTML = `
-            <span class="ts-wave-kicker">${isStart ? 'SURVIVAL START' : 'WAVE UP'}</span>
+            <span class="ts-wave-accent"></span>
             <span class="ts-wave-num">WAVE ${waveNum}</span>
-            <span class="ts-wave-sub">${isStart ? 'HOLD THE LINE' : 'FASTER HORDE · +15% SPEED'}</span>
+            <span class="ts-wave-sub">${isStart ? 'HOLD THE LINE' : 'HORDE SPEED UP'}</span>
         `;
         this.DOM.world.appendChild(banner);
         setTimeout(() => { if (banner.parentNode) banner.remove(); }, 2250);
@@ -10216,7 +10602,7 @@ class StudioGamesHost {
       'nice', 'electric', 'shocking', 'overload',
       'drift', 'turbo', 'burnout', 'untouchable', 'supersonic',
       'sharp', 'sliced', 'assassin', 'shinobi', 'master', 'grandmaster',
-      'super_strike', 'grenade', 'heal', 'wave'
+      'super_strike', 'grenade', 'heal', 'wave', 'boom'
     ];
     files.forEach((name) => this.loadGameSfx(name));
   }
