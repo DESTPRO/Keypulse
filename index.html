@@ -3369,6 +3369,7 @@ body.focus-on::before {
   justify-content: space-between;
   gap: 12px;
   padding: 14px 15px;
+  min-width: 0;
   transition: background-color 0.2s ease;
 }
 .dl-ios-row + .dl-ios-row::before {
@@ -3388,6 +3389,7 @@ body.focus-on::before {
   display: flex;
   align-items: center;
   gap: 12px;
+  flex: 1;
   min-width: 0;
 }
 
@@ -3670,25 +3672,56 @@ body.focus-on::before {
 
 @media (max-height: 520px) {
   .dl-ios-sheet {
-    max-width: 510px;
+    max-width: min(560px, 94vw);
     padding: 10px 18px 13px;
     border-radius: 22px;
   }
-  .dl-ios-grabber { margin-bottom: 8px; }
+  .dl-ios-grabber { margin-bottom: 7px; }
   .dl-ios-head {
     flex-direction: row;
     text-align: left;
     gap: 11px;
-    margin-bottom: 11px;
-    padding-right: 28px;
+    margin-bottom: 10px;
+    padding-right: 30px;
   }
   .dl-ios-title-row { justify-content: flex-start; }
-  .dl-ios-squircle { width: 42px; height: 42px; border-radius: 12px; }
+  .dl-ios-squircle { width: 40px; height: 40px; border-radius: 11px; }
   .dl-ios-group {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .dl-ios-row { padding: 10px 12px; }
+  .dl-ios-row {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 9px;
+    padding: 11px 13px;
+    min-width: 0;
+  }
+  .dl-ios-row-left {
+    flex: 0 0 auto;
+    width: 100%;
+    gap: 10px;
+  }
+  .dl-ios-os {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+  .dl-ios-os svg { width: 17px; height: 17px; }
+  .dl-ios-get, .dl-ios-get.soon {
+    width: 100%;
+    min-width: 0;
+    height: 32px;
+    padding: 0 12px;
+  }
+  .dl-ios-get.is-loading,
+  .dl-ios-get.is-done {
+    width: 32px;
+    min-width: 32px;
+    padding: 0;
+    align-self: center;
+  }
   .dl-ios-row + .dl-ios-row::before {
     top: 10px;
     bottom: 10px;
@@ -3697,8 +3730,8 @@ body.focus-on::before {
     width: 1px;
     height: auto;
   }
-  .dl-ticker-wrap { margin-top: 10px; }
-  .dl-ios-foot { margin-top: 8px; }
+  .dl-ticker-wrap { margin-top: 9px; }
+  .dl-ios-foot { margin-top: 7px; }
 }
 /* =========================================================
    iOS SETTINGS MERGED ACCOUNT & CLOUD SYNC CARD
@@ -4870,7 +4903,7 @@ body.focus-on::before {
       </div>
 
       <!-- WINDOWS PC -->
-      <div class="dl-ios-row" id="dlCardWindows">
+      <div class="dl-ios-row live-win" id="dlCardWindows">
         <div class="dl-ios-row-left">
           <div class="dl-ios-os windows">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -4878,15 +4911,22 @@ body.focus-on::before {
             </svg>
           </div>
           <div class="dl-ios-info">
-            <span class="dl-ios-name" id="dlWindowsName">Windows PC</span>
-            <span class="dl-ios-meta" id="dlWindowsMeta">Desktop App · Soon</span>
+            <span class="dl-ios-name" id="dlWindowsName">Windows PC <i class="dl-ios-live-dot"></i></span>
+            <span class="dl-ios-meta" id="dlWindowsMeta">Offline App · Ready</span>
           </div>
         </div>
-        <a class="dl-ios-get soon"
+        <a class="dl-ios-get active"
            id="btnDownloadExe"
-           href="#"
-           aria-disabled="true"
-           rel="noopener noreferrer">Coming Soon</a>
+           href="https://github.com/DESTPRO/Apk/releases/download/latest/KeyPulse-Studio-Windows.exe"
+           download="KeyPulse-Studio-Windows.exe"
+           rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 4v11"></path>
+            <polyline points="7.5 11.5 12 16 16.5 11.5"></polyline>
+            <line x1="6" y1="20" x2="18" y2="20"></line>
+          </svg>
+          <span>Download</span>
+        </a>
       </div>
     </div>
 
@@ -13604,7 +13644,7 @@ window.typingGamesModule = new StudioGamesHost();
   // Jab Windows .exe ready ho, bas neeche `exe` me apna GitHub release URL paste kar dena — button apne aap LIVE ho jayega!
   window.KEYPULSE_APP_DOWNLOADS = {
     apk: 'https://github.com/DESTPRO/Keypulse/releases/download/Keypulse/KeyPulse-Studio-Offline.6.apk',
-    exe: '' // <-- Future Windows .exe link yahan paste karein
+    exe: 'https://github.com/DESTPRO/Apk/releases/download/latest/KeyPulse-Studio-Windows.exe'
   };
 
   const DL_BTN_HTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"></path><polyline points="7.5 11.5 12 16 16.5 11.5"></polyline><line x1="6" y1="20" x2="18" y2="20"></line></svg><span>Download</span>`;
@@ -13642,11 +13682,11 @@ window.typingGamesModule = new StudioGamesHost();
     if (exeBtn && cfg.exe && cfg.exe.trim()) {
       if (winRow) winRow.classList.add('live-win');
       if (winName) winName.innerHTML = 'Windows PC <i class="dl-ios-live-dot"></i>';
-      if (winMeta) winMeta.textContent = 'Ready to install · Works offline';
+      if (winMeta) winMeta.textContent = 'Offline App · Ready';
       exeBtn.classList.remove('soon');
       exeBtn.classList.add('active');
       exeBtn.href = cfg.exe.trim();
-      exeBtn.setAttribute('download', '');
+      exeBtn.setAttribute('download', 'KeyPulse-Studio-Windows.exe');
       exeBtn.removeAttribute('aria-disabled');
       exeBtn.innerHTML = DL_BTN_HTML;
       exeBtn.onclick = () => animateIosGetButton(exeBtn, 'Downloading KeyPulse for Windows...');
@@ -14048,7 +14088,7 @@ window.typingGamesModule = new StudioGamesHost();
     },
     apk_download: {
       badge: 'KEYPULSE APP', title: 'Download KeyPulse App', shortcut: 'Alt+D',
-      desc: 'KeyPulse ka offline Android app aur aane wala Windows PC app yahan se ek tap me download karein — English, Hindi typing aur 5 games ke saath.',
+      desc: 'KeyPulse ka offline Android aur Windows PC app yahan se ek tap me download karein — English, Hindi typing aur 5 games ke saath.',
       tip: 'Typing screen bilkul clean rehti hai — jab chahein upar App button ya Alt+D se download sheet khol lein.'
     },
     hold_tip: {
