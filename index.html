@@ -3700,6 +3700,143 @@ body.focus-on::before {
   .dl-ticker-wrap { margin-top: 10px; }
   .dl-ios-foot { margin-top: 8px; }
 }
+/* =========================================================
+   iOS SETTINGS MERGED ACCOUNT & CLOUD SYNC CARD
+========================================================= */
+.settings-account-card {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 13px;
+  margin-bottom: 16px;
+  border-radius: 15px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border-2));
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 12%, var(--surface-2)), var(--surface-2));
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.2s ease,
+              box-shadow 0.24s ease;
+}
+.settings-account-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+.settings-account-card:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--accent) 58%, var(--border-2));
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+}
+.settings-account-card:hover::after { left: 155%; }
+.settings-account-card:active { transform: scale(0.98); }
+
+.settings-acc-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: 'Sora', var(--ui-font);
+  font-size: 1.05rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+.settings-acc-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.settings-acc-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.settings-acc-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.settings-acc-top .cloud-name {
+  font-family: var(--ui-font);
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.2px;
+}
+.settings-acc-top .cloud-lv {
+  display: inline-flex !important;
+  font-family: var(--type-font);
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.settings-acc-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--ui-font);
+  font-size: 0.7rem;
+  color: var(--dim);
+  min-width: 0;
+}
+.settings-acc-sub-txt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.settings-acc-chevron {
+  width: 16px;
+  height: 16px;
+  color: var(--dim);
+  flex-shrink: 0;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+.settings-account-card:hover .settings-acc-chevron {
+  color: var(--accent);
+  transform: translateX(2.5px);
+}
+.cloud-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-family: var(--ui-font);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 6px 4px 2px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+.cloud-back-btn:hover { opacity: 0.82; transform: translateX(-2px); }
+.cloud-back-btn svg { width: 15px; height: 15px; }
+
 </style>
 </head>
 <body>
@@ -3760,11 +3897,6 @@ body.focus-on::before {
         <button class="lang-btn active" data-lang="en">EN</button>
         <button class="lang-btn" data-lang="hi">हिन्दी</button>
       </div>
-      <button class="cloud-pill" id="btnCloudProfile" data-help="cloud" title="Cloud Sync & Account (Alt+C)">
-        <span class="cloud-dot" id="cloudStatusDot"></span>
-        <span class="cloud-name" id="cloudPillName">Guest</span>
-        <span class="cloud-lv" id="cloudPillLv">Lv.1</span>
-      </button>
       <button class="dl-ios-trigger" id="btnDownloadApps" data-help="apk_download" title="Get KeyPulse App (Alt+D)" aria-label="Download KeyPulse Apps">
         <span class="dl-ios-trigger-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -4534,6 +4666,25 @@ body.focus-on::before {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
       </button>
     </div>
+
+    <!-- MERGED ACCOUNT & CLOUD SYNC CARD (iOS SETTINGS STYLE) -->
+    <button class="settings-account-card" id="btnCloudProfile" data-help="cloud" title="Account & Cloud Sync (Alt+C)">
+      <div class="settings-acc-avatar" id="settingsAccountAvatar">G</div>
+      <div class="settings-acc-info">
+        <div class="settings-acc-top">
+          <span class="cloud-name" id="cloudPillName">Guest</span>
+          <span class="cloud-lv" id="cloudPillLv">Lv.1</span>
+        </div>
+        <div class="settings-acc-sub">
+          <span class="cloud-dot" id="cloudStatusDot"></span>
+          <span class="settings-acc-sub-txt" id="settingsAccountSub">Account, Name &amp; Cloud Sync</span>
+        </div>
+      </div>
+      <svg class="settings-acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </button>
+
     <div style="font-size:0.69rem; font-weight:700; color:var(--dim); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:8px;">Theme</div>
     <div class="theme-grid" id="themeGrid"></div>
 
@@ -4826,7 +4977,13 @@ body.focus-on::before {
 <div class="modal-backdrop" id="cloudModal">
   <div class="modal-card">
     <div class="modal-head">
-      <div class="modal-title">KeyPulse Cloud Sync</div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <button class="cloud-back-btn" id="btnCloudBackSettings" title="Back to Settings" aria-label="Back to Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          <span>Settings</span>
+        </button>
+        <div class="modal-title" style="font-size:0.95rem;">Account</div>
+      </div>
       <button class="icon-btn" data-close="cloudModal" aria-label="Close">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
       </button>
@@ -5105,28 +5262,38 @@ window.KeyPulseCloud = (() => {
   function setStatus(mode, text) {
     const dot = document.getElementById('cloudStatusDot');
     const statusEl = document.getElementById('cloudStatusText');
+    const settingsSubEl = document.getElementById('settingsAccountSub');
     const pillName = document.getElementById('cloudPillName');
     const displayNameEl = document.getElementById('cloudDisplayName');
     const avatarEl = document.getElementById('cloudAvatar');
+    const settingsAvatarEl = document.getElementById('settingsAccountAvatar');
     const tagEl = document.getElementById('arcadePlayerTag');
     const nameInput = document.getElementById('playerNameInput');
 
     const name = getPlayerName();
-    if (pillName) pillName.textContent = name.split(' ')[0].slice(0, 10);
+    if (pillName) pillName.textContent = name;
     if (displayNameEl) displayNameEl.textContent = name;
     if (nameInput && document.activeElement !== nameInput) nameInput.value = name;
     if (tagEl) tagEl.textContent = `${name} · ${mode === 'online' ? 'Cloud Synced' : 'Local Mode'}`;
 
-    if (avatarEl) {
-      if (user && user.photoURL) avatarEl.innerHTML = `<img src="${user.photoURL}" alt="">`;
-      else avatarEl.textContent = (name[0] || 'P').toUpperCase();
-    }
+    const setAv = (el) => {
+      if (!el) return;
+      if (user && user.photoURL) el.innerHTML = `<img src="${user.photoURL}" alt="">`;
+      else el.textContent = (name[0] || 'P').toUpperCase();
+    };
+    setAv(avatarEl);
+    setAv(settingsAvatarEl);
+
     if (dot) {
       dot.classList.remove('online', 'syncing');
       if (mode === 'online') dot.classList.add('online');
       else if (mode === 'syncing') dot.classList.add('syncing');
     }
     if (statusEl && text) statusEl.textContent = text;
+    if (settingsSubEl) {
+      if (text) settingsSubEl.textContent = text;
+      else settingsSubEl.textContent = mode === 'online' ? 'Cloud Synced · Manage account' : 'Local Mode · Tap to sign in';
+    }
   }
 
   function init() {
@@ -13353,8 +13520,12 @@ window.typingGamesModule = new StudioGamesHost();
   function openModal(id) {
     const el = $(id);
     if (!el) return;
+    document.querySelectorAll('.modal-backdrop.open').forEach(m => {
+      if (m.id !== id) m.classList.remove('open', 'closing');
+    });
     el.classList.remove('closing');
     el.classList.add('open');
+    if (id === 'settingsModal' && window.KeyPulseCloud) window.KeyPulseCloud.updateCloudStatsDisplay();
     document.body.classList.remove('typing-active');
     typingInput.blur();
     if (id === 'historyModal') renderHistory();
@@ -13615,6 +13786,8 @@ window.typingGamesModule = new StudioGamesHost();
     if (window.KeyPulseCloud) window.KeyPulseCloud.updateCloudStatsDisplay();
     openModal('cloudModal');
   };
+  const btnCloudBackSettings = $('btnCloudBackSettings');
+  if (btnCloudBackSettings) btnCloudBackSettings.onclick = () => openModal('settingsModal');
   $('btnGoogleSignIn').onclick = () => window.KeyPulseCloud && window.KeyPulseCloud.signInWithGoogle();
   $('btnSignOut').onclick = () => window.KeyPulseCloud && window.KeyPulseCloud.signOut();
   $('btnSyncNow').onclick = () => window.KeyPulseCloud && window.KeyPulseCloud.syncProfileNow(true);
@@ -13684,9 +13857,9 @@ window.typingGamesModule = new StudioGamesHost();
       tip: 'Keyboard par Alt+F dabakar kabhi bhi Fullscreen on ya off kar sakte hain.'
     },
     settings: {
-      badge: 'CUSTOMIZE', title: 'Studio Settings', shortcut: 'Alt+,',
-      desc: 'Themes (Emerald, Cobalt, Amber, Daylight), 120fps Caret flight style, Key Sound, Font size aur Hindi keyboard layout yahan se badlein.',
-      tip: 'Smooth typing experience ke liye "Silky Fly" caret aur "Key Sound: On" try karein.'
+      badge: 'CUSTOMIZE', title: 'Settings & Account', shortcut: 'Alt+,',
+      desc: 'Account / Cloud Sync, Themes (Emerald, Cobalt, Amber, Daylight), 120fps Caret flight style, Key Sound, Font size aur Hindi keyboard layout yahan se manage karein.',
+      tip: 'Settings ke sabse upar apna Account & Cloud Sync card mil jayega.'
     },
     tab_practice: {
       badge: 'MODE 01', title: 'Practice Mode', shortcut: 'Alt+1',
