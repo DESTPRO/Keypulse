@@ -3100,6 +3100,606 @@ body.focus-on::before {
   0%   { border-color: #00ffcc; background: rgba(0, 255, 204, 0.14); }
   100% { border-color: rgba(255, 255, 255, 0.07); background: rgba(15, 23, 42, 0.85); }
 }
+
+/* =========================================================
+   iOS MINIMALIST DOWNLOAD SHEET (DOWNLOAD-FIRST + CLEAN TICKER)
+========================================================= */
+.dl-ios-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 11px 0 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border-2));
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  color: var(--text);
+  font-family: var(--ui-font);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+  cursor: pointer;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.2s ease,
+              background-color 0.2s ease,
+              box-shadow 0.24s ease;
+}
+.dl-ios-trigger::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -115%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+.dl-ios-trigger:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border-2));
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.dl-ios-trigger:hover::after { left: 150%; }
+.dl-ios-trigger:active { transform: scale(0.94); }
+
+.dl-ios-trigger-icon {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.dl-ios-trigger-icon svg {
+  width: 11px;
+  height: 11px;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.dl-ios-trigger:hover .dl-ios-trigger-icon svg {
+  transform: translateY(1.6px);
+}
+.dl-ios-trigger-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  animation: iosSoftPulse 2.4s ease-in-out infinite;
+}
+@keyframes iosSoftPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.4; transform: scale(0.82); }
+}
+
+/* iOS Liquid Glass Sheet — Compact, Centered, Zero Clutter */
+.dl-ios-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 404px;
+  padding: 12px 20px 18px;
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(38px) saturate(190%);
+  -webkit-backdrop-filter: blur(38px) saturate(190%);
+  border: 1px solid color-mix(in srgb, var(--text) 11%, var(--border-2));
+  box-shadow:
+    0 34px 86px rgba(0, 0, 0, 0.56),
+    0 2px 12px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+[data-theme="daylight"] .dl-ios-sheet {
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 28px 70px rgba(15, 23, 42, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+/* Soft Drifting Ambient Glass Aura */
+.dl-ios-aura {
+  position: absolute;
+  top: -78px;
+  left: 50%;
+  width: 280px;
+  height: 175px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 24%, transparent) 0%, transparent 72%);
+  filter: blur(26px);
+  pointer-events: none;
+  z-index: 0;
+  animation: iosAuraDrift 6.5s ease-in-out infinite alternate;
+}
+@keyframes iosAuraDrift {
+  0%   { transform: translateX(-56%) scale(0.94); opacity: 0.7; }
+  100% { transform: translateX(-44%) scale(1.08); opacity: 1; }
+}
+
+.dl-ios-grabber {
+  position: relative;
+  z-index: 2;
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dim) 45%, transparent);
+  margin: 0 auto 14px;
+}
+
+.dl-ios-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 6;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: color-mix(in srgb, var(--dim) 18%, transparent);
+  color: var(--dim);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+              background-color 0.18s ease,
+              color 0.18s ease;
+}
+.dl-ios-close:hover {
+  background: color-mix(in srgb, var(--dim) 30%, transparent);
+  color: var(--text);
+  transform: scale(1.08) rotate(90deg);
+}
+.dl-ios-close:active { transform: scale(0.9); }
+.dl-ios-close svg { width: 14px; height: 14px; }
+
+/* Clean Centered App Header */
+.dl-ios-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.dl-ios-squircle {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 22%, var(--surface-2)), var(--surface-2));
+  border: 1px solid color-mix(in srgb, var(--text) 12%, var(--border-2));
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  animation: iosIconFloat 4.2s ease-in-out infinite;
+}
+@keyframes iosIconFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-2.5px); }
+}
+.dl-ios-squircle::after {
+  content: '';
+  position: absolute;
+  top: -10%;
+  left: -120%;
+  width: 55%;
+  height: 120%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+  transform: skewX(-20deg);
+  animation: iosIconGlint 4.4s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes iosIconGlint {
+  0%, 72% { left: -120%; }
+  100%    { left: 165%; }
+}
+.dl-ios-squircle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.dl-ios-squircle-fallback {
+  width: 100%;
+  height: 100%;
+  display: none;
+  place-items: center;
+  font-family: 'Sora', var(--ui-font);
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+  color: var(--accent);
+}
+
+.dl-ios-title-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.dl-ios-title {
+  font-family: var(--ui-font);
+  font-size: 1.14rem;
+  font-weight: 700;
+  letter-spacing: -0.35px;
+  color: var(--text);
+}
+.dl-ios-verified {
+  width: 15px;
+  height: 15px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.dl-ios-sub {
+  font-size: 0.75rem;
+  color: var(--dim);
+  margin-top: 2px;
+  line-height: 1.35;
+}
+
+/* HERO DOWNLOAD ACTION CARDS (Primary Focus!) */
+.dl-ios-group {
+  position: relative;
+  z-index: 2;
+  background: color-mix(in srgb, var(--surface-2) 78%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.dl-ios-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 15px;
+  transition: background-color 0.2s ease;
+}
+.dl-ios-row + .dl-ios-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 66px;
+  right: 15px;
+  height: 1px;
+  background: var(--border);
+}
+.dl-ios-row:hover {
+  background: color-mix(in srgb, var(--text) 3.5%, transparent);
+}
+
+.dl-ios-row-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.dl-ios-os {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.dl-ios-row:hover .dl-ios-os {
+  transform: scale(1.06);
+}
+.dl-ios-os.android {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 22%, var(--surface)), color-mix(in srgb, var(--accent) 10%, var(--surface)));
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+  color: var(--accent);
+}
+.dl-ios-os.windows {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--dim);
+}
+.dl-ios-row.live-win .dl-ios-os.windows {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 20%, var(--surface)), color-mix(in srgb, var(--accent) 9%, var(--surface)));
+  border-color: color-mix(in srgb, var(--accent) 34%, transparent);
+  color: var(--accent);
+}
+.dl-ios-os svg { width: 20px; height: 20px; }
+
+.dl-ios-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.dl-ios-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.91rem;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  color: var(--text);
+}
+.dl-ios-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 75%, transparent);
+  animation: iosSoftPulse 2.2s ease-in-out infinite;
+}
+.dl-ios-meta {
+  font-size: 0.71rem;
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Signature iOS Download Pill with Morphing Spinner -> Checkmark */
+.dl-ios-get {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 102px;
+  height: 34px;
+  padding: 0 15px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-family: var(--ui-font);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1px;
+  flex-shrink: 0;
+  overflow: hidden;
+  cursor: pointer;
+  transition: min-width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              padding 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 0.2s ease,
+              color 0.2s ease,
+              box-shadow 0.22s ease;
+}
+.dl-ios-get.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 5px 18px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+.dl-ios-get.active::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+  transform: skewX(-20deg);
+  animation: iosIconGlint 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+.dl-ios-get.active:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 7px 22px color-mix(in srgb, var(--accent) 44%, transparent);
+}
+.dl-ios-get.active:active {
+  transform: scale(0.93);
+}
+.dl-ios-get svg {
+  width: 14px;
+  height: 14px;
+}
+
+.dl-ios-get.soon {
+  min-width: 102px;
+  background: color-mix(in srgb, var(--dim) 14%, transparent);
+  color: var(--dim);
+  border: 1px solid var(--border);
+  font-size: 0.69rem;
+  font-weight: 600;
+}
+.dl-ios-get.soon.nudge {
+  animation: iosGentleShake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes iosGentleShake {
+  0%, 100% { transform: translateX(0); }
+  25%      { transform: translateX(-3px); }
+  75%      { transform: translateX(3px); }
+}
+
+.dl-ios-get.is-loading {
+  min-width: 34px;
+  padding: 0;
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: none;
+}
+.dl-ios-get.is-loading::after,
+.dl-ios-get.is-done::after {
+  display: none;
+}
+.dl-ios-get.is-done {
+  min-width: 34px;
+  padding: 0;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.dl-ios-spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  border-top-color: var(--accent);
+  animation: iosSpin 0.7s linear infinite;
+}
+@keyframes iosSpin {
+  to { transform: rotate(360deg); }
+}
+.dl-ios-check {
+  width: 16px;
+  height: 16px;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: iosCheckDraw 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes iosCheckDraw {
+  to { stroke-dashoffset: 0; }
+}
+
+/* Ultra-Clean Single-Line Animated Feature Ticker (Zero Clutter!) */
+.dl-ticker-wrap {
+  position: relative;
+  z-index: 2;
+  margin-top: 14px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+}
+.dl-ticker-track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  will-change: transform;
+  animation: dlTickerScroll 22s linear infinite;
+}
+.dl-ticker-wrap:hover .dl-ticker-track {
+  animation-play-state: paused;
+}
+@keyframes dlTickerScroll {
+  0%   { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+.dl-ticker-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-2) 76%, transparent);
+  border: 1px solid var(--border);
+  font-size: 0.67rem;
+  font-weight: 600;
+  color: var(--dim);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+.dl-ticker-pill:hover {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+}
+.dl-ticker-pill i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.85;
+}
+
+/* Staggered Modal Reveal Choreography */
+#downloadAppsModal.open .dl-ios-sheet {
+  animation: iosSpringSheetIn 0.42s cubic-bezier(0.22, 1.15, 0.36, 1) forwards;
+}
+@keyframes iosSpringSheetIn {
+  0%   { opacity: 0; transform: translateY(22px) scale(0.94); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+#downloadAppsModal.open .dl-ios-head   { animation: iosStaggerUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) 0.03s both; }
+#downloadAppsModal.open .dl-ios-row:nth-child(1) { animation: iosStaggerUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both; }
+#downloadAppsModal.open .dl-ios-row:nth-child(2) { animation: iosStaggerUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.13s both; }
+#downloadAppsModal.open .dl-ticker-wrap { animation: iosStaggerUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both; }
+#downloadAppsModal.open .dl-ios-foot   { animation: iosStaggerUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both; }
+
+@keyframes iosStaggerUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.dl-ios-foot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 0.66rem;
+  color: var(--dim);
+}
+.dl-ios-foot svg {
+  width: 13px;
+  height: 13px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .dl-ios-trigger {
+    height: 30px;
+    padding: 0 8px 0 6px;
+    gap: 5px;
+    font-size: 0.67rem;
+  }
+  .dl-ios-trigger-dot { display: none; }
+}
+
+@media (max-width: 390px) {
+  .dl-ios-get, .dl-ios-get.soon {
+    min-width: 88px;
+    padding: 0 11px;
+    font-size: 0.71rem;
+  }
+}
+
+@media (max-height: 520px) {
+  .dl-ios-sheet {
+    max-width: 510px;
+    padding: 10px 18px 13px;
+    border-radius: 22px;
+  }
+  .dl-ios-grabber { margin-bottom: 8px; }
+  .dl-ios-head {
+    flex-direction: row;
+    text-align: left;
+    gap: 11px;
+    margin-bottom: 11px;
+    padding-right: 28px;
+  }
+  .dl-ios-title-row { justify-content: flex-start; }
+  .dl-ios-squircle { width: 42px; height: 42px; border-radius: 12px; }
+  .dl-ios-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .dl-ios-row { padding: 10px 12px; }
+  .dl-ios-row + .dl-ios-row::before {
+    top: 10px;
+    bottom: 10px;
+    left: 0;
+    right: auto;
+    width: 1px;
+    height: auto;
+  }
+  .dl-ticker-wrap { margin-top: 10px; }
+  .dl-ios-foot { margin-top: 8px; }
+}
 </style>
 </head>
 <body>
@@ -3164,6 +3764,17 @@ body.focus-on::before {
         <span class="cloud-dot" id="cloudStatusDot"></span>
         <span class="cloud-name" id="cloudPillName">Guest</span>
         <span class="cloud-lv" id="cloudPillLv">Lv.1</span>
+      </button>
+      <button class="dl-ios-trigger" id="btnDownloadApps" data-help="apk_download" title="Get KeyPulse App (Alt+D)" aria-label="Download KeyPulse Apps">
+        <span class="dl-ios-trigger-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 4v11"></path>
+            <polyline points="7.5 11.5 12 16 16.5 11.5"></polyline>
+            <line x1="6" y1="20" x2="18" y2="20"></line>
+          </svg>
+        </span>
+        <span>App</span>
+        <span class="dl-ios-trigger-dot" aria-hidden="true"></span>
       </button>
       <button class="icon-btn" id="btnHistory" data-help="history" title="Session History (Alt+H)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -4052,6 +4663,113 @@ body.focus-on::before {
   </div>
 </div>
 
+<!-- DOWNLOAD OFFLINE APPS MODAL (iOS MINIMALIST LIQUID GLASS SHEET) -->
+<div class="modal-backdrop" id="downloadAppsModal">
+  <div class="modal-card dl-ios-sheet">
+    <div class="dl-ios-aura" aria-hidden="true"></div>
+    <div class="dl-ios-grabber" aria-hidden="true"></div>
+
+    <button class="dl-ios-close" data-close="downloadAppsModal" aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+
+    <div class="dl-ios-head">
+      <div class="dl-ios-squircle">
+        <img src="./logo.png" alt="KeyPulse" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';">
+        <span class="dl-ios-squircle-fallback">KP</span>
+      </div>
+      <div>
+        <div class="dl-ios-title-row">
+          <span class="dl-ios-title">Download KeyPulse</span>
+          <svg class="dl-ios-verified" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2l2.39 1.98 3.09-.33.86 2.98 2.66 1.6-.88 2.97 1.38 2.78-2.36 2.01-.28 3.09-3.03.65L13.5 22 12 20.5 10.5 22l-2.33-2.27-3.03-.65-.28-3.09L2.5 13.98l1.38-2.78L3 8.23l2.66-1.6.86-2.98 3.09.33L12 2zm-1.1 13.4l5.2-5.2-1.4-1.4-3.8 3.8-1.7-1.7-1.4 1.4 3.1 3.1z"/>
+          </svg>
+        </div>
+        <div class="dl-ios-sub">Offline English &amp; Hindi typing studio</div>
+      </div>
+    </div>
+
+    <!-- DOWNLOAD BUTTONS FRONT & CENTER -->
+    <div class="dl-ios-group">
+      <!-- ANDROID -->
+      <div class="dl-ios-row" id="dlCardAndroid">
+        <div class="dl-ios-row-left">
+          <div class="dl-ios-os android">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M17.523 15.341a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5m-11.046 0a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5m11.405-6.02 1.997-3.46a.416.416 0 0 0-.152-.567.416.416 0 0 0-.568.152L17.136 8.95a11.47 11.47 0 0 0-10.272 0L4.841 5.446a.416.416 0 0 0-.568-.152.416.416 0 0 0-.152.567l1.997 3.46C2.688 11.186.343 14.658 0 18.761h24c-.344-4.103-2.688-7.575-6.118-9.44"/>
+            </svg>
+          </div>
+          <div class="dl-ios-info">
+            <span class="dl-ios-name">Android <i class="dl-ios-live-dot" id="dlAndroidStatus"></i></span>
+            <span class="dl-ios-meta">Offline App · Ready</span>
+          </div>
+        </div>
+        <a class="dl-ios-get active"
+           id="btnDownloadApk"
+           href="https://github.com/DESTPRO/Keypulse/releases/download/Keypulse/KeyPulse-Studio-Offline.6.apk"
+           download="KeyPulse-Studio-Offline.6.apk"
+           rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 4v11"></path>
+            <polyline points="7.5 11.5 12 16 16.5 11.5"></polyline>
+            <line x1="6" y1="20" x2="18" y2="20"></line>
+          </svg>
+          <span>Download</span>
+        </a>
+      </div>
+
+      <!-- WINDOWS PC -->
+      <div class="dl-ios-row" id="dlCardWindows">
+        <div class="dl-ios-row-left">
+          <div class="dl-ios-os windows">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M3 5.55 10.35 4.5v7.1H3V5.55zm0 12.9 7.35 1.05v-7.05H3v6zm8.25 1.17L21 21v-8.55h-9.75v7.17zm0-15.24v7.22H21V3l-9.75 1.38z"/>
+            </svg>
+          </div>
+          <div class="dl-ios-info">
+            <span class="dl-ios-name" id="dlWindowsName">Windows PC</span>
+            <span class="dl-ios-meta" id="dlWindowsMeta">Desktop App · Soon</span>
+          </div>
+        </div>
+        <a class="dl-ios-get soon"
+           id="btnDownloadExe"
+           href="#"
+           aria-disabled="true"
+           rel="noopener noreferrer">Coming Soon</a>
+      </div>
+    </div>
+
+    <!-- SUBTLE SINGLE-LINE ANIMATED FEATURES STRIP (ZERO CLUTTER) -->
+    <div class="dl-ticker-wrap" aria-label="Included features">
+      <div class="dl-ticker-track">
+        <span class="dl-ticker-pill"><i></i>English &amp; Hindi</span>
+        <span class="dl-ticker-pill"><i></i>5 Arcade Games</span>
+        <span class="dl-ticker-pill"><i></i>Exam Mode</span>
+        <span class="dl-ticker-pill"><i></i>Ghost Replay</span>
+        <span class="dl-ticker-pill"><i></i>Smart Weak Key Drills</span>
+        <span class="dl-ticker-pill"><i></i>100% Offline</span>
+        <span class="dl-ticker-pill"><i></i>Real Key Sounds</span>
+        <!-- Seamless loop copy -->
+        <span class="dl-ticker-pill" aria-hidden="true"><i></i>English &amp; Hindi</span>
+        <span class="dl-ticker-pill" aria-hidden="true"><i></i>5 Arcade Games</span>
+        <span class="dl-ticker-pill" aria-hidden="true"><i></i>Exam Mode</span>
+        <span class="dl-ticker-pill" aria-hidden="true"><i></i>Ghost Replay</span>
+        <span class="dl-ticker-pill" aria-hidden="true"><i></i>Smart Weak Key Drills</span>
+        <span class="dl-ticker-pill" aria-hidden="true"><i></i>100% Offline</span>
+        <span class="dl-ticker-pill" aria-hidden="true"><i></i>Real Key Sounds</span>
+      </div>
+    </div>
+
+    <div class="dl-ios-foot">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        <polyline points="9 12 11 14 15 10"></polyline>
+      </svg>
+      <span>100% Free · No Ads · Safe Download</span>
+    </div>
+  </div>
+</div>
+
 <!-- SHORTCUTS CHEAT SHEET MODAL -->
 <div class="modal-backdrop" id="shortcutsModal">
   <div class="modal-card">
@@ -4089,6 +4807,7 @@ body.focus-on::before {
           <div class="sc-row"><span>Focus Mode (Pure Zero-Distraction)</span><span class="sc-keys"><span class="kbd">Alt</span>+<span class="kbd">Z</span></span></div>
           <div class="sc-row"><span>Fullscreen Mode Toggle</span><span class="sc-keys"><span class="kbd">Alt</span>+<span class="kbd">F</span></span></div>
           <div class="sc-row"><span>Global Leaderboard / Settings</span><span class="sc-keys"><span class="kbd">Alt</span>+<span class="kbd">B</span> / <span class="kbd">Alt</span>+<span class="kbd">,</span></span></div>
+          <div class="sc-row"><span>Download KeyPulse App</span><span class="sc-keys"><span class="kbd">Alt</span>+<span class="kbd">D</span></span></div>
         </div>
       </div>
       <div>
@@ -5144,6 +5863,7 @@ class SpaceTyperGame {
 
     triggerSonicBoom() {
         this.sonicCharge = 0;
+        if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('wave');
         this.combo += this.enemies.length; 
         if(this.combo > this.maxCombo) this.maxCombo = this.combo;
 
@@ -5269,6 +5989,7 @@ class SpaceTyperGame {
                 if(this.combo > this.maxCombo) this.maxCombo = this.combo;
                 if (this.combo > 0 && this.combo % 5 === 0) {
                     let text = this.greetingWords[this.combo] || "GODLIKE!";
+                    if (this.parent && this.parent.playGreetingSfx) this.parent.playGreetingSfx(text);
                     this.greetings.push({
                         text: text,
                         comboVal: this.combo,
@@ -5962,6 +6683,7 @@ class WordRushGame {
                 //  NEW: Trigger Greeting every 5 combos
                 if (this.combo > 0 && this.combo % 5 === 0) {
                     let text = this.greetingWords[this.combo] || "GODLIKE!";
+                    if (this.parent && this.parent.playGreetingSfx) this.parent.playGreetingSfx(text);
                     this.greetings.push({
                         text: text,
                         comboVal: this.combo,
@@ -6613,8 +7335,10 @@ class TypingRacerGame {
                 if(!this.isNitroActive) this.nitroCharge = Math.min(100, this.nitroCharge + 5);
 
                 if (this.combo > 0 && this.combo % 5 === 0) {
+                    let text = this.greetingWords[this.combo] || "GODLIKE!";
+                    if (this.parent && this.parent.playGreetingSfx) this.parent.playGreetingSfx(text);
                     this.greetings.push({
-                        text: this.greetingWords[this.combo] || "GODLIKE!", 
+                        text: text, 
                         comboVal: this.combo, y: this.canvas.height / 3, alpha: 1.0, scale: 0.5
                     });
                 }
@@ -7495,6 +8219,7 @@ class KeyboardNinjaGame {
     //  SUPER STRIKE LOGIC 
     activateSuperStrike() {
         this.superCharge = 0;
+        if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('super_strike');
         this.combo += this.enemies.length;
         if(this.combo > this.maxCombo) this.maxCombo = this.combo;
 
@@ -7658,8 +8383,10 @@ class KeyboardNinjaGame {
                 }
 
                 if (this.combo > 0 && this.combo % 5 === 0) {
+                    let text = this.greetingWords[this.combo] || "GRANDMASTER!";
+                    if (this.parent && this.parent.playGreetingSfx) this.parent.playGreetingSfx(text);
                     this.greetings.push({
-                        text: this.greetingWords[this.combo] || "GRANDMASTER!",
+                        text: text,
                         comboVal: this.combo, y: this.canvas.height / 3, alpha: 1.0, scale: 0.5
                     });
                 }
@@ -8757,6 +9484,7 @@ class TypingSurvivorGame {
         if (this.STATE.healCounter >= this.CONFIG.killsForHeal) {
             this.STATE.hp = this.CONFIG.maxHP; this.STATE.healCounter -= this.CONFIG.killsForHeal; 
             this.audio.heal();
+            if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('heal');
             this.DOM.overlay.classList.add('ts-flash-green'); setTimeout(() => this.DOM.overlay.classList.remove('ts-flash-green'), 400);
             const healText = document.createElement('div'); healText.className = 'ts-heal-text'; healText.innerText = "+ MAX HP RESTORED!";
             this.DOM.world.appendChild(healText); setTimeout(() => healText.remove(), 2000);
@@ -8764,6 +9492,7 @@ class TypingSurvivorGame {
         
         if (this.STATE.waveKills >= 3 + this.STATE.wave) {
             this.STATE.wave++; this.STATE.waveKills = 0; this.STATE.speedMultiplier += 0.15;
+            if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('wave');
         }
     }
 
@@ -8772,7 +9501,8 @@ class TypingSurvivorGame {
             if (this.STATE.grenadeCharge < 100 && !this.grenadeObj) this.audio.error(); return;
         }
 
-        this.STATE.grenadeCharge = 0; this.updateGrenadeUI(); this.audio.charge(); 
+        this.STATE.grenadeCharge = 0; this.updateGrenadeUI(); this.audio.charge();
+        if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('grenade'); 
         
         let startX = this.cw / 2; let startY = this.ch;
         let targetX = startX;
@@ -9090,9 +9820,106 @@ class StudioGamesHost {
     this.isTutorMode = false;
     this.isArenaOpen = false;
     this.lastPhysicalKeyTime = 0;
+    this.sfxBuffers = {};
+    this.sfxHtmlCache = {};
+    this.sfxPreloaded = false;
 
     this.bindControls();
     this.loadPersistentStats();
+    if (location.protocol.startsWith('http')) {
+      this.initGameAudio();
+    }
+  }
+
+  initGameAudio() {
+    if (this.sfxPreloaded) return;
+    this.sfxPreloaded = true;
+    const files = [
+      'good', 'awesome', 'unstoppable', 'dominating', 'rampage', 'godlike',
+      'nice', 'electric', 'shocking', 'overload',
+      'drift', 'turbo', 'burnout', 'untouchable', 'supersonic',
+      'sharp', 'sliced', 'assassin', 'shinobi', 'master', 'grandmaster',
+      'super_strike', 'grenade', 'heal', 'wave'
+    ];
+    files.forEach((name) => this.loadGameSfx(name));
+  }
+
+  async loadGameSfx(name) {
+    const key = String(name).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+    if (!key) return;
+    const url = `./${key}.mp3`;
+
+    if (!this.sfxHtmlCache[key]) {
+      const a = new Audio(url);
+      a.preload = 'auto';
+      this.sfxHtmlCache[key] = a;
+    }
+
+    if (location.protocol === 'file:' || !this.audioCtx || this.sfxBuffers[key]) return;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) return;
+      const arrBuf = await res.arrayBuffer();
+      const decoded = await this.audioCtx.decodeAudioData(arrBuf);
+      this.sfxBuffers[key] = decoded;
+    } catch (_) {
+      // Fallback HTMLAudioElement remains ready in sfxHtmlCache
+    }
+  }
+
+  getGameVolume() {
+    if (!this.soundEnabled) return 0;
+    try {
+      const p = JSON.parse(localStorage.getItem('keypulse_v6_prefs') || '{}');
+      if (p.sound === 'off') return 0;
+      if (p.sound === 'soft') return 0.55;
+    } catch (_) {}
+    return 1.0;
+  }
+
+  playGameSfx(name, volMult = 1.0) {
+    const vol = Math.min(1, this.getGameVolume() * volMult);
+    if (vol <= 0 || !name) return;
+    const key = String(name).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+    if (!key) return;
+
+    this.initGameAudio();
+
+    if (this.audioCtx && this.sfxBuffers[key]) {
+      try {
+        if (this.audioCtx.state === 'suspended') this.audioCtx.resume().catch(() => {});
+        const src = this.audioCtx.createBufferSource();
+        const gain = this.audioCtx.createGain();
+        src.buffer = this.sfxBuffers[key];
+        gain.gain.value = vol;
+        src.connect(gain);
+        gain.connect(this.audioCtx.destination);
+        src.start(0);
+        return;
+      } catch (_) {}
+    }
+
+    let base = this.sfxHtmlCache[key];
+    if (!base) {
+      base = new Audio(`./${key}.mp3`);
+      base.preload = 'auto';
+      this.sfxHtmlCache[key] = base;
+    }
+    try {
+      const node = base.cloneNode(true);
+      node.volume = vol;
+      node.play().catch(() => {});
+    } catch (_) {
+      try {
+        base.currentTime = 0;
+        base.volume = vol;
+        base.play().catch(() => {});
+      } catch (__) {}
+    }
+  }
+
+  playGreetingSfx(text) {
+    this.playGameSfx(text, 1.0);
   }
 
   bindControls() {
@@ -9195,6 +10022,7 @@ class StudioGamesHost {
 
   startGame(gameKey, difficulty) {
     if (this.audioCtx && this.audioCtx.state === 'suspended') this.audioCtx.resume();
+    this.initGameAudio();
     this.isArenaOpen = true;
     this.activeGameKey = gameKey;
 
@@ -9907,9 +10735,9 @@ window.typingGamesModule = new StudioGamesHost();
 
   const MP3_CANDIDATES = {
     normal:    ['typing.mp3', 'Typing.mp3', 'sounds/typing.mp3', 'sounds/Typing.mp3'],
-    error:     ['Error.mp3', 'error.mp3', 'sounds/Error.mp3', 'sounds/error.mp3'],
+    error:     ['error.mp3', 'Error.mp3', 'sounds/error.mp3', 'sounds/Error.mp3'],
     enter:     ['Enter.mp3', 'enter.mp3', 'sounds/Enter.mp3', 'sounds/enter.mp3'],
-    shift:     ['Shift.mp3', 'shift.mp3', 'sounds/Shift.mp3', 'sounds/shift.mp3'],
+    shift:     ['shift.mp3', 'Shift.mp3', 'sounds/shift.mp3', 'sounds/Shift.mp3'],
     space:     ['Space.mp3', 'space.mp3', 'sounds/Space.mp3', 'sounds/space.mp3'],
     backspace: ['Backspace.mp3', 'backspace.mp3', 'sounds/Backspace.mp3', 'typing.mp3', 'sounds/typing.mp3']
   };
@@ -11623,6 +12451,7 @@ window.typingGamesModule = new StudioGamesHost();
         window.kpShowToast(shouldShowKeyboard() ? 'Key Map: On' : 'Key Map: Off');
         return;
       }
+      if (k === 'd') { e.preventDefault(); openModal('downloadAppsModal'); return; }
       if (k === 'h') { e.preventDefault(); openModal('historyModal'); return; }
       if (k === 'c') { e.preventDefault(); openModal('cloudModal'); return; }
       if (k === 'b') { e.preventDefault(); window.openKeyPulseLeaderboard(); return; }
@@ -12600,6 +13429,70 @@ window.typingGamesModule = new StudioGamesHost();
     savePrefs(); applyPrefs();
   };
 
+  // FUTURE-PROOF APP DOWNLOAD LINKS:
+  // Jab Windows .exe ready ho, bas neeche `exe` me apna GitHub release URL paste kar dena — button apne aap LIVE ho jayega!
+  window.KEYPULSE_APP_DOWNLOADS = {
+    apk: 'https://github.com/DESTPRO/Keypulse/releases/download/Keypulse/KeyPulse-Studio-Offline.6.apk',
+    exe: '' // <-- Future Windows .exe link yahan paste karein
+  };
+
+  const DL_BTN_HTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"></path><polyline points="7.5 11.5 12 16 16.5 11.5"></polyline><line x1="6" y1="20" x2="18" y2="20"></line></svg><span>Download</span>`;
+
+  function animateIosGetButton(btn, toastMsg) {
+    if (!btn || btn.dataset.animating === '1') return;
+    btn.dataset.animating = '1';
+    window.kpShowToast(toastMsg);
+    btn.classList.add('is-loading');
+    btn.innerHTML = '<span class="dl-ios-spinner" aria-hidden="true"></span>';
+    setTimeout(() => {
+      btn.classList.remove('is-loading');
+      btn.classList.add('is-done');
+      btn.innerHTML = '<svg class="dl-ios-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+      setTimeout(() => {
+        btn.classList.remove('is-done');
+        btn.innerHTML = DL_BTN_HTML;
+        btn.dataset.animating = '0';
+      }, 1500);
+    }, 650);
+  }
+
+  function syncDownloadAppsHub() {
+    const cfg = window.KEYPULSE_APP_DOWNLOADS || {};
+    const apkBtn = $('btnDownloadApk');
+    if (apkBtn && cfg.apk) {
+      apkBtn.href = cfg.apk;
+      apkBtn.onclick = () => animateIosGetButton(apkBtn, 'Downloading KeyPulse for Android...');
+    }
+
+    const winRow = $('dlCardWindows');
+    const winName = $('dlWindowsName');
+    const winMeta = $('dlWindowsMeta');
+    const exeBtn = $('btnDownloadExe');
+    if (exeBtn && cfg.exe && cfg.exe.trim()) {
+      if (winRow) winRow.classList.add('live-win');
+      if (winName) winName.innerHTML = 'Windows PC <i class="dl-ios-live-dot"></i>';
+      if (winMeta) winMeta.textContent = 'Ready to install · Works offline';
+      exeBtn.classList.remove('soon');
+      exeBtn.classList.add('active');
+      exeBtn.href = cfg.exe.trim();
+      exeBtn.setAttribute('download', '');
+      exeBtn.removeAttribute('aria-disabled');
+      exeBtn.innerHTML = DL_BTN_HTML;
+      exeBtn.onclick = () => animateIosGetButton(exeBtn, 'Downloading KeyPulse for Windows...');
+    } else if (exeBtn) {
+      exeBtn.onclick = (e) => {
+        e.preventDefault();
+        exeBtn.classList.remove('nudge');
+        void exeBtn.offsetWidth;
+        exeBtn.classList.add('nudge');
+        window.kpShowToast('Windows PC app coming soon');
+      };
+    }
+  }
+  syncDownloadAppsHub();
+
+  const btnDownloadApps = $('btnDownloadApps');
+  if (btnDownloadApps) btnDownloadApps.onclick = () => { syncDownloadAppsHub(); openModal('downloadAppsModal'); };
   $('btnHistory').onclick = () => openModal('historyModal');
   $('btnSettings').onclick = () => openModal('settingsModal');
   $('btnFinishEarly').onclick = () => finishSession();
@@ -12979,6 +13872,11 @@ window.typingGamesModule = new StudioGamesHost();
       badge: 'POWER USER', title: 'All Keyboard Shortcuts', shortcut: 'Alt+/',
       desc: 'Bina mouse ya touch ke poora KeyPulse keyboard se chalane ke liye complete shortcut cheat sheet open karta hai.',
       tip: 'Replay ke liye Alt+R (typing me) aur R (results me) sabse zyada useful hain.'
+    },
+    apk_download: {
+      badge: 'KEYPULSE APP', title: 'Download KeyPulse App', shortcut: 'Alt+D',
+      desc: 'KeyPulse ka offline Android app aur aane wala Windows PC app yahan se ek tap me download karein — English, Hindi typing aur 5 games ke saath.',
+      tip: 'Typing screen bilkul clean rehti hai — jab chahein upar App button ya Alt+D se download sheet khol lein.'
     },
     hold_tip: {
       badge: 'INTERACTIVE GUIDE', title: 'Long-Press Feature Guide',
