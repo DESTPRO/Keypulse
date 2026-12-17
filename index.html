@@ -6161,7 +6161,7 @@ class SpaceTyperGame {
             typed: "",
             x,
             y: this.boss.y + 26,
-            speed: Math.min(1.6, 0.75 + this.bossTier * 0.12),
+            speed: Math.min(0.55, 0.28 + this.bossTier * 0.04),
             rot: 0
         });
         this.playSound(520, 'sine', 0.08, 300);
@@ -6180,10 +6180,10 @@ class SpaceTyperGame {
             typed: "",
             x: this.canvas.width / 2,
             y: 78,
-            speed: Math.min(0.28, 0.11 + this.bossTier * 0.025),
-            vx: 0.9 + this.bossTier * 0.14,
-            dropTimer: 1600,
-            dropInterval: Math.max(1900, 2900 - this.bossTier * 180),
+            speed: Math.min(0.14, 0.045 + this.bossTier * 0.012),
+            vx: 0.42 + this.bossTier * 0.06,
+            dropTimer: 2200,
+            dropInterval: Math.max(2600, 3600 - this.bossTier * 180),
             hitFlash: 0
         };
         this.bossDrops = [];
@@ -6263,8 +6263,8 @@ class SpaceTyperGame {
                 this.enemies = [];
                 this.targetedEnemy = null;
                 this.currentInput = "";
-                if (!skipSfx && this.parent && this.parent.playGameSfx) this.parent.playGameSfx('wave');
-                this.playSound(120, 'sawtooth', 0.4, 55);
+                if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('boss');
+                this.playSound(120, 'sawtooth', 0.35, 55);
                 this.triggerWaveBanner(this.wave, false, `BOSS MK-${Math.floor(this.wave / 5)}`);
                 return;
             }
@@ -6277,7 +6277,7 @@ class SpaceTyperGame {
                     this.enemies = [];
                     this.targetedEnemy = null;
                     this.currentInput = "";
-                    if (!skipSfx && this.parent && this.parent.playGameSfx) this.parent.playGameSfx('wave');
+                    if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('boss');
                     this.triggerWaveBanner(this.wave, false, `BOSS MK-${Math.floor(this.wave / 5)}`);
                     return;
                 }
@@ -7492,8 +7492,8 @@ class WordRushGame {
             typed: "",
             x: Math.max(70, Math.min(this.canvas.width - 70, cx + side * Math.min(200, this.canvas.width * 0.28))),
             y: cy + (Math.random() - 0.5) * 90,
-            maxLife: 4200,
-            lifeLeft: 4200
+            maxLife: 8500,
+            lifeLeft: 8500
         });
     }
 
@@ -7510,7 +7510,7 @@ class WordRushGame {
             typed: "",
             maxLife: maxCharge,
             lifeLeft: maxCharge,
-            orbTimer: 2200,
+            orbTimer: 3200,
             hitFlash: 0
         };
         this.bossOrbs = [];
@@ -7590,8 +7590,8 @@ class WordRushGame {
                 this.activeWords = [];
                 this.targetedWord = null;
                 this.currentInput = "";
-                if (!skipSfx && this.parent && this.parent.playGameSfx) this.parent.playGameSfx('wave');
-                this.playSound(120, 'sawtooth', 0.4, 55);
+                if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('boss');
+                this.playSound(120, 'sawtooth', 0.35, 55);
                 this.triggerWaveBanner(this.wave, false, `BOSS MK-${Math.floor(this.wave / 5)}`);
                 return;
             }
@@ -7604,7 +7604,7 @@ class WordRushGame {
                     this.activeWords = [];
                     this.targetedWord = null;
                     this.currentInput = "";
-                    if (!skipSfx && this.parent && this.parent.playGameSfx) this.parent.playGameSfx('wave');
+                    if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('boss');
                     this.triggerWaveBanner(this.wave, false, `BOSS MK-${Math.floor(this.wave / 5)}`);
                     return;
                 }
@@ -8023,7 +8023,7 @@ class WordRushGame {
             b.orbTimer -= dt;
             if (b.orbTimer <= 0) {
                 this.spawnBossOrb();
-                b.orbTimer = 2900;
+                b.orbTimer = 4200;
             }
             if (!isTypingBoss) {
                 b.lifeLeft -= dt;
@@ -8830,8 +8830,8 @@ class TypingRacerGame {
             word,
             typed: "",
             lane,
-            z: Math.max(1200, this.boss.z + 150),
-            speed: Math.min(480, this.baseSpeed * 0.92),
+            z: Math.max(1350, this.boss.z + 150),
+            speed: Math.min(165, Math.max(95, this.baseSpeed * 0.30)),
             color: lane === 0 ? '#f59e0b' : '#38bdf8'
         });
     }
@@ -8851,8 +8851,8 @@ class TypingRacerGame {
             z: 2550,
             approachSpeed: Math.min(170, 95 + this.bossTier * 15),
             minZ: 540,
-            carTimer: 2100,
-            carInterval: Math.max(2400, 3400 - this.bossTier * 200),
+            carTimer: 2800,
+            carInterval: Math.max(3200, 4200 - this.bossTier * 200),
             turretFlash: 0,
             hitFlash: 0
         };
@@ -8945,8 +8945,8 @@ class TypingRacerGame {
                 this.obstacles = [];
                 this.targetedObstacle = null;
                 this.currentInput = "";
-                if (!skipSfx && this.parent && this.parent.playGameSfx) this.parent.playGameSfx('wave');
-                this.playSound(115, 'sawtooth', 0.4, 55);
+                if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('boss');
+                this.playSound(115, 'sawtooth', 0.35, 55);
                 this.triggerWaveBanner(this.wave, false, `BOSS MK-${Math.floor(this.wave / 5)}`);
                 return;
             }
@@ -8959,7 +8959,7 @@ class TypingRacerGame {
                     this.obstacles = [];
                     this.targetedObstacle = null;
                     this.currentInput = "";
-                    if (!skipSfx && this.parent && this.parent.playGameSfx) this.parent.playGameSfx('wave');
+                    if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('boss');
                     this.triggerWaveBanner(this.wave, false, `BOSS MK-${Math.floor(this.wave / 5)}`);
                     return;
                 }
@@ -10889,6 +10889,8 @@ class KeyboardNinjaGame {
         this.counterShurikens = [];
         this.targetedBossShuriken = null;
         this.targetingBossMain = false;
+        this.superCinematic = null;
+        this.slashArcs = [];
         
         this.ninja = {
             angle: 0,
@@ -11074,7 +11076,7 @@ class KeyboardNinjaGame {
             typed: "",
             x: this.boss.x,
             y: this.boss.y,
-            speed: Math.min(1.55, 0.85 + this.bossTier * 0.12),
+            speed: Math.min(0.50, 0.26 + this.bossTier * 0.04),
             rot: 0
         });
         this.playSound(640, 'square', 0.08, 360);
@@ -11096,8 +11098,8 @@ class KeyboardNinjaGame {
             x: cx + side * Math.min(cx - 75, 290),
             y: Math.max(108, cy - 115),
             speed: Math.min(0.45, 0.22 + this.bossTier * 0.04),
-            shurikenTimer: 1700,
-            shurikenInterval: Math.max(1900, 2800 - this.bossTier * 180),
+            shurikenTimer: 2400,
+            shurikenInterval: Math.max(2700, 3600 - this.bossTier * 180),
             throwAnim: 0,
             hitFlash: 0,
             errorShake: 0
@@ -11193,8 +11195,8 @@ class KeyboardNinjaGame {
                 this.enemies = [];
                 this.targetedEnemy = null;
                 this.currentInput = "";
-                if (!skipSfx && this.parent && this.parent.playGameSfx) this.parent.playGameSfx('wave');
-                this.playSound(120, 'sawtooth', 0.4, 55);
+                if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('boss');
+                this.playSound(120, 'sawtooth', 0.35, 55);
                 this.triggerWaveBanner(this.wave, false, `BOSS MK-${Math.floor(this.wave / 5)}`);
                 return;
             }
@@ -11207,7 +11209,7 @@ class KeyboardNinjaGame {
                     this.enemies = [];
                     this.targetedEnemy = null;
                     this.currentInput = "";
-                    if (!skipSfx && this.parent && this.parent.playGameSfx) this.parent.playGameSfx('wave');
+                    if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('boss');
                     this.triggerWaveBanner(this.wave, false, `BOSS MK-${Math.floor(this.wave / 5)}`);
                     return;
                 }
@@ -11282,67 +11284,52 @@ class KeyboardNinjaGame {
 
     //  SUPER STRIKE LOGIC 
     activateSuperStrike() {
+        if (this.superCinematic && this.superCinematic.active) return;
         this.superCharge = 0;
         if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('super_strike');
-        this.combo += this.enemies.length;
-        if(this.combo > this.maxCombo) this.maxCombo = this.combo;
 
-        this.playSound(150, 'sawtooth', 0.5, 30); // Bass drop
-        this.playSound(1200, 'square', 0.2, 2000); // Shuriken flurry
-        this.screenShake(30);
+        this.playSound(135, 'sawtooth', 0.48, 28); // Deep slow-mo bass drop
+        this.playSound(1400, 'triangle', 0.2, 420); // Steel katana unsheathe ring
+        this.screenShake(18);
 
-        let cx = this.canvas.width / 2;
-        let cy = this.canvas.height / 2;
+        const cx = this.canvas.width / 2;
+        const cy = this.canvas.height / 2;
 
-        // Ninja spin animation
+        // Launch Realistic Slow-Mo 360° Spin Katana & Shuriken Storm!
+        this.superCinematic = {
+            active: true,
+            elapsed: 0,
+            duration: 1120,
+            startAngle: this.ninja.angle,
+            lastSweptAngle: 0,
+            shurikenFired: false,
+            bossDamaged: false,
+            allSliced: false,
+            wipeKills: 0,
+            afterimages: [],
+            lastGhostStep: -1,
+            shockRings: [
+                { r: 16, maxR: Math.hypot(cx, cy) * 1.05, alpha: 0.95, color: '#00ffcc', width: 10 }
+            ]
+        };
+
         this.ninja.isAttacking = true;
         this.ninja.attackProgress = 0;
         this.ninja.attackType = 'super';
-
-        //  Spawn Radial Stars
-        for(let i=0; i<16; i++) {
-            let angle = (Math.PI * 2 / 16) * i;
-            this.projectiles.push({
-                x: cx, y: cy,
-                tx: cx + Math.cos(angle) * 1000, 
-                ty: cy + Math.sin(angle) * 1000,
-                speed: 45, 
-                isSuper: true // Special color flag
-            });
-        }
-
-        //  Screen Wipe (Destroy all enemies)
-        const wipeKills = this.enemies.length;
-        for(let i = this.enemies.length - 1; i >= 0; i--) {
-            let en = this.enemies[i];
-            this.score += Math.round(en.word.length * 10 * this.config.multiplier);
-            this.createExplosion(en.x, en.y, '#00ffcc', 30, 15);
-            this.createExplosion(en.x, en.y, '#ff003c', 20, 10);
-        }
-        this.enemies = []; // Clear array
-        
         this.targetedEnemy = null;
+        this.targetedBossShuriken = null;
+        this.targetingBossMain = false;
         this.currentInput = "";
 
-        if (this.boss) {
-            this.bossShurikens.forEach(s => this.createExplosion(s.x, s.y, '#00ffcc', 16, 10));
-            this.bossShurikens = [];
-            this.targetedBossShuriken = null;
-            this.targetingBossMain = false;
-            this.damageBoss(2, true);
-        } else if (wipeKills > 0) {
-            this.registerWaveKills(wipeKills, true);
-        }
-        this.updateHUD();
-        
-        // Massive Greeting
         this.greetings.push({
-            text: "SUPER STRIKE!",
-            comboVal: "ULTIMATE",
-            y: cy, alpha: 1.0, scale: 0.5
+            text: "360° SUPER STRIKE!",
+            comboVal: "SLOW-MO SLASH",
+            y: cy * 0.72,
+            alpha: 1.0,
+            scale: 0.45
         });
 
-        this.spawnTimer = this.config.spawnRate * 0.6; 
+        this.updateHUD();
     }
 
     handleKeyDown(e) {
@@ -11574,110 +11561,424 @@ class KeyboardNinjaGame {
         document.getElementById('liveWpm').innerText = this.wpm;
     }
 
+    drawNinjaBody(ctx, angle, timestamp, opts = {}) {
+        const {
+            isLight = false,
+            alpha = 1,
+            tintColor = null,
+            swordOffset = -Math.PI / 4,
+            slashAlpha = 0,
+            slashStart = -Math.PI / 4,
+            isSuperSpin = false,
+            superSpinP = 0,
+            starLunge = 0
+        } = opts;
+        const time = timestamp * 0.0035;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.rotate(angle + Math.PI / 2);
+        if (starLunge) ctx.translate(0, starLunge);
+
+        // 1. Ground Ambient Contact Shadow (skip for ghost afterimages)
+        if (!tintColor) {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+            ctx.beginPath();
+            ctx.ellipse(2, 6, 30, 18, 0, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // 2. Dual Flowing Crimson Shinobi Headband Tails (physics wind + spin lag)
+        const wind = Math.sin(time * 3.4) * 7 + (isSuperSpin ? 14 : 0);
+        const scarfCol = tintColor || '#ff1744';
+        ctx.strokeStyle = scarfCol;
+        ctx.shadowColor = scarfCol;
+        ctx.shadowBlur = tintColor ? 8 : 12;
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 5.2;
+        ctx.beginPath();
+        ctx.moveTo(-4, 13);
+        ctx.quadraticCurveTo(-18 + wind, 36, -12 + wind * 0.65, 58);
+        ctx.stroke();
+
+        ctx.lineWidth = 3.4;
+        ctx.beginPath();
+        ctx.moveTo(4, 14);
+        ctx.quadraticCurveTo(10 + wind * 0.8, 34, 4 + wind * 0.5, 50);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // 3. Diagonal Katana Scabbard (Saya) on Back
+        ctx.save();
+        ctx.rotate(0.55);
+        ctx.fillStyle = tintColor ? tintColor : '#0f172a';
+        ctx.strokeStyle = tintColor ? tintColor : '#475569';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(-24, 9, 44, 5.5, 2.5);
+        ctx.fill();
+        ctx.stroke();
+        if (!tintColor) {
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(-16, 9, 4, 5.5);
+            ctx.fillRect(10, 9, 3, 5.5);
+        }
+        ctx.restore();
+
+        // 4. Katana Slash Energy Arc & Realistic Forged Steel Katana Blade
+        if (!tintColor && (slashAlpha > 0 || isSuperSpin)) {
+            ctx.save();
+            const arcRadius = isSuperSpin ? 158 : 114;
+            const aStart = isSuperSpin ? (swordOffset - Math.PI * 0.92) : slashStart;
+            const aEnd = swordOffset;
+            ctx.beginPath();
+            ctx.arc(0, 0, arcRadius, aStart, aEnd);
+            ctx.strokeStyle = isSuperSpin
+                ? `rgba(0, 255, 204, ${Math.min(0.95, 0.45 + Math.sin(superSpinP * Math.PI) * 0.55)})`
+                : `rgba(0, 255, 204, ${slashAlpha})`;
+            ctx.lineWidth = isSuperSpin ? 26 : 18;
+            ctx.lineCap = 'round';
+            ctx.shadowColor = '#00ffcc';
+            ctx.shadowBlur = isSuperSpin ? 28 : 16;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(0, 0, arcRadius + 4, aStart + 0.15, aEnd);
+            ctx.strokeStyle = isSuperSpin ? 'rgba(255, 255, 255, 0.92)' : `rgba(255, 255, 255, ${slashAlpha * 0.85})`;
+            ctx.lineWidth = isSuperSpin ? 5 : 3;
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // Draw Detailed Katana Weapon
+        ctx.save();
+        ctx.rotate(swordOffset);
+        const bladeLen = isSuperSpin ? 154 : 122;
+
+        // Right Forearm Gauntlet gripping the hilt
+        ctx.fillStyle = tintColor || '#1e293b';
+        ctx.strokeStyle = tintColor || '#475569';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(7, -5.5, 16, 11, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Wrapped Katana Hilt (Tsuka)
+        ctx.fillStyle = tintColor || '#0f172a';
+        ctx.fillRect(6, -3, 20, 6);
+        if (!tintColor) {
+            ctx.strokeStyle = '#ff1744';
+            ctx.lineWidth = 1.2;
+            for (let gx = 9; gx <= 23; gx += 4.5) {
+                ctx.beginPath(); ctx.moveTo(gx, -2.5); ctx.lineTo(gx + 2, 2.5); ctx.stroke();
+            }
+            // Golden Tsuba (Hand Guard)
+            ctx.fillStyle = '#fbbf24';
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.ellipse(27, 0, 3.2, 8.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+        }
+
+        // Tapered Curved Steel Blade with Hamon Reflection & Cyan Edge Glow
+        const bladeGrad = ctx.createLinearGradient(28, -3, bladeLen, 3);
+        if (tintColor) {
+            bladeGrad.addColorStop(0, tintColor);
+            bladeGrad.addColorStop(1, '#ffffff');
+        } else {
+            bladeGrad.addColorStop(0, '#94a3b8');
+            bladeGrad.addColorStop(0.45, '#e2e8f0');
+            bladeGrad.addColorStop(0.85, '#ffffff');
+            bladeGrad.addColorStop(1, '#00ffcc');
+        }
+        ctx.fillStyle = bladeGrad;
+        ctx.shadowColor = '#00ffcc';
+        ctx.shadowBlur = isSuperSpin ? 22 : 12;
+        ctx.beginPath();
+        ctx.moveTo(28, -2.8);
+        ctx.quadraticCurveTo(bladeLen * 0.65, -3.4, bladeLen, -0.4);
+        ctx.lineTo(bladeLen - 8, 2.6);
+        ctx.quadraticCurveTo(bladeLen * 0.55, 2.2, 28, 2.2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.restore();
+
+        // 5. Realistic Sculpted Shinobi Armor Torso, Layered Pauldrons & Left Hand
+        const armorGrad = ctx.createLinearGradient(-30, -8, 30, 14);
+        if (tintColor) {
+            armorGrad.addColorStop(0, tintColor);
+            armorGrad.addColorStop(1, tintColor);
+        } else {
+            armorGrad.addColorStop(0, '#0f172a');
+            armorGrad.addColorStop(0.5, '#1e293b');
+            armorGrad.addColorStop(1, '#090d16');
+        }
+
+        ctx.fillStyle = tintColor || '#141e30';
+        ctx.strokeStyle = tintColor || '#334155';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(-22, -7, 8, 12, -0.35, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = armorGrad;
+        ctx.strokeStyle = tintColor || (isLight ? '#3b82f6' : '#334155');
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(0, 5, 29, 13.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        if (!tintColor) {
+            [-1, 1].forEach(side => {
+                ctx.fillStyle = '#0b1120';
+                ctx.strokeStyle = '#00ffcc';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.ellipse(side * 22, 4, 8.5, 10.5, side * 0.28, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(side * 16, 1); ctx.lineTo(side * 27, 4);
+                ctx.moveTo(side * 16, 6); ctx.lineTo(side * 26, 9);
+                ctx.stroke();
+            });
+        }
+
+        // 6. Masked Shinobi Head / Cowl + Metal Forehead Plate + Focused Glowing Eyes
+        const hoodGrad = ctx.createRadialGradient(-4, -6, 2, 0, -2, 18);
+        if (tintColor) {
+            hoodGrad.addColorStop(0, tintColor);
+            hoodGrad.addColorStop(1, tintColor);
+        } else {
+            hoodGrad.addColorStop(0, '#1e293b');
+            hoodGrad.addColorStop(0.65, '#0b1120');
+            hoodGrad.addColorStop(1, '#020617');
+        }
+        ctx.fillStyle = hoodGrad;
+        ctx.strokeStyle = tintColor || '#334155';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, -2, 16.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        if (!tintColor) {
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(0, -16); ctx.lineTo(0, 12);
+            ctx.stroke();
+        }
+
+        ctx.strokeStyle = tintColor || '#00ffcc';
+        ctx.shadowColor = '#00ffcc';
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = 3.4;
+        ctx.beginPath();
+        ctx.arc(0, -2, 16.5, Math.PI * 1.14, Math.PI * 1.86);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        if (!tintColor) {
+            ctx.fillStyle = '#00ffcc';
+            ctx.shadowColor = '#00ffcc';
+            ctx.shadowBlur = 8;
+            ctx.beginPath();
+            ctx.ellipse(-5.5, -13.5, 2.8, 1.3, 0.2, 0, Math.PI * 2);
+            ctx.ellipse(5.5, -13.5, 2.8, 1.3, -0.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+
+        ctx.restore();
+    }
+
     drawNinja(cx, cy, timestamp) {
-        let time = timestamp * 0.003;
+        const isLight = document.body.classList.contains('light-mode');
+        const cin = this.superCinematic;
+
+        if (cin && cin.active) {
+            const p = Math.min(1, cin.elapsed / cin.duration);
+            const spinEase = p < 0.5
+                ? 4 * p * p * p
+                : 1 - Math.pow(-2 * p + 2, 3) / 2;
+            const spinAngle = cin.startAngle + (Math.PI * 2 * spinEase);
+            this.ninja.angle = spinAngle;
+
+            this.ctx.save();
+            this.ctx.translate(cx, cy);
+            for (let i = cin.afterimages.length - 1; i >= 0; i--) {
+                const g = cin.afterimages[i];
+                g.alpha -= 0.032;
+                if (g.alpha <= 0) { cin.afterimages.splice(i, 1); continue; }
+                this.drawNinjaBody(this.ctx, g.angle, timestamp, {
+                    isLight,
+                    alpha: g.alpha * 0.42,
+                    tintColor: '#00ffcc',
+                    swordOffset: 0,
+                    isSuperSpin: true,
+                    superSpinP: p
+                });
+            }
+
+            this.drawNinjaBody(this.ctx, spinAngle, timestamp, {
+                isLight,
+                alpha: 1,
+                swordOffset: 0,
+                isSuperSpin: true,
+                superSpinP: p
+            });
+            this.ctx.restore();
+            return;
+        }
 
         let diff = this.ninja.targetAngle - this.ninja.angle;
         while (diff < -Math.PI) diff += Math.PI * 2;
         while (diff > Math.PI) diff -= Math.PI * 2;
         this.ninja.angle += diff * 0.25;
 
-        //  SUPER STRIKE SPIN ANIMATION
-        if (this.ninja.isAttacking && this.ninja.attackType === 'super') {
-            this.ninja.angle += Math.PI * 0.5; // Spin rapidly
+        if (this.ninja.isAttacking) {
+            this.ninja.attackProgress += 0.14;
+            if (this.ninja.attackProgress >= 1) this.ninja.isAttacking = false;
+        }
+
+        let swordOffset = -Math.PI / 4;
+        let slashAlpha = 0;
+        let starLunge = 0;
+
+        if (this.ninja.isAttacking && this.ninja.attackType === 'katana') {
+            const p = this.ninja.attackProgress;
+            const ease = 1 - Math.pow(1 - p, 5);
+            swordOffset = -Math.PI / 4 + (ease * Math.PI * 0.95);
+            slashAlpha = Math.max(0, 1 - p);
+        } else if (this.ninja.isAttacking && this.ninja.attackType === 'star') {
+            starLunge = 6 * Math.sin(this.ninja.attackProgress * Math.PI);
+            swordOffset = -Math.PI * 0.35;
         }
 
         this.ctx.save();
         this.ctx.translate(cx, cy);
-        this.ctx.rotate(this.ninja.angle + Math.PI / 2);
-
-        let wind = Math.sin(time * 3) * 8;
-        this.ctx.strokeStyle = '#ff003c';
-        this.ctx.shadowColor = '#ff003c';
-        this.ctx.shadowBlur = 10;
-        this.ctx.lineCap = 'round';
-        this.ctx.lineWidth = 6;
-        this.ctx.beginPath();
-        this.ctx.moveTo(0, 15); 
-        this.ctx.quadraticCurveTo(-15 + wind, 40, -10 + wind/2, 60);
-        this.ctx.stroke();
-        this.ctx.shadowBlur = 0;
-
-        if (this.ninja.isAttacking) {
-            this.ninja.attackProgress += 0.15; 
-            if (this.ninja.attackProgress >= 1) this.ninja.isAttacking = false;
-        }
-
-        if (!this.ninja.isAttacking || this.ninja.attackType === 'katana') {
-            let swordAngleOffset = -Math.PI / 4; 
-            let slashAlpha = 0;
-
-            if (this.ninja.isAttacking && this.ninja.attackType === 'katana') {
-                let p = this.ninja.attackProgress;
-                let ease = 1 - Math.pow(1 - p, 5); 
-                swordAngleOffset = -Math.PI / 4 + (ease * Math.PI * 0.9);
-                slashAlpha = 1 - p; 
-                
-                this.ctx.save();
-                this.ctx.beginPath();
-                this.ctx.arc(0, 0, 110, -Math.PI / 4, swordAngleOffset);
-                this.ctx.strokeStyle = `rgba(0, 255, 204, ${slashAlpha})`;
-                this.ctx.lineWidth = 20;
-                this.ctx.shadowColor = '#00ffcc';
-                this.ctx.shadowBlur = 15;
-                this.ctx.stroke();
-                this.ctx.restore();
-            }
-
-            this.ctx.save();
-            this.ctx.rotate(swordAngleOffset); 
-            this.ctx.strokeStyle = '#ffffff'; 
-            this.ctx.shadowColor = '#00ffcc';
-            this.ctx.shadowBlur = 15;
-            this.ctx.lineWidth = 4;
-            this.ctx.beginPath();
-            this.ctx.moveTo(15, 0); this.ctx.lineTo(130, 0); this.ctx.stroke();
-            
-            this.ctx.shadowBlur = 0;
-            this.ctx.strokeStyle = '#1e293b'; 
-            this.ctx.lineWidth = 6;
-            this.ctx.beginPath();
-            this.ctx.moveTo(10, 0); this.ctx.lineTo(25, 0); this.ctx.stroke();
-            this.ctx.restore();
-        } 
-        
-        if (this.ninja.isAttacking && this.ninja.attackType === 'star') {
-            this.ctx.translate(0, 5);
-        }
-
-        const isLight = document.body.classList.contains('light-mode');
-        this.ctx.fillStyle = isLight ? '#0f172a' : '#0b1120';
-        this.ctx.strokeStyle = isLight ? '#3b82f6' : '#1e293b';
-        this.ctx.lineWidth = 3;
-        
-        this.ctx.beginPath(); this.ctx.ellipse(0, 5, 25, 12, 0, 0, Math.PI * 2); this.ctx.fill(); this.ctx.stroke(); 
-        this.ctx.beginPath(); this.ctx.arc(0, -2, 16, 0, Math.PI * 2); this.ctx.fill(); this.ctx.stroke(); 
-
-        this.ctx.strokeStyle = '#00ffcc';
-        this.ctx.shadowColor = '#00ffcc';
-        this.ctx.shadowBlur = 15;
-        this.ctx.lineWidth = 4;
-        this.ctx.beginPath();
-        this.ctx.arc(0, -2, 16, Math.PI * 1.1, Math.PI * 1.9); 
-        this.ctx.stroke();
-
+        this.drawNinjaBody(this.ctx, this.ninja.angle, timestamp, {
+            isLight,
+            alpha: 1,
+            swordOffset,
+            slashAlpha,
+            slashStart: -Math.PI / 4,
+            starLunge
+        });
         this.ctx.restore();
     }
 
     gameLoop(timestamp) {
         if(this.state !== 'PLAYING') return; 
         
-        let dt = timestamp - this.lastFrameTime;
-        if(dt > 100) dt = 16; 
+        let rawDt = timestamp - this.lastFrameTime;
+        if(rawDt > 100) rawDt = 16; 
         this.lastFrameTime = timestamp;
         
         let cx = this.canvas.width / 2;
         let cy = this.canvas.height / 2;
+
+        // Slow-Mo Time Dilation Controller for 360° Super Strike
+        let timeScale = 1.0;
+        const cin = this.superCinematic;
+        if (cin && cin.active) {
+            cin.elapsed += rawDt;
+            const p = Math.min(1, cin.elapsed / cin.duration);
+            if (p < 0.14) timeScale = 1 - (p / 0.14) * 0.86;
+            else if (p < 0.84) timeScale = 0.14;
+            else timeScale = 0.14 + ((p - 0.84) / 0.16) * 0.86;
+
+            const spinEase = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+            const swept = Math.PI * 2 * spinEase;
+
+            const ghostStep = Math.floor(spinEase * 12);
+            if (ghostStep > cin.lastGhostStep) {
+                cin.lastGhostStep = ghostStep;
+                cin.afterimages.push({ angle: cin.startAngle + swept, alpha: 0.9 });
+            }
+
+            if (!cin.shurikenFired && p >= 0.34) {
+                cin.shurikenFired = true;
+                this.playSound(1250, 'square', 0.22, 2200);
+                this.screenShake(24);
+                cin.shockRings.push({ r: 22, maxR: Math.hypot(cx, cy) * 1.1, alpha: 1.0, color: '#ff003c', width: 8 });
+                for (let k = 0; k < 16; k++) {
+                    const ang = (Math.PI * 2 / 16) * k;
+                    this.projectiles.push({
+                        x: cx, y: cy,
+                        tx: cx + Math.cos(ang) * 1100,
+                        ty: cy + Math.sin(ang) * 1100,
+                        speed: 48,
+                        isSuper: true
+                    });
+                }
+            }
+
+            const sliceEntity = (ex, ey, col1 = '#00ffcc', col2 = '#ff003c') => {
+                this.createExplosion(ex, ey, col1, 28, 14);
+                this.createExplosion(ex, ey, col2, 18, 11);
+                this.slashArcs.push({
+                    x: ex, y: ey,
+                    angle: Math.atan2(ey - cy, ex - cx) + (Math.random() - 0.5) * 0.6,
+                    len: 76,
+                    alpha: 1.0
+                });
+            };
+
+            for (let i = this.enemies.length - 1; i >= 0; i--) {
+                const en = this.enemies[i];
+                const eAng = Math.atan2(en.y - cy, en.x - cx);
+                let rel = (eAng - cin.startAngle) % (Math.PI * 2);
+                if (rel < 0) rel += Math.PI * 2;
+                if (swept >= rel || p >= 0.78) {
+                    this.score += Math.round(en.word.length * 10 * this.config.multiplier);
+                    this.combo++;
+                    if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+                    cin.wipeKills++;
+                    sliceEntity(en.x, en.y);
+                    this.enemies.splice(i, 1);
+                }
+            }
+
+            for (let i = this.bossShurikens.length - 1; i >= 0; i--) {
+                const s = this.bossShurikens[i];
+                const sAng = Math.atan2(s.y - cy, s.x - cx);
+                let rel = (sAng - cin.startAngle) % (Math.PI * 2);
+                if (rel < 0) rel += Math.PI * 2;
+                if (swept >= rel || p >= 0.78) {
+                    sliceEntity(s.x, s.y, '#fde047', '#00ffcc');
+                    this.bossShurikens.splice(i, 1);
+                }
+            }
+
+            if (this.boss && !cin.bossDamaged && p >= 0.52) {
+                cin.bossDamaged = true;
+                sliceEntity(this.boss.x, this.boss.y, '#00ffcc', '#ff003c');
+                this.damageBoss(2, true);
+            }
+
+            if (p >= 1) {
+                cin.active = false;
+                this.ninja.isAttacking = false;
+                if (!this.boss && cin.wipeKills > 0) {
+                    this.registerWaveKills(cin.wipeKills, true);
+                }
+                this.spawnTimer = this.config.spawnRate * 0.6;
+                this.superCinematic = null;
+                this.updateHUD();
+            }
+        }
+        let dt = rawDt * timeScale;
 
         const isLight = document.body.classList.contains('light-mode');
 
@@ -12057,6 +12358,70 @@ class KeyboardNinjaGame {
                 this.ctx.stroke();
             }
             
+            this.ctx.restore();
+        }
+
+        // Slow-Mo 360° Dramatic Vignette, Anime Speedlines & Shockwave Rings
+        if (this.superCinematic && this.superCinematic.active) {
+            const c = this.superCinematic;
+            const cp = Math.min(1, c.elapsed / c.duration);
+            const vigAlpha = Math.sin(cp * Math.PI) * 0.55;
+            this.ctx.save();
+            const vig = this.ctx.createRadialGradient(cx, cy, 90, cx, cy, Math.hypot(cx, cy));
+            vig.addColorStop(0, 'rgba(0, 255, 204, 0.06)');
+            vig.addColorStop(0.65, `rgba(2, 6, 23, ${vigAlpha * 0.6})`);
+            vig.addColorStop(1, `rgba(2, 6, 23, ${vigAlpha})`);
+            this.ctx.fillStyle = vig;
+            this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+            this.ctx.strokeStyle = `rgba(0, 255, 204, ${vigAlpha * 0.45})`;
+            this.ctx.lineWidth = 1.5;
+            const maxR = Math.hypot(cx, cy);
+            for (let k = 0; k < 24; k++) {
+                const a = (Math.PI * 2 / 24) * k + cp * 0.6;
+                this.ctx.beginPath();
+                this.ctx.moveTo(cx + Math.cos(a) * (maxR * 0.68), cy + Math.sin(a) * (maxR * 0.68));
+                this.ctx.lineTo(cx + Math.cos(a) * maxR, cy + Math.sin(a) * maxR);
+                this.ctx.stroke();
+            }
+
+            for (let ri = c.shockRings.length - 1; ri >= 0; ri--) {
+                const ring = c.shockRings[ri];
+                ring.r += (ring.maxR / 26) * (rawDt / 16);
+                ring.alpha = Math.max(0, 1 - (ring.r / ring.maxR));
+                this.ctx.globalAlpha = ring.alpha;
+                this.ctx.strokeStyle = ring.color;
+                this.ctx.shadowColor = ring.color;
+                this.ctx.shadowBlur = 22;
+                this.ctx.lineWidth = Math.max(1.5, ring.width * ring.alpha);
+                this.ctx.beginPath();
+                this.ctx.arc(cx, cy, ring.r, 0, Math.PI * 2);
+                this.ctx.stroke();
+                if (ring.alpha <= 0.01) c.shockRings.splice(ri, 1);
+            }
+            this.ctx.restore();
+        }
+
+        // Crisp Enemy Katana Cut-Lines
+        for (let si = this.slashArcs.length - 1; si >= 0; si--) {
+            const sl = this.slashArcs[si];
+            sl.alpha -= 0.045 * (rawDt / 16);
+            if (sl.alpha <= 0) { this.slashArcs.splice(si, 1); continue; }
+            this.ctx.save();
+            this.ctx.translate(sl.x, sl.y);
+            this.ctx.rotate(sl.angle);
+            this.ctx.globalAlpha = Math.max(0, sl.alpha);
+            this.ctx.strokeStyle = '#00ffcc';
+            this.ctx.shadowColor = '#00ffcc';
+            this.ctx.shadowBlur = 16;
+            this.ctx.lineWidth = 4 * sl.alpha;
+            this.ctx.beginPath();
+            this.ctx.moveTo(-sl.len / 2, 0);
+            this.ctx.lineTo(sl.len / 2, 0);
+            this.ctx.stroke();
+            this.ctx.strokeStyle = '#ffffff';
+            this.ctx.lineWidth = 1.6 * sl.alpha;
+            this.ctx.stroke();
             this.ctx.restore();
         }
 
@@ -13003,7 +13368,7 @@ class TypingSurvivorGame {
                     this.STATE.waveCooldown = 2.2;
                     this.STATE.lastSpawnTime = -999;
                     this.updateWavePill();
-                    if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('wave');
+                    if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('boss');
                     this.showWaveBanner(this.STATE.wave, false, `DEVIL BOSS MK-${Math.floor(this.STATE.wave / 5)}`);
                     return;
                 }
@@ -13015,7 +13380,7 @@ class TypingSurvivorGame {
                         this.STATE.waveCooldown = 2.2;
                         this.STATE.lastSpawnTime = -999;
                         this.updateWavePill();
-                        if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('wave');
+                        if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('boss');
                         this.showWaveBanner(this.STATE.wave, false, `DEVIL BOSS MK-${Math.floor(this.STATE.wave / 5)}`);
                         return;
                     }
@@ -13113,7 +13478,7 @@ class TypingSurvivorGame {
                 }
             }
         };
-        this.STATE.bossMinionTimer = 2.6;
+        this.STATE.bossMinionTimer = 3.4;
         this.zombies.push(bossObj);
         this.activeZombie = null;
         this.audio.explosion();
@@ -13447,7 +13812,7 @@ class TypingSurvivorGame {
             this.STATE.bossMinionTimer -= dt;
             if (this.STATE.bossMinionTimer <= 0) {
                 this.spawnBossMinion();
-                this.STATE.bossMinionTimer = Math.max(2.6, 4.0 - this.STATE.bossTier * 0.25);
+                this.STATE.bossMinionTimer = Math.max(3.6, 5.0 - this.STATE.bossTier * 0.25);
             }
         } else if (!this.STATE.bossActive && !this.STATE.bossPending) {
             const waveTarget = this.getWaveTarget();
@@ -13460,7 +13825,7 @@ class TypingSurvivorGame {
         for (let i = this.zombies.length - 1; i >= 0; i--) {
             let z = this.zombies[i];
             if (z.isDead) continue;
-            const zSpd = Math.min(this.CONFIG.baseSpeed * this.STATE.speedMultiplier, this.CONFIG.speedCap) * (z.isBoss ? 0.68 : 1);
+            const zSpd = Math.min(this.CONFIG.baseSpeed * this.STATE.speedMultiplier, this.CONFIG.speedCap) * (z.isBoss ? 0.55 : (z.isMinion ? 0.34 : 1));
             z.z -= zSpd * dt;
             
             z.zScale = Math.max(0.1, this.CONFIG.focalLength / (this.CONFIG.focalLength + z.z));
@@ -13678,7 +14043,7 @@ class StudioGamesHost {
       'nice', 'electric', 'shocking', 'overload',
       'drift', 'turbo', 'burnout', 'untouchable', 'supersonic',
       'sharp', 'sliced', 'assassin', 'shinobi', 'master', 'grandmaster',
-      'super_strike', 'grenade', 'heal', 'wave', 'boom'
+      'super_strike', 'grenade', 'heal', 'wave', 'boom', 'boss'
     ];
     files.forEach((name) => this.loadGameSfx(name));
   }
