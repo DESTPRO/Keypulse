@@ -5876,7 +5876,8 @@ class SpaceTyperGame {
 
         this.wave = 1;
         this.waveKills = 0;
-        this.waveBanner = null; 
+        this.waveBanner = null;
+        this.waveCooldown = 0; 
         
         this.words = {
     easy: [
@@ -6062,6 +6063,8 @@ class SpaceTyperGame {
             leveledUp = true;
         }
         if (leveledUp) {
+            this.waveCooldown = 2000;
+            this.spawnTimer = this.config.spawnRate;
             if (!skipSfx && this.parent && this.parent.playGameSfx) this.parent.playGameSfx('wave');
             this.triggerWaveBanner(this.wave, false);
         }
@@ -6071,6 +6074,8 @@ class SpaceTyperGame {
         this.state = 'PLAYING';
         this.startTime = Date.now();
         this.lastFrameTime = performance.now();
+        this.waveCooldown = 2000;
+        this.spawnTimer = this.config.spawnRate;
         this.triggerWaveBanner(this.wave, true);
         this.loopReq = requestAnimationFrame(this.loopBind);
     }
@@ -6317,6 +6322,7 @@ class SpaceTyperGame {
         if(this.state !== 'PLAYING') return; 
         
         let dt = timestamp - this.lastFrameTime;
+        if (dt > 100) dt = 16;
         this.lastFrameTime = timestamp;
 
         const isLight = document.body.classList.contains('light-mode');
@@ -6389,11 +6395,18 @@ class SpaceTyperGame {
             if(wave.alpha <= 0) this.sonicWaves.splice(i, 1);
         }
 
-        this.spawnTimer += dt;
-        if(this.spawnTimer >= this.config.spawnRate) {
-            this.spawnEnemy();
-            this.spawnTimer = 0;
-            if(this.config.spawnRate > 600) this.config.spawnRate -= 5;
+        if (this.waveCooldown > 0) {
+            this.waveCooldown = Math.max(0, this.waveCooldown - dt);
+        } else {
+            const wTarget = this.getWaveTarget();
+            if ((this.waveKills + this.enemies.length) < wTarget) {
+                this.spawnTimer += dt;
+                if (this.spawnTimer >= this.config.spawnRate) {
+                    this.spawnEnemy();
+                    this.spawnTimer = 0;
+                    if (this.config.spawnRate > 600) this.config.spawnRate -= 5;
+                }
+            }
         }
 
         for(let i = this.enemies.length - 1; i >= 0; i--) {
@@ -6578,7 +6591,7 @@ class SpaceTyperGame {
             const wPillW = 136;
             const wPillH = 22;
             const wPillX = (this.canvas.width - wPillW) / 2;
-            const wPillY = 48;
+            const wPillY = this.canvas.width >= 520 ? 11 : 46;
             this.ctx.save();
             this.ctx.fillStyle = isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(15, 23, 42, 0.72)';
             this.ctx.strokeStyle = isLight ? 'rgba(59, 130, 246, 0.35)' : 'rgba(0, 255, 204, 0.35)';
@@ -7583,6 +7596,8 @@ class TypingRacerGame {
         this.bullets = []; 
         this.muzzleFlashes = []; //  Muzzle flash effect
         this.boomOrbs = [];
+        this.missiles = [];
+        this.impactRings = [];
         this.boomFlash = 0;
         this.boomSafeTimer = 0;
         
@@ -7820,56 +7835,121 @@ class TypingRacerGame {
         }
     }
 
-    triggerNitroEndBlast() {
-        if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('boom');
-        this.playSound(85, 'sawtooth', 0.5, 22);
-        this.screenShake(26);
-        this.boomFlash = 0.85;
-        this.boomSafeTimer = 900;
-
-        // Calculate exact car screen position for orb origin
+    getCarScreenOrigin() {
         const carZ = 10 + ((this.visualBoost || 0) * 300);
         const carProj = this.project3D(this.playerX, this.cameraY, carZ);
         const horizonY = this.canvas.height * 0.45;
         const defaultCy = this.canvas.height - 80;
         const maxBoostYOffset = (defaultCy - horizonY) * 0.25;
-        const ox = carProj.x;
-        const oy = defaultCy - ((this.visualBoost || 0) * maxBoostYOffset) - 18;
-        const maxR = Math.hypot(this.canvas.width, this.canvas.height) * 1.12;
+        return {
+            x: carProj.x,
+            y: defaultCy - ((this.visualBoost || 0) * maxBoostYOffset) - 24
+        };
+    }
 
-        // Launch multi-layered expanding plasma orb ("gola") from the car
-        this.boomOrbs.push({
-            x: ox,
-            y: oy,
-            radius: 16,
-            maxRadius: maxR,
-            speed: Math.max(28, maxR / 26),
-            alpha: 1.0,
-            sweptAll: false
+    getObstacleHitCenter(obs) {
+        const horizonY = this.canvas.height * 0.45;
+        const proj = this.project3D(this.laneOffsets[obs.lane], this.cameraY, Math.max(40, obs.z));
+        const fontSize = Math.max(14, 36 * proj.scale);
+        const boxH = fontSize + Math.max(12, 20 * proj.scale);
+        const boxY = proj.y - boxH - Math.max(15, 40 * proj.scale);
+        return {
+            x: proj.x,
+            y: Math.max(horizonY + 12, boxY + boxH / 2),
+            scale: proj.scale
+        };
+    }
+
+    triggerNitroEndBlast() {
+        // Missile salvo launch sound + car thruster kick
+        this.playSound(520, 'sawtooth', 0.26, 1280);
+        this.screenShake(16);
+        this.boomFlash = 0.45;
+        this.boomSafeTimer = 1800;
+
+        const origin = this.getCarScreenOrigin();
+        const horizonY = this.canvas.height * 0.45;
+
+        // Sleek energy launch ring right around the car
+        this.impactRings.push({
+            x: origin.x,
+            y: origin.y + 8,
+            radius: 14,
+            maxRadius: 170,
+            speed: 14,
+            color: '#00ffcc',
+            secondary: '#ff00cc',
+            width: 7,
+            alpha: 0.95
         });
 
-        // Radial fiery plasma sparks bursting out from the car
-        for (let i = 0; i < 48; i++) {
-            const ang = (Math.PI * 2 * i) / 48 + (Math.random() - 0.5) * 0.12;
-            const spd = 6 + Math.random() * 14;
-            this.particles.push({
-                x: ox,
-                y: oy,
-                vx: Math.cos(ang) * spd,
-                vy: Math.sin(ang) * spd,
-                life: 0.75 + Math.random() * 0.45,
-                color: i % 3 === 0 ? '#00ffcc' : (i % 3 === 1 ? '#ff00cc' : '#fde047'),
-                size: 2.5 + Math.random() * 3.5
+        // Sort obstacles front-to-back so missiles visibly lock & strike every word cleanly
+        const targets = [...this.obstacles].sort((a, b) => a.z - b.z);
+        this.boomSfxPending = true;
+
+        if (targets.length > 0) {
+            targets.forEach((obs, idx) => {
+                obs.missileLocked = true;
+                const side = idx % 2 === 0 ? -1 : 1;
+                const podOffsetX = side * 36;
+                const sx = origin.x + podOffsetX;
+                const sy = origin.y;
+                const hit = this.getObstacleHitCenter(obs);
+                const arcSpread = side * (95 + (idx % 3) * 42);
+
+                this.missiles.push({
+                    target: obs,
+                    dummy: false,
+                    sx, sy,
+                    cx: sx + arcSpread,
+                    cy: Math.min(sy, hit.y) - (85 + (idx % 2) * 48),
+                    ex: hit.x,
+                    ey: hit.y,
+                    x: sx,
+                    y: sy,
+                    angle: -Math.PI / 2,
+                    delay: idx * 65,
+                    elapsed: 0,
+                    duration: 430 + Math.min(220, idx * 28),
+                    launched: false,
+                    color: idx % 2 === 0 ? '#00ffcc' : '#ff00cc',
+                    trail: []
+                });
+            });
+        } else {
+            // Celebratory 3-lane plasma missile salvo even if highway is clear
+            [-1, 0, 1].forEach((dir, idx) => {
+                const sx = origin.x + dir * 28;
+                const sy = origin.y;
+                const ex = (this.canvas.width / 2) + dir * (this.canvas.width * 0.22);
+                const ey = horizonY + 55;
+                this.missiles.push({
+                    target: null,
+                    dummy: true,
+                    sx, sy,
+                    cx: sx + dir * 110,
+                    cy: ey - 70,
+                    ex, ey,
+                    x: sx,
+                    y: sy,
+                    angle: -Math.PI / 2,
+                    delay: idx * 70,
+                    elapsed: 0,
+                    duration: 420,
+                    launched: false,
+                    color: idx === 1 ? '#fde047' : (idx === 0 ? '#00ffcc' : '#ff00cc'),
+                    trail: []
+                });
             });
         }
 
-        // Clear target lock safely & display dramatic banner
+        // Clear typing target lock safely & display dramatic banner
         this.targetedObstacle = null;
         this.currentInput = "";
         this.greetings.push({
-            text: "NITRO BOOM!",
-            comboVal: "SHOCKWAVE",
-            y: this.canvas.height * 0.34,
+            text: "MISSILE BARRAGE!",
+            comboVal: "NITRO FINISHER",
+            y: this.canvas.height * 0.32,
             alpha: 1.0,
             scale: 0.45
         });
@@ -8247,7 +8327,11 @@ class TypingRacerGame {
                 for(let i = this.obstacles.length - 1; i >= 0; i--) {
             let obs = this.obstacles[i];
             let isTarget = (this.targetedObstacle === obs);
-            obs.z -= speedMuliplier;
+            if (obs.missileLocked) {
+                obs.z = Math.max(130, obs.z - speedMuliplier * 0.32);
+            } else {
+                obs.z -= speedMuliplier;
+            }
 
             if(obs.z < 20 && obs.z > -20) {
                 if (this.playerLane === obs.lane) {
@@ -8295,6 +8379,31 @@ class TypingRacerGame {
             this.ctx.moveTo(proj.x, proj.y);
             this.ctx.lineTo(proj.x, boxY + boxH);
             this.ctx.stroke();
+
+            //  MISSILE LOCK-ON RETICLE (Pulsing crosshair on every word targeted by missiles)
+            if (obs.missileLocked) {
+                const mPulse = 1 + 0.16 * Math.sin(timestamp / 55);
+                const rRad = Math.max(18, (Math.max(boxW, boxH) * 0.34)) * mPulse;
+                const mCx = proj.x;
+                const mCy = boxY + (boxH / 2);
+                this.ctx.save();
+                this.ctx.translate(mCx, mCy);
+                this.ctx.rotate(timestamp * 0.008);
+                this.ctx.strokeStyle = '#ff1744';
+                this.ctx.lineWidth = Math.max(1.8, 3 * proj.scale);
+                this.ctx.shadowColor = '#ff1744';
+                this.ctx.shadowBlur = 16;
+                this.ctx.beginPath();
+                this.ctx.arc(0, 0, rRad, 0, Math.PI * 2);
+                this.ctx.stroke();
+                this.ctx.beginPath();
+                this.ctx.moveTo(-rRad - 7, 0); this.ctx.lineTo(-rRad + 5, 0);
+                this.ctx.moveTo(rRad - 5, 0); this.ctx.lineTo(rRad + 7, 0);
+                this.ctx.moveTo(0, -rRad - 7); this.ctx.lineTo(0, -rRad + 5);
+                this.ctx.moveTo(0, rRad - 5); this.ctx.lineTo(0, rRad + 7);
+                this.ctx.stroke();
+                this.ctx.restore();
+            }
 
             //  TARGET LOCK ANIMATION
             if (isTarget) {
@@ -8499,92 +8608,234 @@ class TypingRacerGame {
 
         this.ctx.restore(); //  Restore canvas rotation
 
-        // 8.5 RENDER EXPANDING NITRO BOOM ORB ("GOLA") & BLAST OBSTACLES ON IMPACT
-        for (let i = this.boomOrbs.length - 1; i >= 0; i--) {
-            const orb = this.boomOrbs[i];
-            orb.radius += orb.speed * (dt / 16);
-            const prog = Math.min(1, orb.radius / orb.maxRadius);
-            orb.alpha = Math.max(0, 1 - Math.pow(prog, 1.45));
-
-            // Blast any obstacle whose projected position is reached by the expanding gola
-            for (let j = this.obstacles.length - 1; j >= 0; j--) {
-                const obs = this.obstacles[j];
-                const proj = this.project3D(this.laneOffsets[obs.lane], this.cameraY, obs.z);
-                const distFromOrb = Math.hypot(proj.x - orb.x, (proj.y - 35 * proj.scale) - orb.y);
-                if (distFromOrb <= orb.radius + 45 || prog > 0.62) {
-                    this.obstacles.splice(j, 1);
-                    if (this.targetedObstacle === obs) {
-                        this.targetedObstacle = null;
-                        this.currentInput = "";
-                    }
-                    this.combo++;
-                    if (this.combo > this.maxCombo) this.maxCombo = this.combo;
-                    const by = Math.max(horizonY + 6, proj.y - 26 * proj.scale);
-                    this.createExplosion(proj.x, by, '#00ffcc', 28, 13);
-                    this.createExplosion(proj.x, by, '#ff00cc', 22, 11);
-                    this.createExplosion(proj.x, by, '#fde047', 12, 9);
-                }
+        // 8.5 RENDER HOMING PLASMA MISSILES + IMPACT SHOCKWAVES (HITS & BLASTS EVERY WORD!)
+        for (let i = this.missiles.length - 1; i >= 0; i--) {
+            const m = this.missiles[i];
+            if (m.delay > 0) {
+                m.delay -= dt;
+                continue;
+            }
+            if (!m.launched) {
+                m.launched = true;
+                const liveOrig = this.getCarScreenOrigin();
+                const sideSign = m.sx < centerX ? -1 : 1;
+                m.sx = liveOrig.x + sideSign * 34;
+                m.sy = liveOrig.y;
+                m.x = m.sx;
+                m.y = m.sy;
+                this.playSound(760, 'sawtooth', 0.09, 260);
+                // Launch puff at car missile pod
+                this.createExplosion(m.sx, m.sy, m.color, 10, 6);
             }
 
-            // Draw glowing plasma gola (filled translucent core + bright outer shock-shell + trailing ring)
-            this.ctx.save();
-            const gGrad = this.ctx.createRadialGradient(orb.x, orb.y, orb.radius * 0.32, orb.x, orb.y, orb.radius);
-            gGrad.addColorStop(0, 'rgba(0, 255, 204, 0)');
-            gGrad.addColorStop(0.62, `rgba(255, 0, 204, ${0.14 * orb.alpha})`);
-            gGrad.addColorStop(0.86, `rgba(0, 255, 204, ${0.42 * orb.alpha})`);
-            gGrad.addColorStop(0.96, `rgba(255, 255, 255, ${0.88 * orb.alpha})`);
-            gGrad.addColorStop(1, 'rgba(0, 255, 204, 0)');
+            // Track live 3D screen position of target word as it moves
+            if (m.target && this.obstacles.includes(m.target)) {
+                const hit = this.getObstacleHitCenter(m.target);
+                m.ex = hit.x;
+                m.ey = hit.y;
+            }
 
-            this.ctx.fillStyle = gGrad;
+            m.elapsed += dt;
+            const rawT = Math.min(1, m.elapsed / m.duration);
+            // Smooth accelerating ease-in-out curve for cinematic missile flight
+            const t = rawT < 0.5
+                ? 2 * rawT * rawT
+                : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
+
+            const prevX = m.x;
+            const prevY = m.y;
+            const inv = 1 - t;
+            m.x = inv * inv * m.sx + 2 * inv * t * m.cx + t * t * m.ex;
+            m.y = inv * inv * m.sy + 2 * inv * t * m.cy + t * t * m.ey;
+
+            const vx = m.x - prevX;
+            const vy = m.y - prevY;
+            if (Math.hypot(vx, vy) > 0.2) m.angle = Math.atan2(vy, vx);
+
+            // Push to glowing ribbon trail
+            m.trail.push({ x: m.x, y: m.y });
+            if (m.trail.length > 14) m.trail.shift();
+
+            // Exhaust smoke & neon spark trail particles
+            if (Math.random() < 0.85) {
+                this.particles.push({
+                    x: m.x - Math.cos(m.angle) * 12,
+                    y: m.y - Math.sin(m.angle) * 12,
+                    vx: (Math.random() - 0.5) * 2.2 - Math.cos(m.angle) * 1.6,
+                    vy: (Math.random() - 0.5) * 2.2 - Math.sin(m.angle) * 1.6,
+                    life: 0.42 + Math.random() * 0.25,
+                    color: Math.random() > 0.35 ? m.color : '#fde047',
+                    size: 1.8 + Math.random() * 2.4
+                });
+            }
+
+            // Draw glowing neon contrail ribbon
+            if (m.trail.length > 1) {
+                this.ctx.save();
+                for (let k = 1; k < m.trail.length; k++) {
+                    const frac = k / m.trail.length;
+                    this.ctx.strokeStyle = m.color;
+                    this.ctx.globalAlpha = frac * 0.82;
+                    this.ctx.lineWidth = Math.max(1.2, frac * 6.5);
+                    this.ctx.lineCap = 'round';
+                    this.ctx.shadowColor = m.color;
+                    this.ctx.shadowBlur = 14;
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(m.trail[k - 1].x, m.trail[k - 1].y);
+                    this.ctx.lineTo(m.trail[k].x, m.trail[k].y);
+                    this.ctx.stroke();
+                }
+                this.ctx.restore();
+            }
+
+            // Draw sleek 3D Cyberpunk Homing Missile rotated along flight vector
+            this.ctx.save();
+            this.ctx.translate(m.x, m.y);
+            this.ctx.rotate(m.angle);
+
+            // Fiery plasma thruster plume behind missile
+            const plumeLen = 14 + Math.random() * 12;
+            this.ctx.fillStyle = '#fde047';
+            this.ctx.shadowColor = '#ff00cc';
+            this.ctx.shadowBlur = 18;
             this.ctx.beginPath();
-            this.ctx.arc(orb.x, orb.y, orb.radius, 0, Math.PI * 2);
+            this.ctx.moveTo(-10, -3.5);
+            this.ctx.lineTo(-10 - plumeLen, 0);
+            this.ctx.lineTo(-10, 3.5);
+            this.ctx.closePath();
             this.ctx.fill();
 
-            // Main neon cyan-white plasma ring
-            this.ctx.strokeStyle = `rgba(0, 255, 204, ${orb.alpha})`;
-            this.ctx.lineWidth = Math.max(2, 11 * orb.alpha);
-            this.ctx.shadowColor = '#00ffcc';
-            this.ctx.shadowBlur = 28;
+            // Stabilizer tail fins
+            this.ctx.fillStyle = m.color;
+            this.ctx.shadowColor = m.color;
+            this.ctx.shadowBlur = 12;
             this.ctx.beginPath();
-            this.ctx.arc(orb.x, orb.y, orb.radius, 0, Math.PI * 2);
+            this.ctx.moveTo(-11, -3); this.ctx.lineTo(-15, -9); this.ctx.lineTo(-5, -3);
+            this.ctx.moveTo(-11, 3); this.ctx.lineTo(-15, 9); this.ctx.lineTo(-5, 3);
+            this.ctx.fill();
+
+            // Metallic aerodynamic fuselage
+            this.ctx.fillStyle = '#e2e8f0';
+            this.ctx.strokeStyle = m.color;
+            this.ctx.lineWidth = 1.4;
+            this.ctx.beginPath();
+            this.ctx.moveTo(14, 0);
+            this.ctx.lineTo(5, -4.2);
+            this.ctx.lineTo(-10, -3.6);
+            this.ctx.lineTo(-10, 3.6);
+            this.ctx.lineTo(5, 4.2);
+            this.ctx.closePath();
+            this.ctx.fill();
             this.ctx.stroke();
 
-            // Inner neon magenta energy ring
-            this.ctx.strokeStyle = `rgba(255, 0, 204, ${orb.alpha * 0.85})`;
-            this.ctx.lineWidth = Math.max(1.5, 6 * orb.alpha);
-            this.ctx.shadowColor = '#ff00cc';
-            this.ctx.shadowBlur = 22;
+            // Glowing warhead tip
+            this.ctx.fillStyle = '#ffffff';
             this.ctx.beginPath();
-            this.ctx.arc(orb.x, orb.y, orb.radius * 0.78, 0, Math.PI * 2);
-            this.ctx.stroke();
-
-            // Hot core sphere fading out right at the car
-            if (prog < 0.35) {
-                const coreAlpha = (1 - prog / 0.35);
-                const coreGrad = this.ctx.createRadialGradient(orb.x, orb.y, 0, orb.x, orb.y, 95 * (1 + prog));
-                coreGrad.addColorStop(0, `rgba(255, 255, 255, ${0.95 * coreAlpha})`);
-                coreGrad.addColorStop(0.45, `rgba(0, 255, 204, ${0.65 * coreAlpha})`);
-                coreGrad.addColorStop(1, 'rgba(255, 0, 204, 0)');
-                this.ctx.fillStyle = coreGrad;
-                this.ctx.beginPath();
-                this.ctx.arc(orb.x, orb.y, 95 * (1 + prog), 0, Math.PI * 2);
-                this.ctx.fill();
-            }
+            this.ctx.arc(10, 0, 2.4, 0, Math.PI * 2);
+            this.ctx.fill();
             this.ctx.restore();
 
-            if (orb.radius >= orb.maxRadius || orb.alpha <= 0.01) {
-                this.boomOrbs.splice(i, 1);
+            // EXACT IMPACT CHECK — DETONATE RIGHT ON THE WORD!
+            if (rawT >= 1) {
+                const ix = m.ex;
+                const iy = m.ey;
+
+                // Play boom.mp3 synced to impact!
+                if (this.boomSfxPending) {
+                    this.boomSfxPending = false;
+                    if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('boom');
+                    this.boomFlash = 0.72;
+                }
+                this.playSound(120, 'sawtooth', 0.24, 32);
+                this.screenShake(11);
+
+                // Remove the exact hit word from highway & increment combo
+                if (m.target) {
+                    const oIdx = this.obstacles.indexOf(m.target);
+                    if (oIdx > -1) {
+                        this.obstacles.splice(oIdx, 1);
+                        if (this.targetedObstacle === m.target) {
+                            this.targetedObstacle = null;
+                            this.currentInput = "";
+                        }
+                        this.combo++;
+                        if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+                    }
+                }
+
+                // Expanding fiery shockwave ring right at that word's position
+                this.impactRings.push({
+                    x: ix,
+                    y: iy,
+                    radius: 10,
+                    maxRadius: 150,
+                    speed: 13,
+                    color: m.color,
+                    secondary: '#fde047',
+                    width: 8,
+                    alpha: 1.0
+                });
+
+                // Multi-color explosive fireball + spark burst on that word
+                this.createExplosion(ix, iy, '#fde047', 24, 14);
+                this.createExplosion(ix, iy, m.color, 26, 12);
+                this.createExplosion(ix, iy, '#ff1744', 16, 9);
+
+                this.missiles.splice(i, 1);
+            }
+        }
+
+        // Render impact shockwave rings (both launch ring & word detonation rings)
+        for (let i = this.impactRings.length - 1; i >= 0; i--) {
+            const ring = this.impactRings[i];
+            ring.radius += ring.speed * (dt / 16);
+            const rp = Math.min(1, ring.radius / ring.maxRadius);
+            ring.alpha = Math.max(0, 1 - Math.pow(rp, 1.3));
+
+            this.ctx.save();
+            // Bright blast core flash
+            if (rp < 0.4) {
+                const cAlpha = 1 - rp / 0.4;
+                const coreG = this.ctx.createRadialGradient(ring.x, ring.y, 0, ring.x, ring.y, ring.radius * 0.9);
+                coreG.addColorStop(0, `rgba(255, 255, 255, ${0.95 * cAlpha})`);
+                coreG.addColorStop(0.5, `rgba(253, 224, 71, ${0.55 * cAlpha})`);
+                coreG.addColorStop(1, 'rgba(255, 0, 204, 0)');
+                this.ctx.fillStyle = coreG;
+                this.ctx.beginPath();
+                this.ctx.arc(ring.x, ring.y, ring.radius * 0.9, 0, Math.PI * 2);
+                this.ctx.fill();
+            }
+            // Outer neon shock ring
+            this.ctx.globalAlpha = ring.alpha;
+            this.ctx.strokeStyle = ring.color;
+            this.ctx.lineWidth = Math.max(1.5, ring.width * ring.alpha);
+            this.ctx.shadowColor = ring.color;
+            this.ctx.shadowBlur = 24;
+            this.ctx.beginPath();
+            this.ctx.arc(ring.x, ring.y, ring.radius, 0, Math.PI * 2);
+            this.ctx.stroke();
+
+            // Inner golden shock ring
+            this.ctx.strokeStyle = ring.secondary || '#ffffff';
+            this.ctx.lineWidth = Math.max(1, (ring.width * 0.5) * ring.alpha);
+            this.ctx.beginPath();
+            this.ctx.arc(ring.x, ring.y, ring.radius * 0.68, 0, Math.PI * 2);
+            this.ctx.stroke();
+            this.ctx.restore();
+
+            if (ring.radius >= ring.maxRadius || ring.alpha <= 0.01) {
+                this.impactRings.splice(i, 1);
             }
         }
 
         if (this.boomFlash > 0) {
             this.ctx.save();
-            this.ctx.fillStyle = `rgba(255, 0, 204, ${this.boomFlash * 0.2})`;
+            this.ctx.fillStyle = `rgba(255, 0, 204, ${this.boomFlash * 0.16})`;
             this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-            this.ctx.fillStyle = `rgba(0, 255, 204, ${this.boomFlash * 0.18})`;
+            this.ctx.fillStyle = `rgba(0, 255, 204, ${this.boomFlash * 0.14})`;
             this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
             this.ctx.restore();
-            this.boomFlash = Math.max(0, this.boomFlash - 0.04 * (dt / 16));
+            this.boomFlash = Math.max(0, this.boomFlash - 0.045 * (dt / 16));
         }
 
         // 9. DRAW PARTICLES
@@ -8639,7 +8890,7 @@ class TypingRacerGame {
         this.ctx.fillStyle = this.isNitroActive ? '#ff00cc' : (isReady ? '#00e5ff' : '#94a3b8');
         this.ctx.textAlign = 'center';
         const nitroTxt = this.isNitroActive
-            ? (this.nitroCharge < 25 ? "BOOM WAVE INCOMING!" : "NITRO BOOST ACTIVE!")
+            ? (this.nitroCharge < 25 ? "MISSILES ARMED!" : "NITRO BOOST ACTIVE!")
             : (isReady ? "NITRO READY [SPACE]" : "CHARGING NITRO...");
         this.ctx.fillText(nitroTxt, centerX, barY - 10);
 
@@ -9629,7 +9880,7 @@ class TypingSurvivorGame {
             isPlaying: false, score: 0, 
             highScore: parseInt(localStorage.getItem(`typingSurvivor_bestScore_${difficulty}`)) || 0, 
             hp: this.CONFIG.maxHP, wave: 1, combo: 0, comboMultiplier: 1.0, speedMultiplier: 1.0, 
-            lastFrameTime: 0, timeElapsed: 0, lastSpawnTime: 0, waveKills: 0, 
+            lastFrameTime: 0, timeElapsed: 0, lastSpawnTime: 0, waveKills: 0, waveCooldown: 0, 
             grenadeCharge: 0, healCounter: 0,
             keystrokes: 0, correctKeystrokes: 0, startTime: 0, wpm: 0, maxCombo: 0
         };
@@ -9695,13 +9946,16 @@ class TypingSurvivorGame {
                 #ts-grenade-ui.ready #ts-grenade-text { color: var(--ts-heal); }
                 
                 .ts-heal-text { position: absolute; color: var(--ts-heal); font-weight: 900; font-size: 18px; animation: tsFloatUpHeal 2s forwards; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000; z-index: 8500; top: 40%; left: 50%; pointer-events: none; }
-                .ts-wave-banner { position: absolute; top: 52px; left: 50%; transform: translate(-50%, 0); z-index: 8600; pointer-events: none; min-width: 214px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 24px 10px; border-radius: 14px; background: rgba(6, 14, 28, 0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1.5px solid #00ffcc; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 22px rgba(0, 255, 204, 0.3); text-align: center; overflow: hidden; animation: tsWaveBannerAnim 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+                .ts-wave-pill { position: absolute; top: 48px; left: 50%; transform: translateX(-50%); z-index: 8450; pointer-events: none; min-width: 136px; height: 23px; padding: 0 13px; border-radius: 999px; background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(0, 255, 204, 0.38); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), 0 0 12px rgba(0, 255, 204, 0.12); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+                .ts-wave-pill-fill { position: absolute; top: 1px; left: 1px; bottom: 1px; width: 0%; border-radius: 999px; background: rgba(0, 255, 204, 0.24); transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+                .ts-wave-pill-text { position: relative; z-index: 2; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; color: #00ffcc; white-space: nowrap; font-variant-numeric: tabular-nums; }
+                .ts-wave-banner { position: absolute; top: 82px; left: 50%; transform: translate(-50%, 0); z-index: 8600; pointer-events: none; min-width: 214px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 24px 10px; border-radius: 14px; background: rgba(6, 14, 28, 0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1.5px solid #00ffcc; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 22px rgba(0, 255, 204, 0.3); text-align: center; overflow: hidden; animation: tsWaveBannerAnim 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
                 .ts-wave-accent { width: 76px; height: 2.5px; border-radius: 99px; background: #00ffcc; margin-bottom: 3px; box-shadow: 0 0 10px #00ffcc; }
                 .ts-wave-banner::after { content: ''; position: absolute; top: 0; left: -110%; width: 55%; height: 100%; background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.2), transparent); transform: skewX(-20deg); animation: tsWaveSheen 0.9s ease-out 0.16s forwards; }
                 .ts-wave-num { font-family: 'Sora', 'JetBrains Mono', sans-serif; font-size: 1.5rem; font-weight: 900; letter-spacing: 1px; color: #ffffff; line-height: 1.05; }
                 .ts-wave-sub { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.8px; color: #00ffcc; text-transform: uppercase; }
                 .ts-wave-pop { display: inline-block; animation: tsWaveHudPop 0.55s cubic-bezier(0.22, 1.4, 0.36, 1); }
-                @media (max-height: 480px) { .ts-wave-banner { top: 46px; min-width: 186px; padding: 7px 18px 8px; border-radius: 12px; } .ts-wave-accent { width: 60px; margin-bottom: 2px; } .ts-wave-num { font-size: 1.22rem; } .ts-wave-sub { font-size: 0.56rem; } }
+                @media (max-height: 480px) { .ts-wave-pill { top: 44px; height: 21px; min-width: 126px; } .ts-wave-banner { top: 72px; min-width: 186px; padding: 7px 18px 8px; border-radius: 12px; } .ts-wave-accent { width: 60px; margin-bottom: 2px; } .ts-wave-num { font-size: 1.22rem; } .ts-wave-sub { font-size: 0.56rem; } }
                 @keyframes tsWaveBannerAnim { 0% { opacity: 0; transform: translate(-50%, 12px) scale(0.76); } 16% { opacity: 1; transform: translate(-50%, 0) scale(1.02); } 26% { opacity: 1; transform: translate(-50%, 0) scale(1); } 76% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -14px) scale(0.95); } }
                 @keyframes tsWaveSheen { 0% { left: -110%; } 100% { left: 160%; } }
                 @keyframes tsWaveHudPop { 0% { transform: scale(1); color: #00e5ff; } 40% { transform: scale(1.55); color: #ffea00; text-shadow: 0 0 14px #ffea00; } 100% { transform: scale(1); color: #00e5ff; } }
@@ -9786,6 +10040,10 @@ class TypingSurvivorGame {
         this.layer.innerHTML = `
             <div id="ts-wrap">
                 <button id="ts-btn-pause" class="ts-pause-btn">PAUSE</button>
+                <div id="ts-wave-pill" class="ts-wave-pill" aria-live="polite">
+                    <div id="ts-wave-pill-fill" class="ts-wave-pill-fill"></div>
+                    <span id="ts-wave-pill-text" class="ts-wave-pill-text">WAVE 1 · 0/4</span>
+                </div>
                 <div id="ts-damage-overlay"></div>
                 
                 <div id="ts-game-ui">
@@ -9848,6 +10106,8 @@ class TypingSurvivorGame {
             grenadeText: document.getElementById('ts-grenade-text'),
             score: document.getElementById('ts-score'),
             wave: document.getElementById('ts-wave'),
+            wavePillFill: document.getElementById('ts-wave-pill-fill'),
+            wavePillText: document.getElementById('ts-wave-pill-text'),
             combo: document.getElementById('ts-combo'),
             highscore: document.getElementById('ts-highscore'),
             hpBar: document.getElementById('ts-hp-bar'),
@@ -9951,8 +10211,10 @@ class TypingSurvivorGame {
             this.CONFIG.words = this.parent.tutorLessonData.gameWords.map(word => word.toUpperCase());
         }
 
+        this.STATE.waveCooldown = 2.0;
+        this.STATE.lastSpawnTime = -999;
+        this.updateWavePill();
         this.showWaveBanner(this.STATE.wave, true);
-        this.spawn();
         this.STATE.lastFrameTime = performance.now();
         this.loop();
     }
@@ -10224,15 +10486,35 @@ class TypingSurvivorGame {
         }
         
         let waveLeveled = false;
-        while (this.STATE.waveKills >= 3 + this.STATE.wave) {
-            this.STATE.waveKills -= (3 + this.STATE.wave);
+        while (this.STATE.waveKills >= this.getWaveTarget()) {
+            this.STATE.waveKills -= this.getWaveTarget();
             this.STATE.wave++;
             this.STATE.speedMultiplier += 0.15;
             waveLeveled = true;
         }
+        this.updateWavePill();
         if (waveLeveled) {
+            this.STATE.waveCooldown = 2.0;
+            this.STATE.lastSpawnTime = -999;
             if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('wave');
             this.showWaveBanner(this.STATE.wave, false);
+        }
+    }
+
+    getWaveTarget() {
+        return 3 + this.STATE.wave;
+    }
+
+    updateWavePill() {
+        if (!this.DOM) return;
+        const target = this.getWaveTarget();
+        const kills = Math.min(target, this.STATE.waveKills);
+        if (this.DOM.wavePillText) {
+            this.DOM.wavePillText.innerText = `WAVE ${this.STATE.wave} · ${kills}/${target}`;
+        }
+        if (this.DOM.wavePillFill) {
+            const pct = Math.min(100, Math.round((kills / Math.max(1, target)) * 100));
+            this.DOM.wavePillFill.style.width = `${pct}%`;
         }
     }
 
@@ -10355,6 +10637,7 @@ class TypingSurvivorGame {
     
     updateUI() {
         this.DOM.score.innerText = this.STATE.score; this.DOM.wave.innerText = this.STATE.wave; this.DOM.highscore.innerText = Math.max(this.STATE.score, this.STATE.highScore);
+        this.updateWavePill();
         this.DOM.hpBar.style.width = `${(this.STATE.hp / this.CONFIG.maxHP) * 100}%`;
         this.DOM.hpBar.style.backgroundColor = (this.STATE.hp / this.CONFIG.maxHP) > 0.4 ? '#00e5ff' : '#ff1744';
         this.DOM.hpBar.style.boxShadow = (this.STATE.hp / this.CONFIG.maxHP) > 0.4 ? '0 0 10px #00e5ff' : '0 0 10px #ff1744';
@@ -10373,13 +10656,19 @@ class TypingSurvivorGame {
 
     loop() {
         if (!this.STATE.isPlaying) return;
-        const now = performance.now(); const dt = (now - this.STATE.lastFrameTime) / 1000;
+        const now = performance.now(); const dt = Math.min(0.1, Math.max(0, (now - this.STATE.lastFrameTime) / 1000));
         this.STATE.lastFrameTime = now; this.STATE.timeElapsed += dt;
 
         const maxZ = Math.min(4, 1 + Math.floor(this.STATE.wave / 2));
         const spawnT = Math.max(1.5, 4 - (this.STATE.wave * 0.4));
-        if (this.zombies.length < maxZ && (this.STATE.timeElapsed - this.STATE.lastSpawnTime > spawnT)) {
-            this.spawn(); this.STATE.lastSpawnTime = this.STATE.timeElapsed;
+        if (this.STATE.waveCooldown > 0) {
+            this.STATE.waveCooldown = Math.max(0, this.STATE.waveCooldown - dt);
+        } else {
+            const waveTarget = this.getWaveTarget();
+            const activeAlive = this.zombies.filter(z => !z.isDead).length;
+            if (activeAlive < maxZ && (this.STATE.waveKills + activeAlive) < waveTarget && (this.STATE.timeElapsed - this.STATE.lastSpawnTime > spawnT)) {
+                this.spawn(); this.STATE.lastSpawnTime = this.STATE.timeElapsed;
+            }
         }
 
         for (let i = this.zombies.length - 1; i >= 0; i--) {
