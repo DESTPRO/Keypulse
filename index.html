@@ -5892,6 +5892,8 @@ class SpaceTyperGame {
         this.shakeTime = 0;
         this.shakeMag = 0;
         this._vigCache = null;
+        this._spaceBg = null;
+        this._spaceBgLight = false;
         
         this.state = 'INIT'; 
         this.score = 0;
@@ -6077,7 +6079,82 @@ class SpaceTyperGame {
             this.canvas.width = this.canvas.parentElement.clientWidth;
             this.canvas.height = this.canvas.parentElement.clientHeight;
             this._vigCache = null;
+            this._spaceBg = null;
         }
+    }
+
+    buildSpaceBackdrop(isLight) {
+        const W = Math.max(1, this.canvas.width);
+        const H = Math.max(1, this.canvas.height);
+        const off = document.createElement('canvas');
+        off.width = W; off.height = H;
+        const c = off.getContext('2d');
+
+        if (isLight) {
+            const g = c.createLinearGradient(0, 0, 0, H);
+            g.addColorStop(0, '#e2e8f0');
+            g.addColorStop(1, '#f8fafc');
+            c.fillStyle = g;
+            c.fillRect(0, 0, W, H);
+        } else {
+            const g = c.createLinearGradient(0, 0, 0, H);
+            g.addColorStop(0, '#02040d');
+            g.addColorStop(0.55, '#070b1a');
+            g.addColorStop(1, '#04060d');
+            c.fillStyle = g;
+            c.fillRect(0, 0, W, H);
+
+            const n1 = c.createRadialGradient(W * 0.22, H * 0.28, 10, W * 0.22, H * 0.28, Math.max(W, H) * 0.45);
+            n1.addColorStop(0, 'rgba(14, 165, 233, 0.14)');
+            n1.addColorStop(0.5, 'rgba(99, 102, 241, 0.06)');
+            n1.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            c.fillStyle = n1;
+            c.fillRect(0, 0, W, H);
+
+            const n2 = c.createRadialGradient(W * 0.8, H * 0.72, 10, W * 0.8, H * 0.72, Math.max(W, H) * 0.42);
+            n2.addColorStop(0, 'rgba(16, 185, 129, 0.11)');
+            n2.addColorStop(0.55, 'rgba(236, 72, 153, 0.05)');
+            n2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            c.fillStyle = n2;
+            c.fillRect(0, 0, W, H);
+
+            const px = W * 0.82;
+            const py = H * 0.22;
+            const pr = Math.min(72, Math.max(36, Math.min(W, H) * 0.11));
+
+            c.save();
+            c.translate(px, py);
+            c.rotate(-0.32);
+            c.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+            c.lineWidth = pr * 0.18;
+            c.beginPath(); c.ellipse(0, 0, pr * 2.05, pr * 0.42, 0, Math.PI, Math.PI * 2); c.stroke();
+            c.restore();
+
+            const pGrad = c.createRadialGradient(px - pr * 0.42, py - pr * 0.35, pr * 0.1, px, py, pr);
+            pGrad.addColorStop(0, '#38bdf8');
+            pGrad.addColorStop(0.45, '#1e3a8a');
+            pGrad.addColorStop(0.85, '#090d1f');
+            pGrad.addColorStop(1, '#02040a');
+            c.fillStyle = pGrad;
+            c.beginPath(); c.arc(px, py, pr, 0, Math.PI * 2); c.fill();
+
+            c.strokeStyle = 'rgba(125, 211, 252, 0.38)';
+            c.lineWidth = 1.6;
+            c.beginPath(); c.arc(px, py, pr, -Math.PI * 0.9, -Math.PI * 0.15); c.stroke();
+
+            c.save();
+            c.translate(px, py);
+            c.rotate(-0.32);
+            c.strokeStyle = 'rgba(186, 230, 253, 0.28)';
+            c.lineWidth = pr * 0.15;
+            c.beginPath(); c.ellipse(0, 0, pr * 2.05, pr * 0.42, 0, 0, Math.PI); c.stroke();
+            c.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+            c.lineWidth = pr * 0.04;
+            c.beginPath(); c.ellipse(0, 0, pr * 1.78, pr * 0.36, 0, 0, Math.PI); c.stroke();
+            c.restore();
+        }
+        this._spaceBg = off;
+        this._spaceBgLight = isLight;
     }
 
     startCountdown() {
@@ -6716,8 +6793,10 @@ class SpaceTyperGame {
         const sf = dt / 16.667;
 
         this.ctx.setTransform(1, 0, 0, 1, 0, 0);
-        this.ctx.fillStyle = isLight ? '#f8fafc' : '#070709';
-        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+        if (!this._spaceBg || this._spaceBg.width !== this.canvas.width || this._spaceBgLight !== isLight) {
+            this.buildSpaceBackdrop(isLight);
+        }
+        this.ctx.drawImage(this._spaceBg, 0, 0);
 
         if (this.shakeTime > 0) {
             this.shakeTime = Math.max(0, this.shakeTime - rawDt);
@@ -7626,6 +7705,7 @@ class WordRushGame {
         this.shakeTime = 0;
         this.shakeMag = 0;
         this._bgCache = null;
+        this._wrBgCanvas = null;
         this._vigCache = null;
         
         this.state = 'INIT'; 
@@ -7770,8 +7850,62 @@ class WordRushGame {
             this.canvas.width = this.canvas.parentElement.clientWidth;
             this.canvas.height = this.canvas.parentElement.clientHeight;
             this._bgCache = null;
+            this._wrBgCanvas = null;
             this._vigCache = null;
         }
+    }
+
+    buildDeckBackdrop() {
+        const W = Math.max(1, this.canvas.width);
+        const H = Math.max(1, this.canvas.height);
+        const off = document.createElement('canvas');
+        off.width = W; off.height = H;
+        const c = off.getContext('2d');
+
+        const bg = c.createRadialGradient(W * 0.5, H * 0.45, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.85);
+        bg.addColorStop(0, '#111b33');
+        bg.addColorStop(0.55, '#091022');
+        bg.addColorStop(1, '#03060f');
+        c.fillStyle = bg;
+        c.fillRect(0, 0, W, H);
+
+        const g1 = c.createRadialGradient(W * 0.16, H * 0.18, 0, W * 0.16, H * 0.18, W * 0.42);
+        g1.addColorStop(0, 'rgba(0, 229, 255, 0.11)');
+        g1.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        c.fillStyle = g1; c.fillRect(0, 0, W, H);
+
+        const g2 = c.createRadialGradient(W * 0.84, H * 0.82, 0, W * 0.84, H * 0.82, W * 0.42);
+        g2.addColorStop(0, 'rgba(234, 179, 8, 0.10)');
+        g2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        c.fillStyle = g2; c.fillRect(0, 0, W, H);
+
+        c.strokeStyle = 'rgba(56, 189, 248, 0.055)';
+        c.lineWidth = 1;
+        c.beginPath();
+        for (let x = 0; x < W; x += 56) { c.moveTo(x, 0); c.lineTo(x, H); }
+        for (let y = 0; y < H; y += 56) { c.moveTo(0, y); c.lineTo(W, y); }
+        c.stroke();
+
+        const r = Math.min(W, H) * 0.34;
+        c.strokeStyle = 'rgba(234, 179, 8, 0.09)';
+        c.lineWidth = 1.4;
+        c.beginPath(); c.arc(W * 0.5, H * 0.5, r, 0, Math.PI * 2); c.stroke();
+        c.setLineDash([8, 12]);
+        c.strokeStyle = 'rgba(0, 229, 255, 0.11)';
+        c.beginPath(); c.arc(W * 0.5, H * 0.5, r * 0.72, 0, Math.PI * 2); c.stroke();
+        c.setLineDash([]);
+
+        c.strokeStyle = 'rgba(0, 229, 255, 0.22)';
+        c.lineWidth = 2;
+        const m = 18, ln = 22;
+        c.beginPath();
+        c.moveTo(m, m + ln); c.lineTo(m, m); c.lineTo(m + ln, m);
+        c.moveTo(W - m - ln, m); c.lineTo(W - m, m); c.lineTo(W - m, m + ln);
+        c.moveTo(m, H - m - ln); c.lineTo(m, H - m); c.lineTo(m + ln, H - m);
+        c.moveTo(W - m - ln, H - m); c.lineTo(W - m, H - m); c.lineTo(W - m, H - m - ln);
+        c.stroke();
+
+        this._wrBgCanvas = off;
     }
 
     startCountdown() {
@@ -8377,14 +8511,10 @@ class WordRushGame {
         const sf = dt / 16.667;
 
         this.ctx.setTransform(1, 0, 0, 1, 0, 0);
-        if (!this._bgCache) {
-            const bgGrad = this.ctx.createRadialGradient(this.canvas.width/2, this.canvas.height/2, 0, this.canvas.width/2, this.canvas.height/2, this.canvas.width);
-            bgGrad.addColorStop(0, '#0f172a');
-            bgGrad.addColorStop(1, '#020617');
-            this._bgCache = bgGrad;
+        if (!this._wrBgCanvas || this._wrBgCanvas.width !== this.canvas.width) {
+            this.buildDeckBackdrop();
         }
-        this.ctx.fillStyle = this._bgCache;
-        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+        this.ctx.drawImage(this._wrBgCanvas, 0, 0);
 
         if (this.shakeTime > 0) {
             this.shakeTime = Math.max(0, this.shakeTime - rawDt);
@@ -8394,14 +8524,6 @@ class WordRushGame {
             this.ctx.setTransform(1, 0, 0, 1, sx, sy);
             if (this.shakeTime === 0) this.shakeMag = 0;
         }
-
-        // Subtle Cyber Grid
-        this.ctx.strokeStyle = 'rgba(234, 179, 8, 0.04)'; // Faint yellow
-        this.ctx.lineWidth = 1;
-        this.ctx.beginPath();
-        for(let x = 0; x < this.canvas.width; x += 60) { this.ctx.moveTo(x,0); this.ctx.lineTo(x,this.canvas.height); }
-        for(let y = 0; y < this.canvas.height; y += 60) { this.ctx.moveTo(0,y); this.ctx.lineTo(this.canvas.width,y); }
-        this.ctx.stroke();
 
         if (this.waveCooldown > 0) {
             this.waveCooldown = Math.max(0, this.waveCooldown - dt);
@@ -8993,6 +9115,9 @@ class TypingRacerGame {
         this._skyCache = null;
         this._floorCache = null;
         this._vigCache = null;
+        this._cityCanvas = null;
+        this._cityBeacons = [];
+        this.rocketSmoke = [];
         
         this.state = 'INIT'; 
         this.distance = 0;
@@ -9171,19 +9296,176 @@ class TypingRacerGame {
         this.startCountdown();
     }
 
-             generateCityscape() {
+    generateCityscape() {
         this.clouds = [];
-        for(let i=0; i<12; i++) {
+        for(let i=0; i<10; i++) {
             this.clouds.push({
-                x: Math.random() * 1500 - 500,
-                y: 40 + Math.random() * 180, // Aasmaan ke andar
-                width: 200 + Math.random() * 350, // Lambi thin streaks
-                speed: 0.2 + Math.random() * 0.5,
-                alpha: 0.3 + Math.random() * 0.4
+                x: Math.random() * 1600 - 400,
+                y: 28 + Math.random() * 150,
+                width: 180 + Math.random() * 320,
+                height: 16 + Math.random() * 24,
+                speed: 0.16 + Math.random() * 0.32,
+                alpha: 0.14 + Math.random() * 0.2
             });
         }
+        this._cityCanvas = null;
     }
 
+    buildCityBackdrop() {
+        const W = Math.max(1, this.canvas.width);
+        const H = Math.max(1, this.canvas.height);
+        const horizonY = Math.floor(H * 0.45);
+        const cx = W / 2;
+
+        const off = document.createElement('canvas');
+        off.width = W;
+        off.height = horizonY + 8;
+        const c = off.getContext('2d');
+
+        // 1. Deep Atmospheric Dusk-to-Night Metropolis Sky
+        const sky = c.createLinearGradient(0, 0, 0, horizonY);
+        sky.addColorStop(0, '#030616');
+        sky.addColorStop(0.38, '#0c1230');
+        sky.addColorStop(0.72, '#221546');
+        sky.addColorStop(0.91, '#6b1d5c');
+        sky.addColorStop(1, '#d9468f');
+        c.fillStyle = sky;
+        c.fillRect(0, 0, W, horizonY + 8);
+
+        // 2. Atmospheric Sunset Horizon Bloom (zero-blur smooth radial)
+        const sunGlow = c.createRadialGradient(cx, horizonY, 18, cx, horizonY, Math.min(W * 0.55, 420));
+        sunGlow.addColorStop(0, 'rgba(255, 196, 120, 0.55)');
+        sunGlow.addColorStop(0.32, 'rgba(244, 63, 142, 0.32)');
+        sunGlow.addColorStop(0.7, 'rgba(88, 28, 135, 0.12)');
+        sunGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        c.fillStyle = sunGlow;
+        c.fillRect(0, 0, W, horizonY + 8);
+
+        // 3. Crisp Low-Horizon Sunset Disc with Subtle Atmospheric Haze
+        const sunR = Math.min(115, Math.max(66, W * 0.11));
+        const sunGrad = c.createLinearGradient(cx, horizonY - sunR, cx, horizonY);
+        sunGrad.addColorStop(0, '#fef08a');
+        sunGrad.addColorStop(0.45, '#fb7185');
+        sunGrad.addColorStop(1, '#db2777');
+        c.save();
+        c.beginPath();
+        c.arc(cx, horizonY, sunR, Math.PI, 0);
+        c.closePath();
+        c.fillStyle = sunGrad;
+        c.fill();
+        c.restore();
+
+        // 4. Distant Hazy Mountain Ridge Silhouette
+        c.fillStyle = '#0d0c24';
+        c.beginPath();
+        c.moveTo(0, horizonY);
+        const ridgePts = 14;
+        for (let i = 0; i <= ridgePts; i++) {
+            const rx = (W / ridgePts) * i;
+            const distFromCenter = Math.abs(rx - cx) / cx;
+            const peak = (12 + ((i * 37) % 28)) * (0.45 + distFromCenter * 0.85);
+            c.lineTo(rx, horizonY - peak);
+        }
+        c.lineTo(W, horizonY);
+        c.closePath();
+        c.fill();
+
+        // 5. FAR SKYLINE LAYER (Atmospheric Blue-Violet Megatowers)
+        let fx = -10;
+        let seed = 1337;
+        const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+        while (fx < W + 20) {
+            const bw = 20 + rand() * 34;
+            const centerGap = Math.abs((fx + bw * 0.5) - cx) / Math.max(1, cx);
+            const bh = (28 + rand() * 88) * (0.58 + centerGap * 0.65);
+            const by = horizonY - bh;
+            c.fillStyle = '#111633';
+            c.fillRect(fx, by, bw, bh + 4);
+            c.fillStyle = 'rgba(244, 114, 182, 0.22)';
+            c.fillRect(fx, by, bw, 1.4);
+            c.fillStyle = 'rgba(254, 240, 138, 0.16)';
+            for (let wy = by + 6; wy < horizonY - 6; wy += 6) {
+                for (let wx = fx + 3; wx < fx + bw - 4; wx += 5) {
+                    if (rand() > 0.52) c.fillRect(wx, wy, 2.2, 2.8);
+                }
+            }
+            fx += bw - 2 + rand() * 6;
+        }
+
+        // 6. NEAR REALISTIC METROPOLIS SKYLINE (Detailed Steel/Glass Skyscrapers + Spires + Lit Windows)
+        this._cityBeacons = [];
+        let nx = -8;
+        while (nx < W + 16) {
+            const bw = 26 + rand() * 44;
+            const centerFactor = Math.abs((nx + bw * 0.5) - cx) / Math.max(1, cx);
+            const bh = (24 + rand() * 98) * (0.42 + centerFactor * 0.92);
+            const by = horizonY - bh;
+
+            const bGrad = c.createLinearGradient(nx, by, nx + bw, by);
+            bGrad.addColorStop(0, '#070b18');
+            bGrad.addColorStop(0.28, '#131c36');
+            bGrad.addColorStop(0.75, '#0b1124');
+            bGrad.addColorStop(1, '#040712');
+            c.fillStyle = bGrad;
+            c.fillRect(nx, by, bw, bh + 6);
+
+            if (bh > 65 && rand() > 0.35) {
+                const pw = bw * 0.58;
+                const ph = 10 + rand() * 14;
+                const px = nx + (bw - pw) * 0.5;
+                c.fillStyle = '#0d152a';
+                c.fillRect(px, by - ph, pw, ph);
+                if (rand() > 0.3) {
+                    const sx = px + pw * 0.5;
+                    const spireH = 12 + rand() * 16;
+                    c.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+                    c.lineWidth = 1.2;
+                    c.beginPath(); c.moveTo(sx, by - ph); c.lineTo(sx, by - ph - spireH); c.stroke();
+                    this._cityBeacons.push({ x: sx, y: by - ph - spireH, phase: rand() * Math.PI * 2 });
+                }
+            }
+
+            const crownRoll = rand();
+            if (crownRoll > 0.62) {
+                c.fillStyle = crownRoll > 0.82 ? 'rgba(0, 255, 204, 0.72)' : 'rgba(244, 63, 142, 0.72)';
+                c.fillRect(nx + 2, by + 2, bw - 4, 2);
+            }
+
+            const winStyle = rand();
+            const cols = Math.max(2, Math.floor((bw - 8) / 6));
+            const rows = Math.max(2, Math.floor((bh - 10) / 7));
+            for (let r = 0; r < rows; r++) {
+                const floorLit = rand() > 0.28;
+                const wy = by + 7 + r * 7;
+                if (wy > horizonY - 4) break;
+                for (let col = 0; col < cols; col++) {
+                    if (!floorLit && rand() > 0.18) continue;
+                    if (rand() > 0.68) continue;
+                    const wx = nx + 4 + col * 6;
+                    const wPick = rand();
+                    c.fillStyle = wPick > 0.82
+                        ? 'rgba(56, 189, 248, 0.72)'
+                        : (wPick > 0.45 ? 'rgba(254, 243, 199, 0.68)' : 'rgba(251, 191, 36, 0.58)');
+                    if (winStyle > 0.55) {
+                        c.fillRect(wx, wy, 3.6, 2.2);
+                    } else {
+                        c.fillRect(wx, wy, 2.6, 3.6);
+                    }
+                }
+            }
+            nx += bw + 1 + rand() * 5;
+        }
+
+        // 7. Horizon City Smog & Warm Neon Reflection Haze Band
+        const haze = c.createLinearGradient(0, horizonY - 26, 0, horizonY + 8);
+        haze.addColorStop(0, 'rgba(15, 23, 42, 0)');
+        haze.addColorStop(0.68, 'rgba(236, 72, 153, 0.22)');
+        haze.addColorStop(1, 'rgba(0, 255, 204, 0.24)');
+        c.fillStyle = haze;
+        c.fillRect(0, horizonY - 26, W, 34);
+
+        this._cityCanvas = off;
+    }
 
     resize() {
         if(this.canvas && this.canvas.parentElement) {
@@ -9194,6 +9476,7 @@ class TypingRacerGame {
             this._skyCache = null;
             this._floorCache = null;
             this._vigCache = null;
+            this._cityCanvas = null;
         }
     }
 
@@ -9480,11 +9763,27 @@ class TypingRacerGame {
 
 
     spawnScenery() {
-        const isLeft = Math.random() > 0.5;
+        const side = Math.random() > 0.5 ? 1 : -1;
         this.scenery.push({
-            x: isLeft ? -500 - Math.random()*300 : 500 + Math.random()*300,
+            x: side * 415,
             z: this.maxZ,
-            type: Math.random() > 0.5 ? 'light' : 'sign'
+            side,
+            type: 'lamp',
+            accent: side > 0 ? '#38bdf8' : '#f472b6'
+        });
+        const bSide = -side;
+        const accentPool = ['#00ffcc', '#38bdf8', '#f472b6', '#fbbf24'];
+        this.scenery.push({
+            x: bSide * (680 + Math.random() * 260),
+            z: this.maxZ,
+            side: bSide,
+            type: 'building',
+            w: 240 + Math.random() * 150,
+            h: 520 + Math.random() * 440,
+            winRows: 6 + Math.floor(Math.random() * 5),
+            winCols: 3 + Math.floor(Math.random() * 2),
+            accent: accentPool[Math.floor(Math.random() * accentPool.length)],
+            hasSign: Math.random() > 0.55
         });
     }
 
@@ -9955,143 +10254,165 @@ class TypingRacerGame {
         let centerX = this.canvas.width / 2;
 
         // ==========================================
-        // 1. SKY, SUN & STARS (UPGRADED)
+        // 1. REALISTIC METROPOLIS SKYLINE, BEACONS & ATMOSPHERE (OFFSCREEN CACHED — 120 FPS!)
         // ==========================================
         const rf = rawDt / 16.667;
         this.ctx.setTransform(1, 0, 0, 1, 0, 0);
-        if (!this._skyCache) {
-            const sg = this.ctx.createLinearGradient(0, 0, 0, horizonY);
-            sg.addColorStop(0, '#020024');
-            sg.addColorStop(0.5, '#16093b');
-            sg.addColorStop(1, '#ff00cc');
-            this._skyCache = sg;
+        if (!this._cityCanvas || this._cityCanvas.width !== this.canvas.width) {
+            this.buildCityBackdrop();
         }
-        let skyGrad = this._skyCache;
-        this.ctx.fillStyle = skyGrad; 
-        this.ctx.fillRect(0, 0, this.canvas.width, horizonY);
+        this.ctx.drawImage(this._cityCanvas, 0, 0);
 
+        let shakeX = 0, shakeY = 0;
         if (this.shakeTime > 0) {
             this.shakeTime = Math.max(0, this.shakeTime - rawDt);
             const decay = this.shakeTime / 150;
-            const sx = (Math.random() - 0.5) * this.shakeMag * decay;
-            const sy = (Math.random() - 0.5) * this.shakeMag * decay;
-            this.ctx.setTransform(1, 0, 0, 1, sx, sy);
+            shakeX = (Math.random() - 0.5) * this.shakeMag * decay;
+            shakeY = (Math.random() - 0.5) * this.shakeMag * decay;
+            this.ctx.setTransform(1, 0, 0, 1, shakeX, shakeY);
             if (this.shakeTime === 0) this.shakeMag = 0;
         }
-        
-        // Twinkling Stars
+
+        // Crisp Twinkling Night Stars in upper sky
         this.ctx.fillStyle = '#ffffff';
-        this.skyStars.forEach(s => {
-            this.ctx.globalAlpha = Math.abs(Math.sin(timestamp * s.twinkleSpeed)) * 0.7 + 0.3;
-            this.ctx.beginPath();
-            this.ctx.arc(s.x * this.canvas.width, s.y * horizonY, s.size, 0, Math.PI*2);
-            this.ctx.fill();
-        });
+        for (let i = 0; i < this.skyStars.length; i++) {
+            const s = this.skyStars[i];
+            if (s.y > 0.62) continue;
+            this.ctx.globalAlpha = Math.abs(Math.sin(timestamp * s.twinkleSpeed)) * 0.65 + 0.2;
+            this.ctx.fillRect(s.x * this.canvas.width, s.y * horizonY, s.size, s.size);
+        }
         this.ctx.globalAlpha = 1.0;
 
-        // Retro Sun
-        this.ctx.fillStyle = '#ff00cc';
-        this.ctx.shadowColor = '#ff00cc';
-        this.ctx.shadowBlur = 50;
-        this.ctx.beginPath();
-        this.ctx.arc(centerX, horizonY, 120, Math.PI, 0);
-        this.ctx.fill();
-        this.ctx.shadowBlur = 0;
-        
-        // Sun Grid slices
-        this.ctx.fillStyle = skyGrad; // Match sky to "cut out" the sun
-        for(let i=0; i<7; i++) {
-            this.ctx.fillRect(centerX - 130, horizonY - 5 - (i*20), 260, 4 + i*1.5);
+        // Subtle Sweeping City Searchlights + Blinking Skyscraper Aviation Beacons
+        this.ctx.save();
+        for (let sl = 0; sl < 2; sl++) {
+            this.ctx.save();
+            const baseX = sl === 0 ? this.canvas.width * 0.2 : this.canvas.width * 0.8;
+            const sweep = Math.sin(timestamp * 0.00055 + sl * 2.2) * 0.38;
+            this.ctx.translate(baseX, horizonY);
+            this.ctx.rotate(sweep);
+            const bG = this.ctx.createLinearGradient(0, 0, 0, -horizonY * 0.92);
+            bG.addColorStop(0, sl === 0 ? 'rgba(56, 189, 248, 0.14)' : 'rgba(244, 114, 182, 0.14)');
+            bG.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            this.ctx.fillStyle = bG;
+            this.ctx.beginPath();
+            this.ctx.moveTo(-4, 0); this.ctx.lineTo(-34, -horizonY * 0.92); this.ctx.lineTo(34, -horizonY * 0.92); this.ctx.lineTo(4, 0);
+            this.ctx.closePath();
+            this.ctx.fill();
+            this.ctx.restore();
         }
-                         // ==========================================
-        // 2. SYNTHWAVE HORIZONTAL CLOUD STREAKS
-        // ==========================================
-        if (this.clouds) {
-            this.clouds.forEach(c => {
-                c.x += c.speed;
-                if (c.x > this.canvas.width + 400) {
-                    c.x = -400;
-                    c.y = 40 + Math.random() * (horizonY - 80);
-                }
+        for (let bi = 0; bi < this._cityBeacons.length; bi++) {
+            const bc = this._cityBeacons[bi];
+            const pulse = 0.35 + 0.65 * Math.max(0, Math.sin(timestamp * 0.004 + bc.phase));
+            this.ctx.fillStyle = 'rgba(255, 23, 68, 0.25)';
+            this.ctx.globalAlpha = pulse;
+            this.ctx.beginPath(); this.ctx.arc(bc.x, bc.y, 4.5, 0, Math.PI * 2); this.ctx.fill();
+            this.ctx.fillStyle = '#ff4d6d';
+            this.ctx.beginPath(); this.ctx.arc(bc.x, bc.y, 1.7, 0, Math.PI * 2); this.ctx.fill();
+        }
+        this.ctx.restore();
+        this.ctx.globalAlpha = 1.0;
 
-                this.ctx.save();
+        // 2. SOFT ATMOSPHERIC NIGHT CLOUD LAYERS
+        if (this.clouds) {
+            for (let i = 0; i < this.clouds.length; i++) {
+                const c = this.clouds[i];
+                c.x += c.speed * rf;
+                if (c.x > this.canvas.width + 380) {
+                    c.x = -380;
+                    c.y = 24 + Math.random() * Math.max(20, horizonY - 95);
+                }
+                this.ctx.fillStyle = 'rgba(196, 181, 253, 0.08)';
                 this.ctx.globalAlpha = c.alpha;
-                this.ctx.shadowColor = '#ff00cc';
-                this.ctx.shadowBlur = 12;
-                
-                // Smooth gradient fading edges for laser-like look
-                let grad = this.ctx.createLinearGradient(c.x, c.y, c.x + c.width, c.y);
-                grad.addColorStop(0, 'rgba(255, 0, 204, 0)');
-                grad.addColorStop(0.5, 'rgba(255, 255, 255, 0.9)');
-                grad.addColorStop(1, 'rgba(255, 0, 204, 0)');
-                
-                this.ctx.fillStyle = grad;
-                this.ctx.fillRect(c.x, c.y, c.width, 3); // Patli glowing line
-                
-                this.ctx.restore();
-            });
+                this.ctx.beginPath();
+                this.ctx.ellipse(c.x + c.width * 0.5, c.y, c.width * 0.5, (c.height || 18) * 0.5, 0, 0, Math.PI * 2);
+                this.ctx.fill();
+            }
             this.ctx.globalAlpha = 1.0;
         }
 
-            // ==========================================
-        // 3. ROAD BACKGROUND & PERSPECTIVE GRID (FIXED GAP)
         // ==========================================
-        // Zameen par horizon se milta hua ek glow (Black gap ko fill karne ke liye)
+        // 3. REALISTIC CITY GROUND & WET-ASPHALT EXPRESSWAY DECK
+        // ==========================================
         if (!this._floorCache) {
-            const fg = this.ctx.createLinearGradient(0, horizonY, 0, horizonY + 150);
-            fg.addColorStop(0, 'rgba(255, 0, 204, 0.3)');
-            fg.addColorStop(1, '#0a0a16');
+            const fg = this.ctx.createLinearGradient(0, horizonY, 0, this.canvas.height);
+            fg.addColorStop(0, '#18102c');
+            fg.addColorStop(0.18, '#0b0e1c');
+            fg.addColorStop(1, '#05070e');
             this._floorCache = fg;
         }
-        let floorGrad = this._floorCache;
-        
-        this.ctx.fillStyle = floorGrad;
+        this.ctx.fillStyle = this._floorCache;
         this.ctx.fillRect(0, horizonY, this.canvas.width, this.canvas.height - horizonY);
-        
-        this.ctx.fillStyle = '#0a0a16'; // Remaining bottom area
-        this.ctx.fillRect(0, horizonY + 150, this.canvas.width, this.canvas.height);
 
-        // Horizontal Grid Lines (Ab ye door horizon tak jayengi)
-        this.ctx.strokeStyle = 'rgba(255, 0, 204, 0.25)';
+        // Subtle Roadside Urban Grid Markings outside highway
+        this.ctx.strokeStyle = 'rgba(56, 189, 248, 0.11)';
         this.ctx.lineWidth = 1;
         let gridMovingOffset = (this.distance * 5) % 100;
-        
-        // Z-axis ko badha diya hai taaki line theek sun ke paas jake khatam ho
-        for(let z = 50; z < 8000; z += (z < 1500 ? 100 : (z < 3000 ? 300 : 1000))) {
+        this.ctx.beginPath();
+        for (let z = 80; z < 4500; z += (z < 1200 ? 140 : 380)) {
             let actualZ = z - gridMovingOffset;
-            if(actualZ > 0) {
-                let pLeft = this.project3D(-4000, this.cameraY, actualZ);
-                let pRight = this.project3D(4000, this.cameraY, actualZ);
-                
-                if(pLeft.y > horizonY) {
-                    this.ctx.beginPath();
+            if (actualZ > 0) {
+                let pLeft = this.project3D(-3600, this.cameraY, actualZ);
+                let pRight = this.project3D(3600, this.cameraY, actualZ);
+                if (pLeft.y > horizonY) {
                     this.ctx.moveTo(pLeft.x, pLeft.y);
                     this.ctx.lineTo(pRight.x, pRight.y);
-                    this.ctx.stroke();
                 }
             }
         }
+        this.ctx.stroke();
+
+        // Solid Dark Wet-Asphalt Highway Surface Polygon
+        const nearL = this.project3D(-360, this.cameraY, 0);
+        const nearR = this.project3D(360, this.cameraY, 0);
+        const farL = this.project3D(-360, this.cameraY, 4500);
+        const farR = this.project3D(360, this.cameraY, 4500);
+
+        const roadGrad = this.ctx.createLinearGradient(0, horizonY, 0, this.canvas.height);
+        roadGrad.addColorStop(0, '#1e1633');
+        roadGrad.addColorStop(0.22, '#111524');
+        roadGrad.addColorStop(1, '#090c14');
+        this.ctx.fillStyle = roadGrad;
+        this.ctx.beginPath();
+        this.ctx.moveTo(farL.x, horizonY);
+        this.ctx.lineTo(farR.x, horizonY);
+        this.ctx.lineTo(nearR.x, nearR.y);
+        this.ctx.lineTo(nearL.x, nearL.y);
+        this.ctx.closePath();
+        this.ctx.fill();
+
+        // Wet Asphalt Specular City-Light Sheen down the Center of the Highway
+        const sheenG = this.ctx.createLinearGradient(0, horizonY, 0, this.canvas.height);
+        sheenG.addColorStop(0, 'rgba(244, 114, 182, 0.22)');
+        sheenG.addColorStop(0.45, 'rgba(56, 189, 248, 0.08)');
+        sheenG.addColorStop(1, 'rgba(0, 255, 204, 0.03)');
+        this.ctx.fillStyle = sheenG;
+        this.ctx.beginPath();
+        this.ctx.moveTo(centerX - 18, horizonY);
+        this.ctx.lineTo(centerX + 18, horizonY);
+        this.ctx.lineTo(centerX + (nearR.x - nearL.x) * 0.24, nearR.y);
+        this.ctx.lineTo(centerX - (nearR.x - nearL.x) * 0.24, nearL.y);
+        this.ctx.closePath();
+        this.ctx.fill();
 
         // ==========================================
-        // 4. MOVING ROAD LINES (CONVERGING TO HORIZON)
+        // 4. MOVING HIGHWAY LANE DIVIDERS & METALLIC GUARDRAILS
         // ==========================================
         this.dashOffset -= speedMuliplier * 2;
-        if(this.dashOffset < 0) this.dashOffset += 200;
+        if (this.dashOffset < 0) this.dashOffset += 200;
 
-        this.ctx.strokeStyle = 'rgba(0, 255, 204, 0.8)';
-        this.ctx.lineWidth = 4;
-        
-        // Inner dashed lines (Ab 15 lines render hongi taaki door tak dikhe)
+        // Crisp Reflective White-Cyan Dashed Lane Markings
         [-120, 120].forEach(x => {
-            for(let i=0; i<15; i++) { 
+            for (let i = 0; i < 16; i++) {
                 let z1 = (i * 200) + this.dashOffset;
-                let z2 = z1 + 100; 
-                if(z1 > 4000) continue; // Door horizon tak allow karo
-                
+                let z2 = z1 + 92;
+                if (z1 > 4000) continue;
                 let p1 = this.project3D(x, this.cameraY, z1);
                 let p2 = this.project3D(x, this.cameraY, z2);
-                
-                if(p1.y > horizonY) {
+                if (p1.y > horizonY) {
+                    const lw = Math.max(1.2, 6 * p1.scale);
+                    this.ctx.strokeStyle = 'rgba(226, 232, 240, 0.82)';
+                    this.ctx.lineWidth = lw;
                     this.ctx.beginPath();
                     this.ctx.moveTo(p1.x, p1.y);
                     this.ctx.lineTo(p2.x, p2.y);
@@ -10100,61 +10421,120 @@ class TypingRacerGame {
             }
         });
 
-        // Outer solid borders (Theek center vanishing point pe judengi)
-        this.ctx.strokeStyle = 'rgba(255, 0, 204, 0.9)';
-        this.ctx.lineWidth = 6;
+        // Highway Concrete Shoulders + Dual Neon-Edge Guardrails
         [-360, 360].forEach(x => {
-            this.ctx.beginPath();
-            let near = this.project3D(x, this.cameraY, 0); // Bottom of screen
-            
-            // Exact Sun ke center (horizon) se road nikalna
-            this.ctx.moveTo(centerX, horizonY);
-            this.ctx.lineTo(near.x, near.y);
-            this.ctx.stroke();
+            const near = this.project3D(x, this.cameraY, 0);
+            const far = this.project3D(x, this.cameraY, 4500);
+            this.ctx.strokeStyle = '#334155';
+            this.ctx.lineWidth = 7;
+            this.ctx.beginPath(); this.ctx.moveTo(far.x, horizonY); this.ctx.lineTo(near.x, near.y); this.ctx.stroke();
+            this.ctx.strokeStyle = x < 0 ? '#f472b6' : '#00ffcc';
+            this.ctx.lineWidth = 2.4;
+            this.ctx.beginPath(); this.ctx.moveTo(far.x, horizonY); this.ctx.lineTo(near.x, near.y); this.ctx.stroke();
         });
 
         // ==========================================
-        // 5. SCENERY / SIDE PILLARS (NEON UPGRADE)
+        // 5. REALISTIC 3D ROADSIDE SKYSCRAPERS & CURVED LED STREETLAMPS (BACK-TO-FRONT)
         // ==========================================
         this.sceneryTimer += speedMuliplier;
-        if(this.sceneryTimer > 300) {
+        if (this.sceneryTimer > 260) {
             this.spawnScenery(); this.sceneryTimer = 0;
         }
 
-        for(let i = this.scenery.length - 1; i >= 0; i--) {
+        this.scenery.sort((a, b) => b.z - a.z);
+        for (let i = this.scenery.length - 1; i >= 0; i--) {
             let s = this.scenery[i];
             s.z -= speedMuliplier;
-            if(s.z < -100) { this.scenery.splice(i, 1); continue; }
-            
+            if (s.z < -120) { this.scenery.splice(i, 1); continue; }
+
             let proj = this.project3D(s.x, this.cameraY, s.z);
-            if(proj.y < horizonY) continue;
+            if (proj.y < horizonY) continue;
+            const depthAlpha = Math.min(1, Math.max(0.08, 1 - (s.z / (this.maxZ * 1.04))));
+            this.ctx.globalAlpha = depthAlpha;
 
-            let isMagenta = s.type === 'sign';
-            let mainColor = isMagenta ? '#ff00cc' : '#00ffcc';
-            
-            let pWidth = 12 * proj.scale;
-            let pHeight = 500 * proj.scale;
-            let pX = proj.x - pWidth/2;
-            let pY = proj.y - pHeight;
+            if (s.type === 'building') {
+                const bw = (s.w || 280) * proj.scale;
+                const bh = (s.h || 620) * proj.scale;
+                const bx = proj.x - bw * 0.5;
+                const by = proj.y - bh;
 
-            this.ctx.globalAlpha = 1 - (s.z / this.maxZ);
-            
-            // Pillar Base (Dark Metal)
-            this.ctx.fillStyle = '#0a0a16';
-            this.ctx.fillRect(pX, pY, pWidth, pHeight);
+                this.ctx.fillStyle = '#0a1022';
+                this.ctx.fillRect(bx, by, bw, bh);
+                const innerEdgeX = s.side < 0 ? (bx + bw - Math.max(2, bw * 0.12)) : bx;
+                this.ctx.fillStyle = '#162242';
+                this.ctx.fillRect(innerEdgeX, by, Math.max(2, bw * 0.12), bh);
 
-            // Glowing Neon Center Strip
-            this.ctx.shadowColor = mainColor;
-            this.ctx.shadowBlur = 20 * proj.scale;
-            this.ctx.fillStyle = mainColor;
-            this.ctx.fillRect(pX + pWidth*0.3, pY, pWidth*0.4, pHeight);
+                this.ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                this.ctx.lineWidth = Math.max(0.8, 1.4 * proj.scale);
+                this.ctx.strokeRect(bx, by, bw, bh);
 
-            // Top Light Orb
-            this.ctx.beginPath();
-            this.ctx.arc(proj.x, pY, 20 * proj.scale, 0, Math.PI*2);
-            this.ctx.fill();
-            
-            this.ctx.shadowBlur = 0; // reset
+                this.ctx.fillStyle = s.accent || '#00ffcc';
+                this.ctx.fillRect(bx, by, bw, Math.max(1.5, 5 * proj.scale));
+
+                if (bw > 16) {
+                    const cols = s.winCols || 4;
+                    const rows = s.winRows || 7;
+                    const padX = bw * 0.12;
+                    const padY = bh * 0.08;
+                    const cellW = (bw - padX * 2) / cols;
+                    const cellH = (bh - padY * 2) / rows;
+                    this.ctx.fillStyle = 'rgba(254, 243, 199, 0.58)';
+                    for (let r = 0; r < rows; r++) {
+                        for (let col = 0; col < cols; col++) {
+                            if (((r * 7 + col * 13) % 5) === 0) continue;
+                            this.ctx.fillRect(
+                                bx + padX + col * cellW + cellW * 0.14,
+                                by + padY + r * cellH + cellH * 0.18,
+                                Math.max(1.2, cellW * 0.65),
+                                Math.max(1.2, cellH * 0.45)
+                            );
+                        }
+                    }
+                }
+
+                if (s.hasSign && bw > 22) {
+                    const signW = Math.max(4, bw * 0.18);
+                    const signH = bh * 0.34;
+                    const signX = s.side < 0 ? (bx + bw - signW * 0.5) : (bx - signW * 0.5);
+                    const signY = by + bh * 0.22;
+                    this.ctx.fillStyle = s.accent;
+                    this.ctx.fillRect(signX, signY, signW, signH);
+                    this.ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+                    this.ctx.fillRect(signX + signW * 0.3, signY + 3, signW * 0.4, signH - 6);
+                }
+            } else {
+                const poleW = Math.max(1.6, 8 * proj.scale);
+                const poleH = 380 * proj.scale;
+                const px = proj.x;
+                const py = proj.y;
+                const armDir = s.side > 0 ? -1 : 1;
+                const armLen = 78 * proj.scale;
+
+                this.ctx.strokeStyle = '#475569';
+                this.ctx.lineWidth = poleW;
+                this.ctx.lineCap = 'round';
+                this.ctx.beginPath();
+                this.ctx.moveTo(px, py);
+                this.ctx.lineTo(px, py - poleH);
+                this.ctx.lineTo(px + armDir * armLen, py - poleH - 12 * proj.scale);
+                this.ctx.stroke();
+
+                const lx = px + armDir * armLen;
+                const ly = py - poleH - 12 * proj.scale;
+                this.ctx.fillStyle = s.accent === '#38bdf8' ? 'rgba(186, 230, 253, 0.14)' : 'rgba(253, 230, 138, 0.13)';
+                this.ctx.beginPath();
+                this.ctx.moveTo(lx - 4 * proj.scale, ly);
+                this.ctx.lineTo(lx + 4 * proj.scale, ly);
+                this.ctx.lineTo(lx + 58 * proj.scale, py);
+                this.ctx.lineTo(lx - 58 * proj.scale, py);
+                this.ctx.closePath();
+                this.ctx.fill();
+
+                this.ctx.fillStyle = '#ffffff';
+                this.ctx.beginPath();
+                this.ctx.arc(lx, ly, Math.max(2, 10 * proj.scale), 0, Math.PI * 2);
+                this.ctx.fill();
+            }
         }
         this.ctx.globalAlpha = 1.0;
 
@@ -10977,8 +11357,26 @@ class TypingRacerGame {
             this.ctx.restore();
         }
 
-        // 8.5 RENDER HOMING PLASMA MISSILES + IMPACT SHOCKWAVES (CINEMATIC SLOW-MO!)
-        const mDt = (this.superCinematic && this.superCinematic.active) ? (rawDt * 0.54) : rawDt;
+        // 8.5 RENDER REALISTIC TACTICAL HOMING ROCKETS, SMOKE CONTRAILS & DETONATION FIREBALLS (120 FPS!)
+        const mDt = (this.superCinematic && this.superCinematic.active) ? (rawDt * 0.56) : rawDt;
+        const mPf = mDt / 16.667;
+
+        // Render expanding atmospheric rocket smoke clouds behind missiles
+        for (let si = this.rocketSmoke.length - 1; si >= 0; si--) {
+            const sm = this.rocketSmoke[si];
+            sm.x += sm.vx * mPf;
+            sm.y += sm.vy * mPf;
+            sm.r += sm.grow * mPf;
+            sm.alpha -= sm.fade * mPf;
+            if (sm.alpha <= 0.01) { this.rocketSmoke.splice(si, 1); continue; }
+            this.ctx.fillStyle = sm.color;
+            this.ctx.globalAlpha = sm.alpha;
+            this.ctx.beginPath();
+            this.ctx.arc(sm.x, sm.y, sm.r, 0, Math.PI * 2);
+            this.ctx.fill();
+        }
+        this.ctx.globalAlpha = 1.0;
+
         for (let i = this.missiles.length - 1; i >= 0; i--) {
             const m = this.missiles[i];
             if (m.delay > 0) {
@@ -10989,16 +11387,34 @@ class TypingRacerGame {
                 m.launched = true;
                 const liveOrig = this.getCarScreenOrigin();
                 const sideSign = m.sx < centerX ? -1 : 1;
-                m.sx = liveOrig.x + sideSign * 34;
-                m.sy = liveOrig.y;
+                m.sx = liveOrig.x + sideSign * 36;
+                m.sy = liveOrig.y + 4;
                 m.x = m.sx;
                 m.y = m.sy;
-                this.playSound(760, 'sawtooth', 0.09, 260);
-                // Launch puff at car missile pod
-                this.createExplosion(m.sx, m.sy, m.color, 10, 6);
+                this.playSound(680, 'sawtooth', 0.11, 210);
+                // Realistic Pod Ignition Backblast Flash + Expanding White Smoke Ring
+                this.impactRings.push({
+                    x: m.sx, y: m.sy, radius: 4, maxRadius: 48, speed: 5.5,
+                    color: '#fde047', secondary: '#ffffff', width: 4, alpha: 0.9, isIgnition: true
+                });
+                for (let k = 0; k < 5; k++) {
+                    if (this.rocketSmoke.length < 110) {
+                        this.rocketSmoke.push({
+                            x: m.sx + (Math.random() - 0.5) * 10,
+                            y: m.sy + (Math.random() - 0.5) * 8,
+                            vx: (Math.random() - 0.5) * 1.4 + sideSign * 0.8,
+                            vy: 0.7 + Math.random() * 1.4,
+                            r: 4 + Math.random() * 5,
+                            grow: 0.45,
+                            alpha: 0.42,
+                            fade: 0.016,
+                            color: k < 2 ? 'rgba(253, 224, 71, 0.7)' : 'rgba(203, 213, 225, 0.65)'
+                        });
+                    }
+                }
+                this.createExplosion(m.sx, m.sy, '#fde047', 10, 7);
             }
 
-            // Track live 3D screen position of target word or Boss as it moves
             if (m.isBossTarget && this.boss) {
                 const bp = this.project3D(this.boss.x, this.cameraY - 45, this.boss.z);
                 m.ex = bp.x;
@@ -11015,10 +11431,9 @@ class TypingRacerGame {
 
             m.elapsed += mDt;
             const rawT = Math.min(1, m.elapsed / m.duration);
-            // Smooth accelerating ease-in-out curve for cinematic missile flight
-            const t = rawT < 0.5
-                ? 2 * rawT * rawT
-                : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
+            const t = rawT < 0.35
+                ? (rawT * rawT) / 0.35 * 0.35
+                : 1 - Math.pow(1 - rawT, 2.15);
 
             const prevX = m.x;
             const prevY = m.y;
@@ -11030,26 +11445,45 @@ class TypingRacerGame {
             const vy = m.y - prevY;
             if (Math.hypot(vx, vy) > 0.2) m.angle = Math.atan2(vy, vx);
 
-            // Time-sampled silky ribbon trail (identical smoothness at 60/90/120Hz)
+            const mScale = 1.24 - t * 0.46;
+
             m.trailTick = (m.trailTick || 0) + mDt;
-            if (m.trailTick >= 15) {
+            if (m.trailTick >= 14) {
                 m.trailTick = 0;
                 m.trail.push({ x: m.x, y: m.y });
-                if (m.trail.length > 10) m.trail.shift();
+                if (m.trail.length > 13) m.trail.shift();
+
+                const tailX = m.x - Math.cos(m.angle) * (14 * mScale);
+                const tailY = m.y - Math.sin(m.angle) * (14 * mScale);
+
+                if (this.rocketSmoke.length < 110) {
+                    this.rocketSmoke.push({
+                        x: tailX + (Math.random() - 0.5) * 3,
+                        y: tailY + (Math.random() - 0.5) * 3,
+                        vx: (Math.random() - 0.5) * 0.55 - Math.cos(m.angle) * 0.4,
+                        vy: (Math.random() - 0.5) * 0.55 - Math.sin(m.angle) * 0.4,
+                        r: (3.2 + Math.random() * 2.5) * mScale,
+                        grow: 0.34 * mScale,
+                        alpha: 0.36,
+                        fade: 0.013,
+                        color: Math.random() > 0.3 ? 'rgba(203, 213, 225, 0.72)' : 'rgba(251, 146, 60, 0.55)'
+                    });
+                }
+
                 if (this.particles.length < 125) {
                     this.particles.push({
-                        x: m.x - Math.cos(m.angle) * 12,
-                        y: m.y - Math.sin(m.angle) * 12,
-                        vx: (Math.random() - 0.5) * 1.9 - Math.cos(m.angle) * 1.4,
-                        vy: (Math.random() - 0.5) * 1.9 - Math.sin(m.angle) * 1.4,
-                        life: 0.38 + Math.random() * 0.22,
-                        color: Math.random() > 0.35 ? m.color : '#fde047',
-                        size: 1.8 + Math.random() * 1.8
+                        x: tailX,
+                        y: tailY,
+                        vx: (Math.random() - 0.5) * 2.2 - Math.cos(m.angle) * 1.8,
+                        vy: (Math.random() - 0.5) * 2.2 - Math.sin(m.angle) * 1.8,
+                        life: 0.36 + Math.random() * 0.2,
+                        color: Math.random() > 0.4 ? '#fde047' : '#f97316',
+                        size: (1.6 + Math.random() * 1.6) * mScale
                     });
                 }
             }
 
-            // ZERO-BLUR 3-PASS BATCHED NEON CONTRAIL RIBBON (Butter smooth!)
+            // REALISTIC 3-LAYER SMOKE + INCANDESCENT EXHAUST CONTRAIL RIBBON (Zero-blur 120 FPS!)
             if (m.trail.length > 1) {
                 this.ctx.save();
                 this.ctx.lineCap = 'round';
@@ -11060,86 +11494,132 @@ class TypingRacerGame {
                     this.ctx.lineTo(m.trail[k].x, m.trail[k].y);
                 }
                 this.ctx.lineTo(m.x, m.y);
-                this.ctx.strokeStyle = m.color;
-                this.ctx.globalAlpha = 0.24;
-                this.ctx.lineWidth = 10;
+
+                this.ctx.strokeStyle = 'rgba(226, 232, 240, 0.24)';
+                this.ctx.lineWidth = 11 * mScale;
                 this.ctx.stroke();
 
+                this.ctx.strokeStyle = '#f97316';
+                this.ctx.globalAlpha = 0.65;
+                this.ctx.lineWidth = 4.2 * mScale;
+                this.ctx.stroke();
+
+                this.ctx.strokeStyle = '#fef9c3';
                 this.ctx.globalAlpha = 0.85;
-                this.ctx.lineWidth = 3.8;
-                this.ctx.stroke();
-
-                this.ctx.strokeStyle = '#ffffff';
-                this.ctx.globalAlpha = 0.72;
-                this.ctx.lineWidth = 1.4;
+                this.ctx.lineWidth = 1.6 * mScale;
                 this.ctx.stroke();
                 this.ctx.restore();
             }
 
-            // Sleek 3D Homing Missile (Zero-blur layered thruster)
+            // REALISTIC 3D TACTICAL AEROSPACE ROCKET BODY (PERSPECTIVE-SCALED + MACH DIAMONDS!)
             this.ctx.save();
             this.ctx.translate(m.x, m.y);
             this.ctx.rotate(m.angle);
+            this.ctx.scale(mScale, mScale);
 
-            const plumeLen = 14 + Math.random() * 10;
-            this.ctx.fillStyle = 'rgba(255, 0, 204, 0.36)';
+            const plumeLen = 19 + Math.random() * 13;
+            this.ctx.fillStyle = 'rgba(249, 115, 22, 0.34)';
             this.ctx.beginPath();
-            this.ctx.moveTo(-9, -6.5);
-            this.ctx.lineTo(-14 - plumeLen * 1.25, 0);
-            this.ctx.lineTo(-9, 6.5);
+            this.ctx.moveTo(-11, -7.2);
+            this.ctx.quadraticCurveTo(-16 - plumeLen * 0.5, -5.5, -16 - plumeLen * 1.35, 0);
+            this.ctx.quadraticCurveTo(-16 - plumeLen * 0.5, 5.5, -11, 7.2);
             this.ctx.closePath();
             this.ctx.fill();
 
-            this.ctx.fillStyle = '#fde047';
+            this.ctx.fillStyle = '#fb923c';
             this.ctx.beginPath();
-            this.ctx.moveTo(-10, -3.5);
-            this.ctx.lineTo(-10 - plumeLen, 0);
-            this.ctx.lineTo(-10, 3.5);
+            this.ctx.moveTo(-11, -4.4);
+            this.ctx.lineTo(-12 - plumeLen, 0);
+            this.ctx.lineTo(-11, 4.4);
             this.ctx.closePath();
             this.ctx.fill();
 
-            this.ctx.fillStyle = m.color;
+            this.ctx.fillStyle = '#fef08a';
             this.ctx.beginPath();
-            this.ctx.moveTo(-11, -3); this.ctx.lineTo(-15, -9); this.ctx.lineTo(-5, -3);
-            this.ctx.moveTo(-11, 3); this.ctx.lineTo(-15, 9); this.ctx.lineTo(-5, 3);
+            this.ctx.moveTo(-11, -2.6);
+            this.ctx.lineTo(-11 - plumeLen * 0.68, 0);
+            this.ctx.lineTo(-11, 2.6);
+            this.ctx.closePath();
             this.ctx.fill();
 
-            // Metallic aerodynamic fuselage
-            this.ctx.fillStyle = '#e2e8f0';
-            this.ctx.strokeStyle = m.color;
-            this.ctx.lineWidth = 1.4;
+            this.ctx.fillStyle = '#ffffff';
             this.ctx.beginPath();
-            this.ctx.moveTo(14, 0);
-            this.ctx.lineTo(5, -4.2);
-            this.ctx.lineTo(-10, -3.6);
-            this.ctx.lineTo(-10, 3.6);
+            this.ctx.moveTo(-13, 0); this.ctx.lineTo(-17, -1.8); this.ctx.lineTo(-21, 0); this.ctx.lineTo(-17, 1.8);
+            this.ctx.closePath();
+            this.ctx.fill();
+
+            this.ctx.fillStyle = '#334155';
+            this.ctx.strokeStyle = '#94a3b8';
+            this.ctx.lineWidth = 0.8;
+            this.ctx.beginPath();
+            this.ctx.moveTo(-12, -3.5); this.ctx.lineTo(-16, -10.5); this.ctx.lineTo(-10, -10.5); this.ctx.lineTo(-4, -3.5);
+            this.ctx.moveTo(-12, 3.5); this.ctx.lineTo(-16, 10.5); this.ctx.lineTo(-10, 10.5); this.ctx.lineTo(-4, 3.5);
+            this.ctx.fill();
+            this.ctx.stroke();
+
+            this.ctx.fillStyle = '#dc2626';
+            this.ctx.beginPath();
+            this.ctx.moveTo(4, -3.5); this.ctx.lineTo(1, -7.2); this.ctx.lineTo(7, -3.5);
+            this.ctx.moveTo(4, 3.5); this.ctx.lineTo(1, 7.2); this.ctx.lineTo(7, 3.5);
+            this.ctx.fill();
+
+            this.ctx.fillStyle = '#1e293b';
+            this.ctx.beginPath();
+            this.ctx.moveTo(-10, -3); this.ctx.lineTo(-13.5, -4); this.ctx.lineTo(-13.5, 4); this.ctx.lineTo(-10, 3);
+            this.ctx.closePath();
+            this.ctx.fill();
+
+            const bodyG = this.ctx.createLinearGradient(0, -4.5, 0, 4.5);
+            bodyG.addColorStop(0, '#475569');
+            bodyG.addColorStop(0.28, '#f8fafc');
+            bodyG.addColorStop(0.65, '#cbd5e1');
+            bodyG.addColorStop(1, '#1e293b');
+            this.ctx.fillStyle = bodyG;
+            this.ctx.strokeStyle = '#0f172a';
+            this.ctx.lineWidth = 0.9;
+            this.ctx.beginPath();
+            this.ctx.moveTo(16, 0);
+            this.ctx.quadraticCurveTo(10, -4.4, 5, -4.2);
+            this.ctx.lineTo(-10.5, -3.8);
+            this.ctx.lineTo(-10.5, 3.8);
             this.ctx.lineTo(5, 4.2);
+            this.ctx.quadraticCurveTo(10, 4.4, 16, 0);
             this.ctx.closePath();
             this.ctx.fill();
             this.ctx.stroke();
 
-            // Glowing warhead tip
+            this.ctx.fillStyle = '#dc2626';
+            this.ctx.beginPath();
+            this.ctx.moveTo(16, 0);
+            this.ctx.quadraticCurveTo(11, -3.8, 7.5, -3.9);
+            this.ctx.lineTo(7.5, 3.9);
+            this.ctx.quadraticCurveTo(11, 3.8, 16, 0);
+            this.ctx.closePath();
+            this.ctx.fill();
+
+            this.ctx.fillStyle = '#0f172a';
+            this.ctx.fillRect(-3.5, -3.8, 2.8, 7.6);
+            this.ctx.fillStyle = '#facc15';
+            this.ctx.fillRect(-0.7, -3.8, 1.8, 7.6);
             this.ctx.fillStyle = '#ffffff';
             this.ctx.beginPath();
-            this.ctx.arc(10, 0, 2.4, 0, Math.PI * 2);
+            this.ctx.arc(13.8, 0, 1.6, 0, Math.PI * 2);
             this.ctx.fill();
+
             this.ctx.restore();
 
-            // EXACT IMPACT CHECK — DETONATE RIGHT ON THE WORD!
             if (rawT >= 1) {
                 const ix = m.ex;
                 const iy = m.ey;
 
-                // Play boom.mp3 synced to impact!
                 if (this.boomSfxPending) {
                     this.boomSfxPending = false;
                     if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('boom');
                     this.boomFlash = 0.72;
                 }
-                this.playSound(120, 'sawtooth', 0.24, 32);
-                this.screenShake(11);
+                this.playSound(105, 'sawtooth', 0.25, 28);
+                this.screenShake(13);
 
-                // Damage Boss or remove the exact hit word from highway & register wave kill
                 if (m.isBossTarget && this.boss) {
                     this.damageBoss(1, true);
                 } else if (m.bossCarTarget) {
@@ -11163,54 +11643,82 @@ class TypingRacerGame {
                     }
                 }
 
-                // Expanding fiery shockwave ring right at that word's position
                 this.impactRings.push({
                     x: ix,
                     y: iy,
-                    radius: 10,
-                    maxRadius: 150,
-                    speed: 13,
-                    color: m.color,
+                    radius: 12,
+                    maxRadius: 165,
+                    speed: 13.5,
+                    color: '#f97316',
                     secondary: '#fde047',
-                    width: 8,
-                    alpha: 1.0
+                    width: 9,
+                    alpha: 1.0,
+                    flare: true
                 });
 
-                // Multi-color explosive fireball + spark burst on that word
-                this.createExplosion(ix, iy, '#fde047', 24, 14);
-                this.createExplosion(ix, iy, m.color, 26, 12);
-                this.createExplosion(ix, iy, '#ff1744', 16, 9);
+                for (let sk = 0; sk < 6; sk++) {
+                    if (this.rocketSmoke.length < 110) {
+                        const a = (Math.PI * 2 / 6) * sk + Math.random() * 0.5;
+                        this.rocketSmoke.push({
+                            x: ix + Math.cos(a) * 8,
+                            y: iy + Math.sin(a) * 8,
+                            vx: Math.cos(a) * (1.5 + Math.random() * 1.8),
+                            vy: Math.sin(a) * (1.5 + Math.random() * 1.8) - 0.6,
+                            r: 10 + Math.random() * 8,
+                            grow: 0.75,
+                            alpha: 0.48,
+                            fade: 0.014,
+                            color: sk % 2 === 0 ? 'rgba(234, 88, 12, 0.55)' : 'rgba(51, 65, 85, 0.6)'
+                        });
+                    }
+                }
+
+                this.createExplosion(ix, iy, '#fde047', 18, 15);
+                this.createExplosion(ix, iy, '#f97316', 18, 12);
+                this.createExplosion(ix, iy, '#ef4444', 12, 9);
 
                 this.missiles.splice(i, 1);
+                this.updateHUD();
             }
         }
 
-        // Render impact shockwave rings (both launch ring & word detonation rings)
-        // Butter-Smooth Zero-Blur Layered Impact Shockwaves
+        // Butter-Smooth Zero-Blur Layered Impact Fireballs & Shockwaves
         for (let i = this.impactRings.length - 1; i >= 0; i--) {
             const ring = this.impactRings[i];
             ring.radius += ring.speed * (mDt / 16.667);
             const rp = Math.min(1, ring.radius / ring.maxRadius);
-            ring.alpha = Math.max(0, 1 - Math.pow(rp, 1.3));
+            ring.alpha = Math.max(0, 1 - Math.pow(rp, 1.25));
             if (ring.radius >= ring.maxRadius || ring.alpha <= 0.01) {
                 this.impactRings.splice(i, 1);
                 continue;
             }
 
             this.ctx.save();
-            if (rp < 0.36) {
-                const cAlpha = 1 - rp / 0.36;
+            if (rp < 0.45 && !ring.isIgnition) {
+                const cAlpha = 1 - rp / 0.45;
+                this.ctx.fillStyle = '#ea580c';
+                this.ctx.globalAlpha = 0.42 * cAlpha;
+                this.ctx.beginPath(); this.ctx.arc(ring.x, ring.y, ring.radius * 0.85, 0, Math.PI * 2); this.ctx.fill();
+
                 this.ctx.fillStyle = '#fde047';
-                this.ctx.globalAlpha = 0.38 * cAlpha;
-                this.ctx.beginPath(); this.ctx.arc(ring.x, ring.y, ring.radius * 0.72, 0, Math.PI * 2); this.ctx.fill();
+                this.ctx.globalAlpha = 0.68 * cAlpha;
+                this.ctx.beginPath(); this.ctx.arc(ring.x, ring.y, ring.radius * 0.56, 0, Math.PI * 2); this.ctx.fill();
+
                 this.ctx.fillStyle = '#ffffff';
-                this.ctx.globalAlpha = 0.72 * cAlpha;
-                this.ctx.beginPath(); this.ctx.arc(ring.x, ring.y, ring.radius * 0.36, 0, Math.PI * 2); this.ctx.fill();
+                this.ctx.globalAlpha = 0.88 * cAlpha;
+                this.ctx.beginPath(); this.ctx.arc(ring.x, ring.y, ring.radius * 0.28, 0, Math.PI * 2); this.ctx.fill();
+
+                if (ring.flare && rp < 0.28) {
+                    const flW = ring.radius * 2.4;
+                    this.ctx.fillStyle = '#fef9c3';
+                    this.ctx.globalAlpha = 0.72 * (1 - rp / 0.28);
+                    this.ctx.fillRect(ring.x - flW, ring.y - 2, flW * 2, 4);
+                }
             }
             const lw = Math.max(1.5, ring.width * ring.alpha);
             this.ctx.strokeStyle = ring.color;
-            this.ctx.globalAlpha = ring.alpha * 0.24;
-            this.ctx.lineWidth = lw * 2.4;
+            this.ctx.globalAlpha = ring.alpha * 0.26;
+            this.ctx.lineWidth = lw * 2.5;
             this.ctx.beginPath(); this.ctx.arc(ring.x, ring.y, ring.radius, 0, Math.PI * 2); this.ctx.stroke();
 
             this.ctx.globalAlpha = ring.alpha;
@@ -11219,7 +11727,7 @@ class TypingRacerGame {
 
             this.ctx.strokeStyle = ring.secondary || '#ffffff';
             this.ctx.lineWidth = Math.max(1, (ring.width * 0.48) * ring.alpha);
-            this.ctx.beginPath(); this.ctx.arc(ring.x, ring.y, ring.radius * 0.68, 0, Math.PI * 2); this.ctx.stroke();
+            this.ctx.beginPath(); this.ctx.arc(ring.x, ring.y, ring.radius * 0.7, 0, Math.PI * 2); this.ctx.stroke();
             this.ctx.restore();
         }
 
@@ -11444,6 +11952,17 @@ class KeyboardNinjaGame {
         this.shakeTime = 0;
         this.shakeMag = 0;
         this._vigCache = null;
+        this._dojoBg = null;
+        this._dojoBgLight = false;
+        this._petals = Array.from({ length: 18 }, () => ({
+            x: Math.random() * 1200,
+            y: Math.random() * 800,
+            vx: -0.35 - Math.random() * 0.45,
+            vy: 0.25 + Math.random() * 0.4,
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 0.03,
+            sz: 3 + Math.random() * 3.5
+        }));
         
         this.state = 'INIT'; 
         this.score = 0;
@@ -11589,7 +12108,64 @@ class KeyboardNinjaGame {
             this.canvas.width = this.canvas.parentElement.clientWidth;
             this.canvas.height = this.canvas.parentElement.clientHeight;
             this._vigCache = null;
+            this._dojoBg = null;
         }
+    }
+
+    buildDojoBackdrop(isLight) {
+        const W = Math.max(1, this.canvas.width);
+        const H = Math.max(1, this.canvas.height);
+        const cx = W / 2, cy = H / 2;
+        const off = document.createElement('canvas');
+        off.width = W; off.height = H;
+        const c = off.getContext('2d');
+
+        const bg = c.createRadialGradient(cx, cy, 24, cx, cy, Math.hypot(cx, cy));
+        if (isLight) {
+            bg.addColorStop(0, '#f8fafc');
+            bg.addColorStop(1, '#e2e8f0');
+        } else {
+            bg.addColorStop(0, '#0f172a');
+            bg.addColorStop(0.55, '#070d1d');
+            bg.addColorStop(1, '#02050d');
+        }
+        c.fillStyle = bg;
+        c.fillRect(0, 0, W, H);
+
+        c.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.06)' : 'rgba(148, 163, 184, 0.06)';
+        c.lineWidth = 1;
+        c.beginPath();
+        for (let y = 0; y < H; y += 44) { c.moveTo(0, y); c.lineTo(W, y); }
+        for (let x = 0; x < W; x += 110) { c.moveTo(x, 0); c.lineTo(x, H); }
+        c.stroke();
+
+        if (!isLight) {
+            [[0, 0], [W, 0], [0, H], [W, H]].forEach(([lx, ly]) => {
+                const lg = c.createRadialGradient(lx, ly, 4, lx, ly, Math.min(W, H) * 0.36);
+                lg.addColorStop(0, 'rgba(251, 146, 60, 0.16)');
+                lg.addColorStop(0.5, 'rgba(244, 63, 94, 0.06)');
+                lg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                c.fillStyle = lg;
+                c.fillRect(0, 0, W, H);
+            });
+        }
+
+        const ringR = Math.min(W, H) * 0.34;
+        c.strokeStyle = isLight ? 'rgba(59, 130, 246, 0.16)' : 'rgba(0, 255, 204, 0.14)';
+        c.lineWidth = 2;
+        c.beginPath(); c.arc(cx, cy, ringR, 0, Math.PI * 2); c.stroke();
+        c.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.1)' : 'rgba(244, 63, 94, 0.14)';
+        c.lineWidth = 1.2;
+        c.beginPath(); c.arc(cx, cy, ringR * 0.56, 0, Math.PI * 2); c.stroke();
+
+        c.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.06)' : 'rgba(148, 163, 184, 0.08)';
+        c.beginPath();
+        c.moveTo(cx - ringR * 1.15, cy); c.lineTo(cx + ringR * 1.15, cy);
+        c.moveTo(cx, cy - ringR * 1.15); c.lineTo(cx, cy + ringR * 1.15);
+        c.stroke();
+
+        this._dojoBg = off;
+        this._dojoBgLight = isLight;
     }
 
     startCountdown() {
@@ -12619,8 +13195,10 @@ class KeyboardNinjaGame {
         const sf = dt / 16.667;
 
         this.ctx.setTransform(1, 0, 0, 1, 0, 0);
-        this.ctx.fillStyle = isLight ? '#f8fafc' : '#020617';
-        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+        if (!this._dojoBg || this._dojoBg.width !== this.canvas.width || this._dojoBgLight !== isLight) {
+            this.buildDojoBackdrop(isLight);
+        }
+        this.ctx.drawImage(this._dojoBg, 0, 0);
 
         if (this.shakeTime > 0) {
             this.shakeTime = Math.max(0, this.shakeTime - rawDt);
@@ -12631,12 +13209,23 @@ class KeyboardNinjaGame {
             if (this.shakeTime === 0) this.shakeMag = 0;
         }
 
-        this.ctx.strokeStyle = isLight ? 'rgba(59, 130, 246, 0.1)' : 'rgba(30, 41, 59, 0.4)';
-        this.ctx.lineWidth = 1;
-        this.ctx.beginPath();
-        for(let x = 0; x < this.canvas.width; x += 80) { this.ctx.moveTo(x, 0); this.ctx.lineTo(x, this.canvas.height); }
-        for(let y = 0; y < this.canvas.height; y += 80) { this.ctx.moveTo(0, y); this.ctx.lineTo(this.canvas.width, y); }
-        this.ctx.stroke();
+        // Ambient Drifting Moonlit Sakura Petals (Ultra-lightweight 120 FPS!)
+        this.ctx.fillStyle = isLight ? 'rgba(244, 63, 94, 0.28)' : 'rgba(251, 113, 133, 0.34)';
+        for (let pi = 0; pi < this._petals.length; pi++) {
+            const pt = this._petals[pi];
+            pt.x += pt.vx * sf;
+            pt.y += pt.vy * sf;
+            pt.rot += pt.vr * sf;
+            if (pt.x < -12) pt.x = this.canvas.width + 12;
+            if (pt.y > this.canvas.height + 12) { pt.y = -12; pt.x = Math.random() * this.canvas.width; }
+            this.ctx.save();
+            this.ctx.translate(pt.x, pt.y);
+            this.ctx.rotate(pt.rot);
+            this.ctx.beginPath();
+            this.ctx.ellipse(0, 0, pt.sz, pt.sz * 0.45, 0, 0, Math.PI * 2);
+            this.ctx.fill();
+            this.ctx.restore();
+        }
 
         this.ctx.strokeStyle = 'rgba(0, 255, 204, 0.15)';
         this.ctx.lineWidth = 2;
@@ -13476,18 +14065,11 @@ class TypingSurvivorGame {
                 #ts-crosshair::before { content: ''; position: absolute; top: 10px; left: -8px; width: 35px; height: 1.5px; background: rgba(0, 229, 255, 0.8); box-shadow: 0 0 4px var(--ts-pri); transition: background 0.15s, box-shadow 0.15s; }
                 #ts-crosshair::after { content: ''; position: absolute; top: -5px; left: 9px; width: 1.5px; height: 35px; background: rgba(0, 229, 255, 0.8); box-shadow: 0 0 4px var(--ts-pri); transition: background 0.15s, box-shadow 0.15s; }
                 #ts-crosshair.locked::before, #ts-crosshair.locked::after { background: var(--ts-dan); box-shadow: 0 0 8px var(--ts-dan); }
-                #ts-horizon { position: absolute; top: 50%; left: 0; width: 100%; height: 1px; background: rgba(0, 229, 255, 0.5); box-shadow: 0 0 15px 1px var(--ts-pri); z-index: 1; }
-                #ts-ground { position: absolute; top: 50%; left: -50%; width: 200%; height: 50%; background: repeating-linear-gradient(0deg, transparent, transparent 29px, rgba(0, 229, 255, 0.1) 30px), repeating-linear-gradient(90deg, transparent, transparent 29px, rgba(0, 229, 255, 0.1) 30px); transform: perspective(600px) rotateX(75deg); transform-origin: top center; z-index: 2; pointer-events: none; }
-            #ts-fog { 
-    position: absolute; 
-    top: 0; 
-    left: 0; 
-    width: 100%; 
-    height: 55%; 
-    background: linear-gradient(to bottom, transparent 0%, rgba(2,6,23,0.95) 65%, rgba(0,229,255,0.25) 90%, transparent 100%); 
-    z-index: 5; 
-    pointer-events: none; 
-}
+                #ts-sky-moon { position: absolute; top: 9%; right: 14%; width: 58px; height: 58px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f8fafc 0%, #cbd5e1 45%, #475569 100%); box-shadow: 0 0 38px rgba(186, 230, 253, 0.35), 0 0 90px rgba(0, 229, 255, 0.16); z-index: 1; pointer-events: none; opacity: 0.88; }
+                #ts-ruins { position: absolute; left: 0; top: calc(50% - 76px); width: 100%; height: 78px; z-index: 2; pointer-events: none; background-repeat: repeat-x; background-position: bottom center; opacity: 0.85; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='78' viewBox='0 0 420 78'%3E%3Cpath fill='%23070d1c' d='M0 78V44h18V22h16v14h10V10h24v28h14V32h22v16h12V16h28v24h10V36h18v12h16V8h26v30h14V26h20v18h14V18h24v26h18V30h22v18h16V14h26v32h14V38h20v40z'/%3E%3Cg fill='%23fef08a' opacity='0.28'%3E%3Crect x='48' y='18' width='3' height='3'/%3E%3Crect x='56' y='24' width='3' height='3'/%3E%3Crect x='122' y='24' width='3' height='3'/%3E%3Crect x='194' y='16' width='3' height='3'/%3E%3Crect x='202' y='26' width='3' height='3'/%3E%3Crect x='272' y='26' width='3' height='3'/%3E%3Crect x='352' y='22' width='3' height='3'/%3E%3C/g%3E%3C/svg%3E"); }
+                #ts-horizon { position: absolute; top: 50%; left: 0; width: 100%; height: 2px; background: linear-gradient(90deg, rgba(0,229,255,0.12), rgba(0,229,255,0.65), rgba(244,63,94,0.35), rgba(0,229,255,0.12)); box-shadow: 0 0 22px 2px rgba(0, 229, 255, 0.35); z-index: 3; }
+                #ts-ground { position: absolute; top: 50%; left: -50%; width: 200%; height: 50%; background: linear-gradient(180deg, rgba(15, 23, 42, 0.92) 0%, rgba(7, 10, 18, 0.98) 100%), repeating-linear-gradient(0deg, transparent, transparent 28px, rgba(56, 189, 248, 0.12) 29px), repeating-linear-gradient(90deg, transparent, transparent 42px, rgba(148, 163, 184, 0.08) 43px); background-blend-mode: screen, normal, normal; transform: perspective(600px) rotateX(75deg); transform-origin: top center; z-index: 2; pointer-events: none; }
+                #ts-fog { position: absolute; top: 0; left: 0; width: 100%; height: 58%; background: radial-gradient(ellipse at 50% 85%, rgba(0, 229, 255, 0.16), transparent 65%), linear-gradient(to bottom, rgba(2, 6, 23, 0.25) 0%, rgba(2, 6, 23, 0.72) 72%, rgba(0, 229, 255, 0.2) 92%, transparent 100%); z-index: 5; pointer-events: none; }
 
                 
                 .ts-zombie { position: absolute; left: 50%; bottom: 50%; width: 0; height: 0; overflow: visible; will-change: transform; z-index: 1000; }
@@ -13636,6 +14218,8 @@ class TypingSurvivorGame {
                 
                              <div id="ts-world">
                     <canvas id="ts-fx-canvas"></canvas>
+                    <div id="ts-sky-moon"></div>
+                    <div id="ts-ruins"></div>
                     <div id="ts-crosshair"></div>
                     <div id="ts-horizon"></div>
                     <div id="ts-fog"></div> 
