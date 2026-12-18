@@ -4007,6 +4007,617 @@ body.focus-on::before {
 .cloud-back-btn:hover { opacity: 0.82; transform: translateX(-2px); }
 .cloud-back-btn svg { width: 15px; height: 15px; }
 
+/* =========================================================
+   LEARN WITH FRIENDS (MULTIPLAYER ROOMS, LIVE CURSORS & SCORECARD)
+========================================================= */
+.friends-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 11px 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-2);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  color: var(--text);
+  font-family: var(--ui-font);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.22s ease;
+}
+.friends-trigger:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border-2));
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+.friends-trigger:active { transform: scale(0.94); }
+.friends-trigger-icon {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.friends-trigger-icon svg { width: 12px; height: 12px; }
+.friends-trigger.in-room {
+  border-color: color-mix(in srgb, var(--accent) 65%, transparent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.friends-trigger-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  display: none;
+  animation: iosSoftPulse 1.8s ease-in-out infinite;
+}
+.friends-trigger.in-room .friends-trigger-dot { display: inline-block; }
+
+/* Lock Games Tab visually while in a Friends Room */
+body.friends-room-active .m-tab[data-tab="games"] {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+/* Minimal Sleek Live Room Bar above Typing HUD */
+.friends-room-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 9%, var(--surface)) 0%, var(--surface) 72%);
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--border-2));
+  flex-wrap: wrap;
+}
+.friends-room-bar.show {
+  display: flex;
+  animation: kpHubSmoothIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.fr-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.fr-code-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 44%, transparent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--type-font);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.fr-code-pill:hover { filter: brightness(1.1); }
+.fr-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  animation: iosSoftPulse 1.8s ease-in-out infinite;
+}
+.fr-players-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.fr-player-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-family: var(--type-font);
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+}
+.fr-player-chip.is-me {
+  border-color: color-mix(in srgb, var(--p-col, var(--accent)) 52%, var(--border));
+}
+.fr-player-chip .fr-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--p-col, var(--accent));
+  flex-shrink: 0;
+}
+.fr-player-chip .fr-tag {
+  font-size: 0.56rem;
+  color: var(--dim);
+  text-transform: uppercase;
+}
+.fr-player-chip .fr-wpm {
+  color: var(--p-col, var(--accent));
+  font-weight: 800;
+}
+.fr-bar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+.fr-start-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 5px 11px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--type-font);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: transform 0.14s ease, filter 0.15s ease;
+}
+.fr-start-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.fr-start-btn:active { transform: scale(0.95); }
+.fr-start-btn:disabled { opacity: 0.55; cursor: default; transform: none; }
+.fr-exit-btn {
+  border: 1px solid color-mix(in srgb, var(--error) 36%, var(--border));
+  background: color-mix(in srgb, var(--error) 10%, transparent);
+  color: var(--error);
+  font-family: var(--type-font);
+  font-size: 0.67rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.14s ease;
+}
+.fr-exit-btn:hover { background: var(--error); color: #fff; }
+.fr-exit-btn:active { transform: scale(0.94); }
+
+/* Friend Approval Banner (Inline Glass Card — Works in Typing & Results!) */
+.friends-approval-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, var(--surface)) 0%, var(--surface) 75%);
+  border: 1.5px solid color-mix(in srgb, var(--accent) 52%, var(--border-2));
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+  flex-wrap: wrap;
+}
+.friends-approval-bar.show {
+  display: flex;
+  animation: kpHubSmoothIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.fr-app-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.fr-app-title {
+  font-size: 0.83rem;
+  font-weight: 800;
+  color: var(--text);
+}
+.fr-app-sub {
+  font-family: var(--type-font);
+  font-size: 0.69rem;
+  color: var(--dim);
+}
+.fr-app-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.fr-btn-approve {
+  border: none;
+  border-radius: 9px;
+  padding: 7px 14px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--type-font);
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.fr-btn-decline {
+  border: 1px solid var(--border-2);
+  border-radius: 9px;
+  padding: 7px 12px;
+  background: var(--surface-2);
+  color: var(--dim);
+  font-family: var(--type-font);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.fr-btn-decline:hover { color: var(--error); border-color: color-mix(in srgb, var(--error) 45%, transparent); }
+
+/* Live Friend Ghost Carets Layer inside #wordsTrack */
+#friendCaretsLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+.friend-caret {
+  position: absolute;
+  top: 0; left: 0;
+  width: 2.5px;
+  height: 28px;
+  border-radius: 3px;
+  background: var(--fc-col, #38bdf8);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--fc-col, #38bdf8) 65%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  transform: translate3d(4px, 14px, 0);
+  transition: opacity 0.2s ease;
+}
+.friend-caret.active { opacity: 0.88; }
+.friend-caret-tag {
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--type-font);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  color: var(--fc-col, #38bdf8);
+  background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--fc-col, #38bdf8) 55%, transparent);
+  padding: 1px 5px;
+  border-radius: 4px;
+  white-space: nowrap;
+  max-width: 68px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Synced 3-2-1 Countdown Overlay inside #typingViewport */
+.friends-countdown-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: color-mix(in srgb, var(--bg) 74%, transparent);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border-radius: 12px;
+}
+.friends-countdown-overlay.show { display: flex; }
+.fr-cd-num {
+  font-family: 'Sora', var(--ui-font);
+  font-size: 3.4rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--accent);
+  text-shadow: 0 0 24px color-mix(in srgb, var(--accent) 55%, transparent);
+  animation: kpSoftScaleIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.fr-cd-sub {
+  font-family: var(--type-font);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--dim);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+/* Dedicated Friends Scorecard (Top of Results Panel) */
+.friends-scorecard {
+  display: none;
+  flex-direction: column;
+  gap: 11px;
+  padding: 15px 16px;
+  border-radius: 16px;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--accent) 12%, var(--surface)) 0%, var(--surface) 72%);
+  border: 1.5px solid color-mix(in srgb, var(--accent) 44%, var(--border-2));
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.26);
+}
+.friends-scorecard.show {
+  display: flex;
+  animation: kpCardCascade 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.fr-sc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.fr-sc-title {
+  font-family: 'Sora', var(--ui-font);
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--text);
+}
+.fr-sc-verdict {
+  font-family: var(--type-font);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-top: 2px;
+}
+.fr-sc-badge {
+  font-family: var(--type-font);
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 36%, transparent);
+}
+.fr-sc-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.fr-sc-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-family: var(--type-font);
+}
+.fr-sc-row.is-me {
+  border-color: color-mix(in srgb, var(--accent) 52%, var(--border));
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface-2));
+}
+.fr-sc-row.is-winner {
+  border-color: rgba(251, 191, 36, 0.55);
+  box-shadow: inset 0 1px 0 rgba(251, 191, 36, 0.2);
+}
+.fr-sc-rank {
+  font-size: 0.86rem;
+  font-weight: 900;
+  text-align: center;
+  color: var(--dim);
+}
+.fr-sc-rank.r1 { color: #fbbf24; }
+.fr-sc-rank.r2 { color: #e2e8f0; }
+.fr-sc-rank.r3 { color: #fb923c; }
+.fr-sc-user {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.fr-sc-name-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.fr-sc-name {
+  font-family: var(--ui-font);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fr-sc-status {
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--dim);
+}
+.fr-sc-status.typing { color: var(--ghost); }
+.fr-sc-status.done { color: var(--accent); }
+.fr-sc-prog {
+  width: 100%;
+  max-width: 170px;
+  height: 3.5px;
+  border-radius: 99px;
+  background: var(--border);
+  overflow: hidden;
+}
+.fr-sc-prog-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--p-col, var(--accent));
+  transition: width 0.25s ease;
+}
+.fr-sc-metric {
+  text-align: right;
+  min-width: 48px;
+}
+.fr-sc-metric b {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--text);
+}
+.fr-sc-metric.wpm b { color: var(--accent); font-size: 1rem; }
+.fr-sc-metric span {
+  display: block;
+  font-size: 0.56rem;
+  color: var(--dim);
+  text-transform: uppercase;
+}
+.fr-sc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+
+/* Learn with Friends Modal Styling */
+.fr-seg-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+.fr-seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--dim);
+  font-family: var(--ui-font);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 8px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.fr-seg-btn.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.fr-code-display-box {
+  background: linear-gradient(145deg, var(--accent-soft), var(--surface-2));
+  border: 1.5px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+  border-radius: 15px;
+  padding: 16px;
+  text-align: center;
+  margin-bottom: 13px;
+}
+.fr-room-id-tag {
+  font-family: var(--type-font);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--dim);
+  text-transform: uppercase;
+}
+.fr-big-code {
+  font-family: var(--type-font);
+  font-size: 2.15rem;
+  font-weight: 800;
+  letter-spacing: 7px;
+  color: var(--accent);
+  margin: 4px 0 10px;
+}
+.fr-copy-row {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+.fr-code-input {
+  width: 100%;
+  text-align: center;
+  font-family: var(--type-font);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 6px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1.5px solid var(--border-2);
+  color: var(--text);
+  outline: none;
+  margin-bottom: 11px;
+}
+.fr-code-input:focus { border-color: var(--accent); }
+.fr-lobby-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 13px;
+}
+.fr-lobby-member {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-family: var(--type-font);
+  font-size: 0.78rem;
+}
+.fr-error-box {
+  display: none;
+  font-family: var(--type-font);
+  font-size: 0.71rem;
+  line-height: 1.45;
+  color: var(--error);
+  background: var(--error-bg);
+  border: 1px solid color-mix(in srgb, var(--error) 40%, transparent);
+  border-radius: 10px;
+  padding: 9px 11px;
+  margin-top: 10px;
+  word-break: break-word;
+}
+.fr-error-box.show { display: block; }
+
+@media (max-width: 640px) {
+  .brand-name { font-size: 0.96rem; }
+  .friends-trigger {
+    height: 30px;
+    padding: 0 8px 0 6px;
+    gap: 5px;
+    font-size: 0.67rem;
+  }
+  .friends-trigger-icon { width: 17px; height: 17px; }
+  .fr-sc-row {
+    grid-template-columns: 26px minmax(0, 1fr) auto auto;
+    gap: 7px;
+    padding: 9px 10px;
+  }
+  .fr-sc-metric.err-col { display: none; }
+}
+@media (max-width: 400px) {
+  .header-actions { gap: 3px; }
+  .friends-trigger { padding: 0 7px 0 5px; font-size: 0.64rem; gap: 4px; }
+  .dl-ios-trigger { padding: 0 7px 0 5px; font-size: 0.64rem; gap: 4px; }
+  .lang-btn { padding: 3px 6px; font-size: 0.64rem; }
+  .icon-btn { width: 28px; height: 28px; }
+}
+
 </style>
 </head>
 <body>
@@ -4067,6 +4678,18 @@ body.focus-on::before {
         <button class="lang-btn active" data-lang="en">EN</button>
         <button class="lang-btn" data-lang="hi">हिन्दी</button>
       </div>
+      <button class="friends-trigger" id="btnLearnFriends" data-help="learn_friends" title="Learn with Friends (Alt+P)" aria-label="Learn with Friends">
+        <span class="friends-trigger-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </span>
+        <span class="friends-trigger-dot" aria-hidden="true"></span>
+        <span id="friendsTriggerLabel">Friends</span>
+      </button>
       <button class="dl-ios-trigger" id="btnDownloadApps" data-help="apk_download" title="Get KeyPulse App (Alt+D)" aria-label="Download KeyPulse Apps">
         <span class="dl-ios-trigger-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -4124,6 +4747,33 @@ body.focus-on::before {
   <main class="stage">
     <!-- TYPING CANVAS -->
     <section class="typing-area" id="typingSection">
+      <!-- MINIMAL FRIENDS ROOM BAR -->
+      <div class="friends-room-bar" id="friendsRoomBar">
+        <div class="fr-bar-left">
+          <button class="fr-code-pill" id="btnCopyRoomCodeBar" title="Tap to copy 5-digit Room Code">
+            <span class="fr-live-dot"></span>
+            <span id="frBarRoomId">KP-00000</span>
+          </button>
+          <div class="fr-players-strip" id="frBarPlayers"></div>
+        </div>
+        <div class="fr-bar-right">
+          <button class="fr-start-btn" id="btnHostStartRoom" style="display:none;">Start Together</button>
+          <button class="fr-exit-btn" id="btnExitFriendsRoom" title="Exit Friends Room">Exit</button>
+        </div>
+      </div>
+
+      <!-- FRIEND APPROVAL PROMPT -->
+      <div class="friends-approval-bar" id="friendsApprovalBar">
+        <div class="fr-app-copy">
+          <div class="fr-app-title" id="frAppTitle">Host proposed a session</div>
+          <div class="fr-app-sub" id="frAppSub">Mode details</div>
+        </div>
+        <div class="fr-app-actions" id="frAppActions">
+          <button class="fr-btn-approve" id="btnApproveProposal">Approve</button>
+          <button class="fr-btn-decline" id="btnDeclineProposal">Decline</button>
+        </div>
+      </div>
+
       <div class="hud-bar">
         <div class="hud-metrics">
           <div class="hud-main" id="kpLivePrimary">30s</div>
@@ -4152,7 +4802,12 @@ body.focus-on::before {
       </div>
 
       <div class="typing-viewport" id="typingViewport">
+        <div class="friends-countdown-overlay" id="friendsCountdownOverlay" aria-live="assertive">
+          <div class="fr-cd-num" id="frCdNum">3</div>
+          <div class="fr-cd-sub" id="frCdSub">GET READY · SYNCED START</div>
+        </div>
         <div class="words-track" id="wordsTrack">
+          <div id="friendCaretsLayer"></div>
           <div id="ghostCaret"></div>
           <div id="caretTrail"></div>
           <div id="caret" class="idle"></div>
@@ -4191,6 +4846,35 @@ body.focus-on::before {
 
     <!-- RESULT ANALYTICS -->
     <section class="results-panel" id="resultsPanel">
+      <!-- DEDICATED LEARN WITH FRIENDS SCORECARD -->
+      <div class="friends-scorecard" id="friendsScorecard">
+        <div class="fr-sc-head">
+          <div>
+            <div class="fr-sc-title" id="frScTitle">Friends Scorecard</div>
+            <div class="fr-sc-verdict" id="frScVerdict">Comparing live results...</div>
+          </div>
+          <span class="fr-sc-badge" id="frScRoomBadge">ROOM KP-00000</span>
+        </div>
+        <div class="friends-approval-bar" id="friendsResultApprovalBar" style="margin:2px 0;">
+          <div class="fr-app-copy">
+            <div class="fr-app-title" id="frResAppTitle">Host proposed Next Round</div>
+            <div class="fr-app-sub" id="frResAppSub">Mode details</div>
+          </div>
+          <div class="fr-app-actions" id="frResAppActions">
+            <button class="fr-btn-approve" id="btnResApproveProposal">Approve</button>
+            <button class="fr-btn-decline" id="btnResDeclineProposal">Decline</button>
+          </div>
+        </div>
+        <div class="fr-sc-rows" id="frScRows"></div>
+        <div class="fr-sc-foot">
+          <div style="display:flex; gap:7px; flex-wrap:wrap;" id="frScHostBtns">
+            <button class="cta-btn primary" id="btnFrNextRound" style="padding:8px 13px; font-size:0.75rem;">Next Round</button>
+            <button class="cta-btn" id="btnFrRematch" style="padding:8px 13px; font-size:0.75rem;">Rematch Same Text</button>
+          </div>
+          <span id="frScGuestWait" style="display:none; font-family:var(--type-font); font-size:0.7rem; color:var(--dim);">Waiting for Host to start next round...</span>
+          <button class="fr-exit-btn" id="btnExitFriendsFromResults">Exit Room</button>
+        </div>
+      </div>
       <!-- ANIMATED WEAK KEYS MASTERED & REMOVED CARD -->
       <div class="grad-card" id="weakGraduatedCard">
         <div class="grad-head">
@@ -5332,8 +6016,8 @@ body.focus-on::before {
         </div>
         <a class="dl-ios-get active"
            id="btnDownloadApk"
-           href="https://github.com/DESTPRO/Apk/releases/download/latest/KeyPulse-Studio-Offline.apk"
-           download="KeyPulse-Studio-Offline.apk"
+           href="https://github.com/DESTPRO/Keypulse/releases/download/Keypulse/KeyPulse-Studio-Offline.9.apk"
+           download="KeyPulse-Studio-Offline.9.apk"
            rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 4v11"></path>
@@ -5359,8 +6043,8 @@ body.focus-on::before {
         </div>
         <a class="dl-ios-get active"
            id="btnDownloadExe"
-           href="https://github.com/DESTPRO/Apk/releases/download/latest/KeyPulse-Studio-Windows.exe"
-           download="KeyPulse-Studio-Windows.exe"
+           href="https://github.com/DESTPRO/Keypulse/releases/download/Keypulse/KeyPulse-Studio-Windows.1.exe"
+           download="KeyPulse-Studio-Windows.1.exe"
            rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 4v11"></path>
@@ -5403,6 +6087,73 @@ body.focus-on::before {
   </div>
 </div>
 
+<!-- LEARN WITH FRIENDS MODAL -->
+<div class="modal-backdrop" id="friendsModal">
+  <div class="modal-card" style="max-width:430px;">
+    <div class="modal-head">
+      <div class="modal-title">Learn with Friends</div>
+      <button class="icon-btn" data-close="friendsModal" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+
+    <!-- LOBBY VIEW (When NOT in a room) -->
+    <div id="frModalEntryView">
+      <div style="font-size:0.74rem; color:var(--dim); line-height:1.45; margin-bottom:12px;">
+        Practice typing live together (max <strong>4 players</strong>) with real-time friend cursors &amp; a dedicated scorecard.
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <div style="font-size:0.65rem; font-weight:700; color:var(--dim); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:5px;">Your Display Name</div>
+        <input type="text" class="name-input" id="frDisplayNameInput" maxlength="16" placeholder="Enter your name..." style="width:100%;">
+      </div>
+
+      <div class="fr-seg-tabs" role="tablist">
+        <button class="fr-seg-btn active" id="frTabCreate" type="button">Create Room</button>
+        <button class="fr-seg-btn" id="frTabJoin" type="button">Join Room</button>
+      </div>
+
+      <div id="frCreatePane">
+        <div style="font-family:var(--type-font); font-size:0.7rem; color:var(--dim); margin-bottom:12px; line-height:1.5;">
+          • Generates a <strong>5-digit Room Code</strong> &amp; Room ID.<br>
+          • As <strong>Host</strong>, you can run Practice, Letters, or Exam (Games disabled) with friend approval.
+        </div>
+        <button class="cta-btn primary" id="btnCreateFriendsRoom" style="width:100%; justify-content:center; padding:11px;">Create 5-Digit Room</button>
+      </div>
+
+      <div id="frJoinPane" style="display:none;">
+        <input type="text" class="fr-code-input" id="frJoinCodeInput" inputmode="numeric" maxlength="10" placeholder="5-DIGIT CODE" autocomplete="off">
+        <button class="cta-btn primary" id="btnJoinFriendsRoom" style="width:100%; justify-content:center; padding:11px;">Join Room</button>
+      </div>
+    </div>
+
+    <!-- ACTIVE ROOM VIEW (When ALREADY inside a room) -->
+    <div id="frModalActiveView" style="display:none;">
+      <div class="fr-code-display-box">
+        <div class="fr-room-id-tag" id="frModalRoomIdLabel">ROOM ID · KP-00000</div>
+        <div class="fr-big-code" id="frModalBigCode">00000</div>
+        <div class="fr-copy-row">
+          <button class="cta-btn" id="btnCopyCodeModal" style="padding:7px 12px; font-size:0.73rem;">Copy Code</button>
+          <button class="cta-btn" id="btnCopyLinkModal" style="padding:7px 12px; font-size:0.73rem;">Copy Invite Link</button>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:7px;">
+        <span style="font-size:0.68rem; font-weight:700; color:var(--dim); text-transform:uppercase; letter-spacing:0.6px;">Connected Players</span>
+        <span style="font-family:var(--type-font); font-size:0.7rem; font-weight:700; color:var(--accent);" id="frModalCapacity">1 / 4</span>
+      </div>
+      <div class="fr-lobby-list" id="frModalLobbyList"></div>
+
+      <div style="display:flex; gap:8px;">
+        <button class="cta-btn primary" id="btnFrModalGoStage" style="flex:1; justify-content:center;">Go to Typing</button>
+        <button class="fr-exit-btn" id="btnFrModalExit" style="padding:9px 14px; border-radius:10px; font-size:0.76rem;">Exit Room</button>
+      </div>
+    </div>
+
+    <div class="fr-error-box" id="frErrorBox"></div>
+  </div>
+</div>
+
 <!-- SHORTCUTS CHEAT SHEET MODAL -->
 <div class="modal-backdrop" id="shortcutsModal">
   <div class="modal-card">
@@ -5440,6 +6191,7 @@ body.focus-on::before {
           <div class="sc-row"><span>Focus Mode (Pure Zero-Distraction)</span><span class="sc-keys"><span class="kbd">Alt</span>+<span class="kbd">Z</span></span></div>
           <div class="sc-row"><span>Fullscreen Mode Toggle</span><span class="sc-keys"><span class="kbd">Alt</span>+<span class="kbd">F</span></span></div>
           <div class="sc-row"><span>Global Leaderboard / Settings</span><span class="sc-keys"><span class="kbd">Alt</span>+<span class="kbd">B</span> / <span class="kbd">Alt</span>+<span class="kbd">,</span></span></div>
+          <div class="sc-row"><span>Learn with Friends Room</span><span class="sc-keys"><span class="kbd">Alt</span>+<span class="kbd">P</span></span></div>
           <div class="sc-row"><span>Download KeyPulse App</span><span class="sc-keys"><span class="kbd">Alt</span>+<span class="kbd">D</span></span></div>
         </div>
       </div>
@@ -6181,6 +6933,28 @@ window.KeyPulseCloud = (() => {
     }
   }
 
+  async function ensureAuth() {
+    if (typeof firebase === 'undefined') {
+      throw new Error('Internet connection required for Learn with Friends rooms.');
+    }
+    if (!app) {
+      app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+      auth = firebase.auth();
+      db = firebase.firestore();
+    }
+    if (user || (auth && auth.currentUser)) {
+      user = user || auth.currentUser;
+      return { db, user };
+    }
+    const cred = await auth.signInAnonymously();
+    user = cred.user;
+    if (user) {
+      isOnline = true;
+      localStorage.setItem('dest_cached_uid', user.uid);
+    }
+    return { db, user };
+  }
+
   return {
     init,
     signInWithGoogle,
@@ -6192,7 +6966,11 @@ window.KeyPulseCloud = (() => {
     submitGameScore,
     refreshWorldRecordsOnHub,
     loadLeaderboard,
-    updateCloudStatsDisplay
+    updateCloudStatsDisplay,
+    getDb: () => db,
+    getUser: () => user || (auth && auth.currentUser) || null,
+    getPlayerName,
+    ensureAuth
   };
 })();
 
@@ -17113,6 +17891,7 @@ window.typingGamesModule = new StudioGamesHost();
   const typingInput = $('typingInput');
   const caret = $('caret');
   const caretTrail = $('caretTrail');
+  const friendCaretsLayer = $('friendCaretsLayer');
   const ghostCaret = $('ghostCaret');
   const ghostRailDot = $('ghostRailDot');
   const ghostDeltaBadge = $('ghostDeltaBadge');
@@ -17207,6 +17986,9 @@ window.typingGamesModule = new StudioGamesHost();
           caretPhys.gCurY += (caretPhys.gTargetY - caretPhys.gCurY) * gAlpha;
           ghostCaret.style.height = `${caretPhys.gTargetH}px`;
           ghostCaret.style.transform = `translate3d(${caretPhys.gCurX}px, ${caretPhys.gCurY}px, 0)`;
+        }
+        if (window.FriendsRoom && window.FriendsRoom.isActive()) {
+          window.FriendsRoom.tickCarets(dt);
         }
       }
       requestAnimationFrame(step);
@@ -17750,12 +18532,28 @@ window.typingGamesModule = new StudioGamesHost();
     const rightGrp = document.createElement('div');
     rightGrp.className = 'ctrl-right-group';
 
+    const wrapRoomCtrl = (fn, skipAutoPropose = false) => () => {
+      if (window.FriendsRoom && window.FriendsRoom.isActive()) {
+        if (!window.FriendsRoom.isHost()) {
+          window.kpShowToast(`Only Host (${window.FriendsRoom.getHostName()}) can change mode`, 2200);
+          return;
+        }
+        if (!skipAutoPropose && window.FriendsRoom.hasFriends()) {
+          window._kpRoomDeferInit = true;
+          try { fn(); } finally { window._kpRoomDeferInit = false; }
+          window.FriendsRoom.proposeCurrentSession(false);
+          return;
+        }
+      }
+      fn();
+    };
+
     const addCap = (label, active, fn, helpKey = '') => {
       const b = document.createElement('button');
       b.className = 'cap-btn' + (active ? ' active' : '');
       b.textContent = label;
       if (helpKey) b.dataset.help = helpKey;
-      b.onclick = fn;
+      b.onclick = wrapRoomCtrl(fn, helpKey === 'ctrl_custom' || helpKey === 'ctrl_stage');
       leftCap.appendChild(b);
     };
 
@@ -17764,7 +18562,7 @@ window.typingGamesModule = new StudioGamesHost();
       b.className = 'ctrl-chip' + (on ? ' on' : '');
       b.textContent = label;
       if (helpKey) b.dataset.help = helpKey;
-      b.onclick = fn;
+      b.onclick = wrapRoomCtrl(fn, false);
       rightGrp.appendChild(b);
     };
 
@@ -17797,7 +18595,13 @@ window.typingGamesModule = new StudioGamesHost();
       const allWeakNow = getAllTimeWeakKeys(20);
       const wkCountBadge = allWeakNow.length > 0 ? ` · ${allWeakNow.length}` : '';
       allTimeBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="5"></line><line x1="12" y1="19" x2="12" y2="22"></line><line x1="2" y1="12" x2="5" y2="12"></line><line x1="19" y1="12" x2="22" y2="12"></line></svg><span>Weak Keys${wkCountBadge}</span>`;
-      allTimeBtn.onclick = () => startAllTimeWeakKeyDrill();
+      allTimeBtn.onclick = () => {
+        if (window.FriendsRoom && window.FriendsRoom.isActive() && !window.FriendsRoom.isHost()) {
+          window.kpShowToast(`Only Host (${window.FriendsRoom.getHostName()}) can change mode`, 2200);
+          return;
+        }
+        startAllTimeWeakKeyDrill();
+      };
       rightGrp.appendChild(allTimeBtn);
 
       const hasOpt = prefs.punctuation || prefs.numbers || prefs.noBackspace || prefs.paceGhostWpm > 0;
@@ -17805,7 +18609,13 @@ window.typingGamesModule = new StudioGamesHost();
       optBtn.className = 'ctrl-chip' + (hasOpt ? ' on' : '');
       optBtn.dataset.help = 'ctrl_tune';
       optBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg><span>Tune</span>`;
-      optBtn.onclick = () => openModal('optionsModal');
+      optBtn.onclick = () => {
+        if (window.FriendsRoom && window.FriendsRoom.isActive() && !window.FriendsRoom.isHost()) {
+          window.kpShowToast(`Only Host (${window.FriendsRoom.getHostName()}) can tune room options`, 2200);
+          return;
+        }
+        openModal('optionsModal');
+      };
       rightGrp.appendChild(optBtn);
     } else if (prefs.tab === 'letters') {
       const st = getStageObj();
@@ -17876,7 +18686,11 @@ window.typingGamesModule = new StudioGamesHost();
         savePrefs();
         closeModals();
         renderControlRow();
-        initSession();
+        if (window.FriendsRoom && window.FriendsRoom.isActive() && window.FriendsRoom.isHost() && window.FriendsRoom.hasFriends()) {
+          window.FriendsRoom.proposeCurrentSession(false);
+        } else {
+          initSession();
+        }
       };
       box.appendChild(div);
     });
@@ -18013,6 +18827,10 @@ window.typingGamesModule = new StudioGamesHost();
       renderTopTabs();
     }
     renderControlRow();
+    if (window.FriendsRoom && window.FriendsRoom.isActive() && window.FriendsRoom.isHost() && window.FriendsRoom.hasFriends()) {
+      window.FriendsRoom.proposeCurrentSession(false, drillTokens, `Weak Keys Drill (${formatWeakKeysDisplay(keys)})`);
+      return;
+    }
     initSession(drillTokens, true, null, true);
     window.kpShowToast(`All-Time Weak Keys Drill: ${formatWeakKeysDisplay(keys)}`, 2800);
   }
@@ -18311,6 +19129,14 @@ window.typingGamesModule = new StudioGamesHost();
   }
 
   function showGamesHub() {
+    if (window.FriendsRoom && window.FriendsRoom.isActive()) {
+      window.kpShowToast('Games are disabled in Friends Room — Exit room to play Games', 2600);
+      prefs.tab = 'practice';
+      savePrefs();
+      renderTopTabs();
+      renderControlRow();
+      return;
+    }
     clearInterval(state.timerId);
     clearInterval(state.hudTimerId);
     document.body.classList.remove('typing-active');
@@ -18333,6 +19159,7 @@ window.typingGamesModule = new StudioGamesHost();
   }
 
   function initSession(overrideWords = null, withFade = true, replayGhost = null, isWeakDrill = false) {
+    if (window._kpRoomDeferInit) return;
     clearInterval(state.timerId);
     clearInterval(state.hudTimerId);
     clearTimeout(state.idleCaretTimer);
@@ -18392,6 +19219,7 @@ window.typingGamesModule = new StudioGamesHost();
       wordsTrack.style.transition = 'none';
       wordsTrack.style.transform = 'translate3d(0, 0, 0)';
       wordsTrack.innerHTML = '';
+      if (friendCaretsLayer) wordsTrack.appendChild(friendCaretsLayer);
       wordsTrack.appendChild(ghostCaret);
       wordsTrack.appendChild(caretTrail);
       wordsTrack.appendChild(caret);
@@ -18410,7 +19238,7 @@ window.typingGamesModule = new StudioGamesHost();
       progressFill.style.width = '0%';
       btnFinishEarly.style.display = 'none';
 
-      configureGhost(replayGhost);
+      configureGhost((window.FriendsRoom && window.FriendsRoom.isActive()) ? null : replayGhost);
       renderTopTabs();
       buildVisualKeyboard();
       refreshLettersFocusStripAndKeyboard();
@@ -18425,8 +19253,9 @@ window.typingGamesModule = new StudioGamesHost();
         wordsTrack.style.transition = '';
         updateCaretTarget(true);
         if (state.ghostActive) updateGhostTarget(0, 0, true);
+        if (window.FriendsRoom && window.FriendsRoom.isActive()) window.FriendsRoom.repositionAllCarets(true);
         typingViewport.classList.remove('fading');
-        focusTyping();
+        if (!(window.FriendsRoom && window.FriendsRoom.isTypingLocked())) focusTyping();
       });
     };
 
@@ -18682,6 +19511,7 @@ window.typingGamesModule = new StudioGamesHost();
 
   function handleChar(str, physicalKey = null, isShifted = false) {
     if (state.finished || !str) return;
+    if (window.FriendsRoom && window.FriendsRoom.isTypingLocked()) return;
     startTimerOnce();
     wakeCaret();
 
@@ -18725,6 +19555,7 @@ window.typingGamesModule = new StudioGamesHost();
       renderActiveWord();
       refreshLettersFocusStripAndKeyboard();
       updateCaretTarget(false);
+      if (window.FriendsRoom && window.FriendsRoom.isActive()) window.FriendsRoom.scheduleProgressPush();
 
       if (!isTimedMode() && state.wordIndex === state.words.length - 1 && state.currentTyped === target) {
         state.typedWords[state.wordIndex] = state.currentTyped;
@@ -18739,6 +19570,7 @@ window.typingGamesModule = new StudioGamesHost();
 
   function handleSpace() {
     if (state.finished || state.currentTyped.length === 0) return;
+    if (window.FriendsRoom && window.FriendsRoom.isTypingLocked()) return;
     startTimerOnce();
     wakeCaret();
 
@@ -18791,7 +19623,7 @@ window.typingGamesModule = new StudioGamesHost();
       updateProgress();
     }
 
-    if (prefs.tab === 'practice' && prefs.practiceSub === 'sprint' && state.words.length - state.wordIndex < 35) {
+    if (!(window.FriendsRoom && window.FriendsRoom.isActive()) && prefs.tab === 'practice' && prefs.practiceSub === 'sprint' && state.words.length - state.wordIndex < 35) {
       appendWords(45);
     }
     if (state.wordIndex >= state.words.length) { finishSession(); return; }
@@ -18799,10 +19631,12 @@ window.typingGamesModule = new StudioGamesHost();
     syncHiddenInput();
     refreshLettersFocusStripAndKeyboard();
     updateCaretTarget(false);
+    if (window.FriendsRoom && window.FriendsRoom.isActive()) window.FriendsRoom.scheduleProgressPush(true);
   }
 
   function handleBackspace(clearWord = false) {
     if (state.finished || !state.started) return;
+    if (window.FriendsRoom && window.FriendsRoom.isTypingLocked()) return;
     if (prefs.noBackspace) { playKeyTone('error'); return; }
     wakeCaret();
 
@@ -18819,6 +19653,7 @@ window.typingGamesModule = new StudioGamesHost();
       renderActiveWord();
       refreshLettersFocusStripAndKeyboard();
       updateCaretTarget(false);
+      if (window.FriendsRoom && window.FriendsRoom.isActive()) window.FriendsRoom.scheduleProgressPush();
       playKeyTone('backspace');
       return;
     }
@@ -18864,6 +19699,16 @@ window.typingGamesModule = new StudioGamesHost();
   let lastTabPressTs = 0;
 
   function triggerReplaySame() {
+    if (window.FriendsRoom && window.FriendsRoom.isActive()) {
+      if (window.FriendsRoom.isHost() && window.FriendsRoom.hasFriends()) {
+        window.FriendsRoom.proposeCurrentSession(true);
+      } else if (!window.FriendsRoom.isHost()) {
+        window.kpShowToast(`Only Host (${window.FriendsRoom.getHostName()}) can trigger rematch`);
+      } else {
+        initSession(state.lastSnapshot, true, null, !!state.weakDrillActive);
+      }
+      return;
+    }
     if (!state.lastSnapshot || !state.lastSnapshot.length) {
       initSession();
       return;
@@ -18883,12 +19728,24 @@ window.typingGamesModule = new StudioGamesHost();
   }
 
   function switchTabQuick(tabName) {
+    if (window.FriendsRoom && window.FriendsRoom.isActive()) {
+      if (tabName === 'games') {
+        window.kpShowToast('Games are disabled in Friends Room', 2300);
+        return;
+      }
+      if (!window.FriendsRoom.isHost()) {
+        window.kpShowToast(`Only Host (${window.FriendsRoom.getHostName()}) can switch mode`, 2200);
+        return;
+      }
+    }
     prefs.tab = tabName;
     savePrefs();
     renderTopTabs();
     renderControlRow();
     if (tabName === 'games') showGamesHub();
-    else initSession();
+    else if (window.FriendsRoom && window.FriendsRoom.isActive() && window.FriendsRoom.hasFriends()) {
+      window.FriendsRoom.proposeCurrentSession(false);
+    } else initSession();
     window.kpShowToast(`Mode: ${tabName.toUpperCase()}`);
   }
 
@@ -18948,6 +19805,7 @@ window.typingGamesModule = new StudioGamesHost();
         window.kpShowToast(shouldShowKeyboard() ? 'Key Map: On' : 'Key Map: Off');
         return;
       }
+      if (k === 'p') { e.preventDefault(); if (window.FriendsRoom) window.FriendsRoom.openModalView(); return; }
       if (k === 'd') { e.preventDefault(); openModal('downloadAppsModal'); return; }
       if (k === 'h') { e.preventDefault(); openModal('historyModal'); return; }
       if (k === 'c') { e.preventDefault(); openModal('cloudModal'); return; }
@@ -18985,15 +19843,26 @@ window.typingGamesModule = new StudioGamesHost();
     // RESULTS SCREEN SHORTCUTS (Instant Replay, Next, Drill, Mistakes, Save!)
     if (state.finished) {
       const lk = (e.key || '').toLowerCase();
+      const inFr = !!(window.FriendsRoom && window.FriendsRoom.isActive());
       if ((lk === 'r' && !e.ctrlKey && !e.metaKey) || (e.key === 'Enter' && e.shiftKey)) {
         e.preventDefault();
         if (e.key === 'Enter') playKeyTone('enter');
+        if (inFr) {
+          if (window.FriendsRoom.isHost()) window.FriendsRoom.proposeCurrentSession(true);
+          else window.kpShowToast(`Waiting for Host (${window.FriendsRoom.getHostName()})`);
+          return;
+        }
         triggerReplayGhost();
         return;
       }
       if (e.key === 'Enter' || e.key === 'Tab' || lk === 'n' || e.key === 'Escape') {
         e.preventDefault();
         if (e.key === 'Enter') playKeyTone('enter');
+        if (inFr) {
+          if (window.FriendsRoom.isHost()) window.FriendsRoom.proposeCurrentSession(false);
+          else window.kpShowToast(`Waiting for Host (${window.FriendsRoom.getHostName()})`);
+          return;
+        }
         if (e.key !== 'Escape' && state.weakDrillActive && state.weakDrillType === 'alltime') startAllTimeWeakKeyDrill();
         else initSession();
         return;
@@ -19034,6 +19903,12 @@ window.typingGamesModule = new StudioGamesHost();
         e.preventDefault();
         lastTabPressTs = 0;
         playKeyTone('enter');
+        if (window.FriendsRoom && window.FriendsRoom.isActive()) {
+          if (window.FriendsRoom.isHost() && window.FriendsRoom.hasFriends()) window.FriendsRoom.proposeCurrentSession(false);
+          else if (!window.FriendsRoom.isHost()) window.kpShowToast(`Only Host can restart`);
+          else initSession();
+          return;
+        }
         initSession();
         window.kpShowToast('Restarted');
         return;
@@ -19048,6 +19923,12 @@ window.typingGamesModule = new StudioGamesHost();
 
     if (e.key === 'Escape' || (e.key === 'Enter' && e.shiftKey)) {
       e.preventDefault();
+      if (window.FriendsRoom && window.FriendsRoom.isActive()) {
+        if (window.FriendsRoom.isHost() && window.FriendsRoom.hasFriends()) window.FriendsRoom.proposeCurrentSession(false);
+        else if (!window.FriendsRoom.isHost()) window.kpShowToast(`Only Host can restart · Tap Exit to leave room`);
+        else initSession();
+        return;
+      }
       if (e.key === 'Enter') playKeyTone('enter');
       initSession();
       return;
@@ -19097,6 +19978,7 @@ window.typingGamesModule = new StudioGamesHost();
 
   function processSoftInput() {
     if (state.finished || prefs.tab === 'games') return;
+    if (window.FriendsRoom && window.FriendsRoom.isTypingLocked()) { syncHiddenInput(); return; }
     if (window.typingGamesModule && window.typingGamesModule.isArenaOpen) return;
     // Deduplicate against physical keydown on Android WebViews
     if (performance.now() - state.lastPhysicalKeyTs < 38) { syncHiddenInput(); return; }
@@ -19186,6 +20068,7 @@ window.typingGamesModule = new StudioGamesHost();
       calibrateViewportMetrics();
       updateCaretTarget(true);
       if (state.ghostActive) updateGhostTarget(state.ghostWordIdx, state.ghostCharIdx, true);
+      if (window.FriendsRoom && window.FriendsRoom.isActive()) window.FriendsRoom.repositionAllCarets(true);
     } else if (state.finished) drawPerfChart();
   });
 
@@ -19432,6 +20315,20 @@ window.typingGamesModule = new StudioGamesHost();
 
     typingSection.style.display = 'none';
     resultsPanel.classList.add('active');
+    const inFriendsRoom = !!(window.FriendsRoom && window.FriendsRoom.isActive());
+    if ($('btnRetryGhost')) $('btnRetryGhost').style.display = inFriendsRoom ? 'none' : 'inline-flex';
+    if (inFriendsRoom) {
+      window.FriendsRoom.reportFinished({
+        wpm, raw, acc,
+        errors: state.errorKeystrokes,
+        consistency,
+        sec: Math.round(elapsedSec),
+        modeLabel
+      });
+    } else {
+      const fsc = $('friendsScorecard');
+      if (fsc) fsc.classList.remove('show');
+    }
     syncFocusModeVisuals();
     updateFooterStats(!!pbInfo.isOverallBest);
     requestAnimationFrame(() => drawPerfChart());
@@ -19886,22 +20783,47 @@ window.typingGamesModule = new StudioGamesHost();
 
   document.querySelectorAll('#modeTabs .m-tab').forEach(btn => {
     btn.addEventListener('click', () => {
-      prefs.tab = btn.dataset.tab;
+      const targetTab = btn.dataset.tab;
+      if (window.FriendsRoom && window.FriendsRoom.isActive()) {
+        if (targetTab === 'games') {
+          window.kpShowToast('Games are disabled in Friends Room — Exit room to play Games', 2500);
+          return;
+        }
+        if (!window.FriendsRoom.isHost()) {
+          window.kpShowToast(`Only Host (${window.FriendsRoom.getHostName()}) can change mode`, 2300);
+          return;
+        }
+      }
+      prefs.tab = targetTab;
       savePrefs();
       renderTopTabs();
       renderControlRow();
       if (prefs.tab === 'games') showGamesHub();
-      else initSession();
+      else if (window.FriendsRoom && window.FriendsRoom.isActive() && window.FriendsRoom.hasFriends()) {
+        window.FriendsRoom.proposeCurrentSession(false);
+      } else {
+        initSession();
+      }
     });
   });
 
   document.querySelectorAll('#langSwitch .lang-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       if (prefs.lang === btn.dataset.lang) return;
+      if (window.FriendsRoom && window.FriendsRoom.isActive() && !window.FriendsRoom.isHost()) {
+        window.kpShowToast(`Only Host (${window.FriendsRoom.getHostName()}) can change language`, 2300);
+        return;
+      }
       prefs.lang = btn.dataset.lang;
       savePrefs();
       applyPrefs();
-      if (prefs.tab !== 'games') initSession();
+      if (prefs.tab !== 'games') {
+        if (window.FriendsRoom && window.FriendsRoom.isActive() && window.FriendsRoom.hasFriends()) {
+          window.FriendsRoom.proposeCurrentSession(false);
+        } else {
+          initSession();
+        }
+      }
     });
   });
 
@@ -19933,8 +20855,8 @@ window.typingGamesModule = new StudioGamesHost();
   // FUTURE-PROOF APP DOWNLOAD LINKS:
   // Jab Windows .exe ready ho, bas neeche `exe` me apna GitHub release URL paste kar dena — button apne aap LIVE ho jayega!
   window.KEYPULSE_APP_DOWNLOADS = {
-    apk: 'https://github.com/DESTPRO/Apk/releases/download/latest/KeyPulse-Studio-Offline.apk',
-    exe: 'https://github.com/DESTPRO/Apk/releases/download/latest/KeyPulse-Studio-Windows.exe'
+    apk: 'https://github.com/DESTPRO/Keypulse/releases/download/Keypulse/KeyPulse-Studio-Offline.9.apk',
+    exe: 'https://github.com/DESTPRO/Keypulse/releases/download/Keypulse/KeyPulse-Studio-Windows.1.exe'
   };
 
   const DL_BTN_HTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"></path><polyline points="7.5 11.5 12 16 16.5 11.5"></polyline><line x1="6" y1="20" x2="18" y2="20"></line></svg><span>Download</span>`;
@@ -19962,7 +20884,7 @@ window.typingGamesModule = new StudioGamesHost();
     const apkBtn = $('btnDownloadApk');
     if (apkBtn && cfg.apk) {
       apkBtn.href = cfg.apk;
-      apkBtn.setAttribute('download', 'KeyPulse-Studio-Offline.apk');
+      apkBtn.setAttribute('download', 'KeyPulse-Studio-Offline.9.apk');
       apkBtn.onclick = () => animateIosGetButton(apkBtn, 'Downloading KeyPulse for Android...');
     }
 
@@ -19977,7 +20899,7 @@ window.typingGamesModule = new StudioGamesHost();
       exeBtn.classList.remove('soon');
       exeBtn.classList.add('active');
       exeBtn.href = cfg.exe.trim();
-      exeBtn.setAttribute('download', 'KeyPulse-Studio-Windows.exe');
+      exeBtn.setAttribute('download', 'KeyPulse-Studio-Windows.1.exe');
       exeBtn.removeAttribute('aria-disabled');
       exeBtn.innerHTML = DL_BTN_HTML;
       exeBtn.onclick = () => animateIosGetButton(exeBtn, 'Downloading KeyPulse for Windows...');
@@ -20001,6 +20923,16 @@ window.typingGamesModule = new StudioGamesHost();
   $('btnCancelGhost').onclick = () => { configureGhost(null); initSession(); };
 
   $('btnRestart').onclick = () => {
+    if (window.FriendsRoom && window.FriendsRoom.isActive()) {
+      if (!window.FriendsRoom.isHost()) {
+        window.kpShowToast(`Only Host (${window.FriendsRoom.getHostName()}) can start a new round`);
+        return;
+      }
+      if (window.FriendsRoom.hasFriends()) {
+        window.FriendsRoom.proposeCurrentSession(false);
+        return;
+      }
+    }
     if (state.ghostType === 'replay' && state.lastRecording) initSession(state.lastSnapshot, true, state.lastRecording);
     else initSession();
   };
@@ -20044,10 +20976,20 @@ window.typingGamesModule = new StudioGamesHost();
     if (prefs.lang === 'hi') state.customTextHi = val;
     else state.customTextEn = val;
     prefs.tab = 'practice'; prefs.practiceSub = 'custom';
-    savePrefs(); renderTopTabs(); renderControlRow(); closeModals(); initSession();
+    savePrefs(); renderTopTabs(); renderControlRow(); closeModals();
+    if (window.FriendsRoom && window.FriendsRoom.isActive() && window.FriendsRoom.isHost() && window.FriendsRoom.hasFriends()) {
+      window.FriendsRoom.proposeCurrentSession(false);
+    } else {
+      initSession();
+    }
   };
 
   $('btnNextRun').onclick = () => {
+    if (window.FriendsRoom && window.FriendsRoom.isActive()) {
+      if (window.FriendsRoom.isHost()) window.FriendsRoom.proposeCurrentSession(false);
+      else window.kpShowToast(`Waiting for Host (${window.FriendsRoom.getHostName()}) to start next round`);
+      return;
+    }
     if (state.weakDrillActive && state.weakDrillType === 'alltime') startAllTimeWeakKeyDrill();
     else initSession();
   };
@@ -20162,6 +21104,11 @@ window.typingGamesModule = new StudioGamesHost();
      ANIMATED LONG-PRESS / LONG-CLICK FEATURE GUIDE ENGINE
   ------------------------------------------------------- */
   const FEATURE_HELP = {
+    learn_friends: {
+      badge: 'MULTIPLAYER', title: 'Learn with Friends (Up to 4 Players)', shortcut: 'Alt+P',
+      desc: '5-digit Room Code se room create ya join karein. Host Practice, Letters, ya Exam mode select karega aur friends ke approve karte hi sab ek saath live cursors ke saath type kar sakte hain.',
+      tip: 'Round khatam hote hi Dedicated Friends Scorecard me sabhi players ki live WPM aur Accuracy ranking dikhti hai.'
+    },
     brand: {
       badge: 'KEYPULSE STUDIO', title: 'Fresh Session Reset', shortcut: 'Shift+Enter',
       desc: 'Is par tap karte hi current run reset hokar bilkul naye words load ho jate hain.',
@@ -20517,6 +21464,1177 @@ window.typingGamesModule = new StudioGamesHost();
     card.style.setProperty('--spot-x', `${Math.round(e.clientX - rect.left)}px`);
     card.style.setProperty('--spot-y', `${Math.round(e.clientY - rect.top)}px`);
   }, { passive: true });
+
+
+  /* -------------------------------------------------------
+     LEARN WITH FRIENDS — MULTIPLAYER ENGINE (MAX 4 PLAYERS)
+     • 5-Digit Room Code + Room ID (KP-XXXXX) + Invite URL
+     • Atomic Firestore Transaction Join (strict 4-player cap)
+     • Host Mode Selection (Games Disabled) + Friend Approval
+     • Synced 3-2-1 Countdown (clock-skew immune)
+     • 120 FPS Smooth Live Friend Cursors (isolated per-player docs)
+     • Live Updating Dedicated Friends Scorecard & Auto Host Transfer
+  ------------------------------------------------------- */
+  window.FriendsRoom = (() => {
+    const COLORS = ['#10b981', '#38bdf8', '#f59e0b', '#f472b6'];
+    const MAX_PLAYERS = 4;
+
+    const rm = {
+      active: false,
+      code: null,
+      roomId: null,
+      myUid: null,
+      roomData: null,
+      livePlayers: {},
+      carets: {},
+      unsubRoom: null,
+      unsubLive: null,
+      lastPushTs: 0,
+      pushTimer: null,
+      countdownTimer: null,
+      localPhase: 'idle',
+      startedRoundId: 0,
+      lastRoomStatus: '',
+      leaving: false,
+      _lastNoticeTs: 0
+    };
+
+    function showErr(msg) {
+      const box = $('frErrorBox');
+      if (!box) return;
+      if (!msg) { box.textContent = ''; box.classList.remove('show'); return; }
+      box.innerHTML = msg;
+      box.classList.add('show');
+    }
+
+    function formatFirestoreError(err) {
+      const code = (err && err.code) ? String(err.code) : '';
+      const msg = (err && err.message) ? String(err.message) : 'Connection error';
+      if (code.includes('permission-denied') || msg.toLowerCase().includes('missing or insufficient permissions')) {
+        return 'Firestore permission denied for <b>rooms</b>. Add this rule in Firebase Console → Firestore → Rules:<br><code>match /rooms/{r} { allow read, write: if request.auth != null; match /{d=**} { allow read, write: if request.auth != null; } }</code>';
+      }
+      return escapeHtml(msg);
+    }
+
+    function getMyName() {
+      const inp = $('frDisplayNameInput');
+      const fromInp = inp ? inp.value.trim().slice(0, 16) : '';
+      if (fromInp) {
+        localStorage.setItem('dest_playerName', fromInp);
+        return fromInp;
+      }
+      if (window.KeyPulseCloud && window.KeyPulseCloud.getPlayerName) {
+        return window.KeyPulseCloud.getPlayerName().slice(0, 16);
+      }
+      return (localStorage.getItem('dest_playerName') || 'Player').slice(0, 16);
+    }
+
+    function isActive() { return rm.active && !!rm.code; }
+    function isHost() { return isActive() && rm.roomData && rm.roomData.hostUid === rm.myUid; }
+    function getHostName() { return (rm.roomData && rm.roomData.hostName) ? rm.roomData.hostName : 'Host'; }
+    function getMemberList() {
+      if (!rm.roomData || !Array.isArray(rm.roomData.memberUids)) return [];
+      const meta = rm.roomData.memberMeta || {};
+      return rm.roomData.memberUids.map((uid, idx) => ({
+        uid,
+        name: (meta[uid] && meta[uid].name) ? meta[uid].name : `Player ${idx + 1}`,
+        colorIdx: (meta[uid] && typeof meta[uid].colorIdx === 'number') ? meta[uid].colorIdx : (idx % COLORS.length)
+      }));
+    }
+    function hasFriends() {
+      return getMemberList().filter(m => m.uid !== rm.myUid).length > 0;
+    }
+    function isTypingLocked() {
+      if (!isActive()) return false;
+      if (rm.localPhase === 'approval' || rm.localPhase === 'countdown') return true;
+      if (rm.roomData && (rm.roomData.status === 'approval' || rm.roomData.status === 'countdown')) return true;
+      return false;
+    }
+
+    function generate5DigitCode() {
+      return String(Math.floor(10000 + Math.random() * 90000));
+    }
+
+    function pickFreeColorIdx(memberMeta) {
+      const used = new Set(Object.values(memberMeta || {}).map(m => m && m.colorIdx));
+      for (let i = 0; i < COLORS.length; i++) {
+        if (!used.has(i)) return i;
+      }
+      return 0;
+    }
+
+    function computeCoordsForPos(wIdx, cpIdx) {
+      if (!state.wordEls || !state.wordEls.length) return { x: 4, y: 14, h: 28 };
+      const safeW = Math.max(0, Math.min(wIdx || 0, state.wordEls.length - 1));
+      const wordEl = state.wordEls[safeW];
+      if (!wordEl) return { x: 4, y: 14, h: 28 };
+      const letters = wordEl.children;
+      const mapped = prefs.lang === 'hi' ? mapCodepointToGraphemePos(safeW, cpIdx || 0) : { gIdx: cpIdx || 0, mid: false };
+      let x = wordEl.offsetLeft, y = wordEl.offsetTop, h = wordEl.offsetHeight || 34;
+      if (mapped.gIdx < letters.length) {
+        const target = letters[mapped.gIdx];
+        x = wordEl.offsetLeft + target.offsetLeft + (mapped.mid ? target.offsetWidth * 0.5 : 0);
+        y = wordEl.offsetTop + target.offsetTop;
+        h = target.offsetHeight;
+      } else if (letters.length > 0) {
+        const last = letters[letters.length - 1];
+        x = wordEl.offsetLeft + last.offsetLeft + last.offsetWidth;
+        y = wordEl.offsetTop + last.offsetTop;
+        h = last.offsetHeight;
+      }
+      return { x, y: y + h * 0.14, h: h * 0.72 };
+    }
+
+    function ensureCaretEl(uid, name, colorIdx) {
+      if (!friendCaretsLayer || uid === rm.myUid) return null;
+      const col = COLORS[colorIdx % COLORS.length];
+      let c = rm.carets[uid];
+      if (!c) {
+        const el = document.createElement('div');
+        el.className = 'friend-caret';
+        el.style.setProperty('--fc-col', col);
+        const tag = document.createElement('span');
+        tag.className = 'friend-caret-tag';
+        tag.textContent = (name || 'Friend').slice(0, 10);
+        el.appendChild(tag);
+        friendCaretsLayer.appendChild(el);
+        c = { el, tagEl: tag, curX: 4, curY: 14, targetX: 4, targetY: 14, targetH: 28, visible: false, colorIdx };
+        rm.carets[uid] = c;
+      } else {
+        if (c.el.parentNode !== friendCaretsLayer) friendCaretsLayer.appendChild(c.el);
+        c.el.style.setProperty('--fc-col', col);
+        c.tagEl.textContent = (name || 'Friend').slice(0, 10);
+      }
+      return c;
+    }
+
+    function clearAllCarets() {
+      Object.values(rm.carets).forEach(c => { if (c.el && c.el.parentNode) c.el.remove(); });
+      rm.carets = {};
+    }
+
+    function pruneOldCarets(validUids) {
+      const set = new Set(validUids);
+      Object.keys(rm.carets).forEach(uid => {
+        if (!set.has(uid) || uid === rm.myUid) {
+          if (rm.carets[uid].el && rm.carets[uid].el.parentNode) rm.carets[uid].el.remove();
+          delete rm.carets[uid];
+        }
+      });
+    }
+
+    function repositionAllCarets(snap = false) {
+      if (!isActive()) return;
+      const members = getMemberList();
+      const activeRound = (rm.roomData && rm.roomData.roundId) || 0;
+      const showLive = rm.localPhase === 'playing' || rm.localPhase === 'countdown' || (rm.roomData && (rm.roomData.status === 'playing' || rm.roomData.status === 'countdown'));
+
+      members.forEach(m => {
+        if (m.uid === rm.myUid) return;
+        const c = ensureCaretEl(m.uid, m.name, m.colorIdx);
+        if (!c) return;
+        const lp = rm.livePlayers[m.uid];
+        const sameRound = lp && lp.roundId === activeRound;
+        const w = sameRound ? (lp.w || 0) : 0;
+        const ch = sameRound ? (lp.c || 0) : 0;
+        const pt = computeCoordsForPos(w, ch);
+        c.targetX = pt.x;
+        c.targetY = pt.y;
+        c.targetH = pt.h;
+        c.visible = !!showLive;
+        c.el.classList.toggle('active', c.visible);
+        if (snap) {
+          c.curX = pt.x;
+          c.curY = pt.y;
+          c.el.style.height = `${pt.h}px`;
+          c.el.style.transform = `translate3d(${pt.x}px, ${pt.y}px, 0)`;
+        }
+      });
+    }
+
+    function tickCarets(dt) {
+      const alpha = 1 - Math.exp(-15 * dt);
+      Object.values(rm.carets).forEach(c => {
+        if (!c.visible) return;
+        c.curX += (c.targetX - c.curX) * alpha;
+        c.curY += (c.targetY - c.curY) * alpha;
+        c.el.style.height = `${c.targetH}px`;
+        c.el.style.transform = `translate3d(${c.curX}px, ${c.curY}px, 0)`;
+      });
+    }
+
+    function getCurrentModeLabel() {
+      const langTag = prefs.lang === 'hi' ? 'HI' : 'EN';
+      const curSt = getStageObj();
+      if (prefs.tab === 'letters') return `${langTag} · Letters Stage ${curSt.stage} (${curSt.name})`;
+      if (prefs.tab === 'exam') return `${langTag} · Exam ${Math.round(prefs.examSec / 60)}m${prefs.noBackspace ? ' · No Bksp' : ''}`;
+      if (prefs.practiceSub === 'sprint') return `${langTag} · ${prefs.sprintSec}s Sprint`;
+      if (prefs.practiceSub === 'words') return `${langTag} · ${prefs.wordCount} Words`;
+      if (prefs.practiceSub === 'quotes') return `${langTag} · Quote`;
+      if (prefs.practiceSub === 'custom') return `${langTag} · Custom Text`;
+      return `${langTag} · Practice`;
+    }
+
+    function buildSharedWordList(rematchSame = false, overrideWords = null) {
+      if (overrideWords && overrideWords.length) return [...overrideWords];
+      if (rematchSame && state.lastSnapshot && state.lastSnapshot.length) {
+        return [...state.lastSnapshot];
+      }
+      if (prefs.tab === 'practice' && prefs.practiceSub === 'sprint') {
+        const generousCount = Math.max(120, Math.ceil(prefs.sprintSec * 3.5));
+        return generateRandomWords(generousCount);
+      }
+      return buildWordList(null);
+    }
+
+    function syncHeaderTriggerUI() {
+      const btn = $('btnLearnFriends');
+      const lbl = $('friendsTriggerLabel');
+      document.body.classList.toggle('friends-room-active', isActive());
+      if (btn) btn.classList.toggle('in-room', isActive());
+      if (lbl) lbl.textContent = isActive() ? rm.code : 'Friends';
+    }
+
+    function renderRoomBarAndModal() {
+      syncHeaderTriggerUI();
+      const bar = $('friendsRoomBar');
+      const entryView = $('frModalEntryView');
+      const activeView = $('frModalActiveView');
+
+      if (!isActive() || !rm.roomData) {
+        if (bar) bar.classList.remove('show');
+        if ($('friendsApprovalBar')) $('friendsApprovalBar').classList.remove('show');
+        if ($('friendsResultApprovalBar')) $('friendsResultApprovalBar').classList.remove('show');
+        if ($('friendsCountdownOverlay')) $('friendsCountdownOverlay').classList.remove('show');
+        if (entryView) entryView.style.display = 'block';
+        if (activeView) activeView.style.display = 'none';
+        return;
+      }
+
+      if (bar) bar.classList.add('show');
+      if (entryView) entryView.style.display = 'none';
+      if (activeView) activeView.style.display = 'block';
+
+      const idTxt = rm.roomId || `KP-${rm.code}`;
+      if ($('frBarRoomId')) $('frBarRoomId').textContent = idTxt;
+      if ($('frModalRoomIdLabel')) $('frModalRoomIdLabel').textContent = `ROOM ID · ${idTxt}`;
+      if ($('frModalBigCode')) $('frModalBigCode').textContent = rm.code;
+
+      const members = getMemberList();
+      if ($('frModalCapacity')) $('frModalCapacity').textContent = `${members.length} / ${MAX_PLAYERS}`;
+
+      const prop = rm.roomData.proposal || null;
+      const status = rm.roomData.status || 'lobby';
+      const activeRound = rm.roomData.roundId || 0;
+
+      const strip = $('frBarPlayers');
+      if (strip) {
+        strip.innerHTML = members.map(m => {
+          const col = COLORS[m.colorIdx % COLORS.length];
+          const isH = m.uid === rm.roomData.hostUid;
+          const isMe = m.uid === rm.myUid;
+          const lp = rm.livePlayers[m.uid];
+          const lpValid = lp && lp.roundId === activeRound;
+          let extra = '';
+          if (status === 'approval' && prop && prop.approvals) {
+            const st = prop.approvals[m.uid];
+            extra = st === 'approved' ? `<span class="fr-wpm">✓</span>` : `<span class="fr-tag">...</span>`;
+          } else if ((status === 'playing' || status === 'finished') && lpValid) {
+            extra = `<span class="fr-wpm">${lp.wpm || 0}</span>`;
+          } else if (isH) {
+            extra = `<span class="fr-tag">HOST</span>`;
+          }
+          return `<span class="fr-player-chip ${isMe ? 'is-me' : ''}" style="--p-col:${col};"><i class="fr-dot"></i><span>${escapeHtml(m.name.slice(0, 10))}</span>${extra}</span>`;
+        }).join('');
+      }
+
+      const lobbyList = $('frModalLobbyList');
+      if (lobbyList) {
+        lobbyList.innerHTML = members.map(m => {
+          const col = COLORS[m.colorIdx % COLORS.length];
+          const isH = m.uid === rm.roomData.hostUid;
+          const isMe = m.uid === rm.myUid;
+          const roleTag = isH ? 'HOST' : 'FRIEND';
+          const kickBtn = (isHost() && !isMe)
+            ? `<button class="toggle-chip" data-kick-uid="${escapeHtml(m.uid)}" style="padding:3px 8px; font-size:0.65rem; color:var(--error);">Remove</button>`
+            : `<span style="font-size:0.65rem; font-weight:800; color:${isH ? 'var(--accent)' : 'var(--dim)'};">${roleTag}</span>`;
+          return `
+            <div class="fr-lobby-member">
+              <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                <span style="width:9px; height:9px; border-radius:50%; background:${col}; flex-shrink:0;"></span>
+                <strong style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(m.name)}${isMe ? ' (You)' : ''}</strong>
+              </div>
+              ${kickBtn}
+            </div>
+          `;
+        }).join('');
+        lobbyList.querySelectorAll('[data-kick-uid]').forEach(kb => {
+          kb.onclick = () => kickMember(kb.dataset.kickUid);
+        });
+      }
+
+      const hostStartBtn = $('btnHostStartRoom');
+      if (hostStartBtn) {
+        if (isHost()) {
+          hostStartBtn.style.display = 'inline-flex';
+          if (status === 'approval') {
+            hostStartBtn.textContent = 'Cancel Request';
+            hostStartBtn.disabled = false;
+            hostStartBtn.onclick = () => cancelProposal();
+          } else if (status === 'countdown') {
+            hostStartBtn.textContent = 'Starting...';
+            hostStartBtn.disabled = true;
+          } else if (status === 'playing') {
+            hostStartBtn.textContent = 'New Round';
+            hostStartBtn.disabled = false;
+            hostStartBtn.onclick = () => proposeCurrentSession(false);
+          } else {
+            hostStartBtn.textContent = hasFriends() ? 'Start Together' : 'Waiting (1/4)';
+            hostStartBtn.disabled = !hasFriends();
+            hostStartBtn.onclick = () => proposeCurrentSession(false);
+          }
+        } else {
+          hostStartBtn.style.display = 'none';
+        }
+      }
+
+      const showApproval = status === 'approval' && !!prop;
+      const friendsUids = members.map(m => m.uid).filter(u => u !== rm.roomData.hostUid);
+      const approvals = (prop && prop.approvals) ? prop.approvals : {};
+      const approvedCount = friendsUids.filter(u => approvals[u] === 'approved').length;
+      const myApproval = approvals[rm.myUid] || 'pending';
+
+      const syncApprovalEl = (barId, titleId, subId, actionsId) => {
+        const el = $(barId);
+        if (!el) return;
+        if (!showApproval) { el.classList.remove('show'); return; }
+        el.classList.add('show');
+        const tEl = $(titleId), sEl = $(subId), aEl = $(actionsId);
+        if (isHost()) {
+          if (tEl) tEl.textContent = `Waiting for Friends' Approval (${approvedCount}/${friendsUids.length})`;
+          if (sEl) sEl.textContent = `${prop.modeLabel} · ${prop.words ? prop.words.length : 0} words`;
+          if (aEl) aEl.style.display = 'none';
+        } else if (myApproval === 'approved') {
+          if (tEl) tEl.textContent = `Approved! Waiting for other friends (${approvedCount}/${friendsUids.length})`;
+          if (sEl) sEl.textContent = `${prop.modeLabel}`;
+          if (aEl) aEl.style.display = 'none';
+        } else {
+          if (tEl) tEl.textContent = `${rm.roomData.hostName || 'Host'} wants to start: ${prop.modeLabel}`;
+          if (sEl) sEl.textContent = `Approve to start synced 3-2-1 countdown together (${approvedCount}/${friendsUids.length} ready)`;
+          if (aEl) aEl.style.display = 'inline-flex';
+        }
+      };
+
+      syncApprovalEl('friendsApprovalBar', 'frAppTitle', 'frAppSub', 'frAppActions');
+      syncApprovalEl('friendsResultApprovalBar', 'frResAppTitle', 'frResAppSub', 'frResAppActions');
+
+      renderScorecard();
+    }
+
+    function renderScorecard() {
+      const card = $('friendsScorecard');
+      if (!card) return;
+      if (!isActive() || !rm.roomData || !resultsPanel.classList.contains('active')) {
+        card.classList.remove('show');
+        return;
+      }
+      card.classList.add('show');
+      const activeRound = rm.roomData.roundId || 0;
+      const members = getMemberList();
+      if ($('frScRoomBadge')) $('frScRoomBadge').textContent = `ROOM ${rm.roomId || ('KP-' + rm.code)} · ${members.length}P`;
+
+      const rows = members.map(m => {
+        const lp = rm.livePlayers[m.uid];
+        const ok = lp && lp.roundId === activeRound;
+        return {
+          uid: m.uid,
+          name: m.name,
+          color: COLORS[m.colorIdx % COLORS.length],
+          isHost: m.uid === rm.roomData.hostUid,
+          isMe: m.uid === rm.myUid,
+          wpm: ok ? (lp.wpm || 0) : 0,
+          raw: ok ? (lp.raw || 0) : 0,
+          acc: ok ? (lp.acc != null ? lp.acc : 100) : 100,
+          errors: ok ? (lp.errors || 0) : 0,
+          progressPct: ok ? (lp.progressPct || 0) : 0,
+          finished: ok ? !!lp.finished : false
+        };
+      });
+
+      rows.sort((a, b) => {
+        if (a.finished !== b.finished) return a.finished ? -1 : 1;
+        if (b.wpm !== a.wpm) return b.wpm - a.wpm;
+        if (b.acc !== a.acc) return b.acc - a.acc;
+        return a.errors - b.errors;
+      });
+
+      const finishedCount = rows.filter(r => r.finished).length;
+      const stillTyping = rows.length - finishedCount;
+      const myIdx = rows.findIndex(r => r.isMe);
+      const myRow = rows[myIdx];
+      const topRow = rows[0];
+
+      let verdict = '';
+      if (rows.length <= 1) {
+        verdict = 'Solo practice in room · Invite friends with your 5-digit code!';
+      } else if (stillTyping > 0) {
+        verdict = `Currently #${myIdx + 1} of ${rows.length} · Waiting for ${stillTyping} friend${stillTyping > 1 ? 's' : ''} to finish...`;
+      } else if (myIdx === 0 && rows.length > 1) {
+        const second = rows[1];
+        const diff = myRow.wpm - second.wpm;
+        verdict = diff > 0
+          ? `YOU WON! #1 of ${rows.length} · +${diff} WPM ahead of ${second.name}`
+          : `TIED FOR #1 with ${second.name} (${myRow.acc}% accuracy)`;
+      } else if (myRow && topRow) {
+        const behind = Math.max(0, topRow.wpm - myRow.wpm);
+        verdict = `#${myIdx + 1} of ${rows.length} · ${behind} WPM behind ${topRow.name}`;
+      }
+
+      if ($('frScTitle')) $('frScTitle').textContent = `Friends Scorecard · ${rm.roomData.proposal ? rm.roomData.proposal.modeLabel : ''}`;
+      if ($('frScVerdict')) $('frScVerdict').textContent = verdict;
+
+      const rowsBox = $('frScRows');
+      if (rowsBox) {
+        rowsBox.innerHTML = rows.map((r, i) => {
+          const rank = i + 1;
+          const rCls = rank === 1 ? 'r1' : (rank === 2 ? 'r2' : (rank === 3 ? 'r3' : ''));
+          const isWin = rank === 1 && stillTyping === 0 && rows.length > 1;
+          const stText = r.finished ? 'Finished' : `Typing · ${r.progressPct}%`;
+          return `
+            <div class="fr-sc-row ${r.isMe ? 'is-me' : ''} ${isWin ? 'is-winner' : ''}" style="--p-col:${r.color};">
+              <div class="fr-sc-rank ${rCls}">#${rank}</div>
+              <div class="fr-sc-user">
+                <div class="fr-sc-name-line">
+                  <span style="width:8px; height:8px; border-radius:50%; background:${r.color}; flex-shrink:0;"></span>
+                  <span class="fr-sc-name">${escapeHtml(r.name)}${r.isMe ? ' (You)' : ''}${r.isHost ? ' · Host' : ''}</span>
+                </div>
+                <span class="fr-sc-status ${r.finished ? 'done' : 'typing'}">${stText}</span>
+                <div class="fr-sc-prog"><div class="fr-sc-prog-fill" style="width:${r.finished ? 100 : r.progressPct}%;"></div></div>
+              </div>
+              <div class="fr-sc-metric wpm"><b>${r.wpm}</b><span>WPM</span></div>
+              <div class="fr-sc-metric"><b>${r.acc}%</b><span>ACC</span></div>
+              <div class="fr-sc-metric err-col"><b>${r.errors}</b><span>ERR</span></div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const hostBtns = $('frScHostBtns');
+      const guestWait = $('frScGuestWait');
+      if (hostBtns) hostBtns.style.display = isHost() ? 'flex' : 'none';
+      if (guestWait) guestWait.style.display = isHost() ? 'none' : 'inline-block';
+    }
+
+    function applyProposalSettingsToLocal(prop) {
+      if (!prop) return;
+      prefs.tab = prop.tab === 'games' ? 'practice' : (prop.tab || 'practice');
+      prefs.lang = prop.lang || 'en';
+      if (prop.practiceSub) prefs.practiceSub = prop.practiceSub;
+      if (prop.sprintSec) prefs.sprintSec = prop.sprintSec;
+      if (prop.wordCount) prefs.wordCount = prop.wordCount;
+      if (prop.examSec) prefs.examSec = prop.examSec;
+      if (prop.enStage) prefs.enStage = prop.enStage;
+      if (prop.hiStage) prefs.hiStage = prop.hiStage;
+      if (prop.letterStyle) prefs.letterStyle = prop.letterStyle;
+      prefs.stopOnError = !!prop.stopOnError;
+      prefs.punctuation = !!prop.punctuation;
+      prefs.numbers = !!prop.numbers;
+      prefs.noBackspace = !!prop.noBackspace;
+      applyPrefs();
+      renderTopTabs();
+      renderControlRow();
+    }
+
+    function startSyncedCountdown(prop) {
+      if (!prop || !prop.words || !prop.words.length) return;
+      if (rm.startedRoundId === prop.roundId) return;
+      rm.startedRoundId = prop.roundId;
+      rm.localPhase = 'countdown';
+
+      closeModals();
+      applyProposalSettingsToLocal(prop);
+
+      initSession(prop.words, false, null, !!prop.isWeakDrill);
+      typingInput.blur();
+
+      pushLiveDoc({ w: 0, c: 0, wpm: 0, raw: 0, acc: 100, errors: 0, consistency: 100, progressPct: 0, finished: false }, prop.roundId);
+
+      const ov = $('friendsCountdownOverlay');
+      const numEl = $('frCdNum');
+      const subEl = $('frCdSub');
+      if (ov) ov.classList.add('show');
+      if (subEl) subEl.textContent = `${prop.modeLabel} · GET READY`;
+
+      clearInterval(rm.countdownTimer);
+      let step = 3;
+      const showStep = (val) => {
+        if (!numEl) return;
+        numEl.textContent = val;
+        numEl.style.animation = 'none';
+        void numEl.offsetWidth;
+        numEl.style.animation = '';
+      };
+      showStep('3');
+      playKeyTone('normal');
+
+      rm.countdownTimer = setInterval(() => {
+        if (!isActive() || rm.startedRoundId !== prop.roundId) {
+          clearInterval(rm.countdownTimer);
+          if (ov) ov.classList.remove('show');
+          return;
+        }
+        step--;
+        if (step > 0) {
+          showStep(String(step));
+          playKeyTone('normal');
+        } else if (step === 0) {
+          showStep('GO!');
+          if (subEl) subEl.textContent = 'TYPE NOW!';
+          playKeyTone('enter');
+          clearInterval(rm.countdownTimer);
+          setTimeout(() => {
+            if (ov) ov.classList.remove('show');
+            if (!isActive() || rm.startedRoundId !== prop.roundId) return;
+            rm.localPhase = 'playing';
+            repositionAllCarets(true);
+            focusTyping();
+            startTimerOnce();
+            if (isHost()) {
+              const db = window.KeyPulseCloud.getDb();
+              if (db) {
+                db.collection('rooms').doc(rm.code).update({ status: 'playing' }).catch(() => {});
+              }
+            }
+          }, 360);
+        }
+      }, 900);
+    }
+
+    function handleRoomSnapshot(doc) {
+      if (!isActive() || rm.leaving) return;
+      if (!doc.exists) {
+        window.kpShowToast('Friends room was closed');
+        cleanupLocalState();
+        return;
+      }
+      const data = doc.data() || {};
+      if (data.status === 'closed') {
+        window.kpShowToast('Room closed');
+        cleanupLocalState();
+        return;
+      }
+
+      const uids = Array.isArray(data.memberUids) ? data.memberUids : [];
+      if (!uids.includes(rm.myUid)) {
+        window.kpShowToast('You were removed from the room');
+        cleanupLocalState();
+        return;
+      }
+
+      const prevHost = rm.roomData ? rm.roomData.hostUid : null;
+      const prevStatus = rm.lastRoomStatus;
+      rm.roomData = data;
+      rm.lastRoomStatus = data.status || 'lobby';
+
+      if (prevHost && prevHost !== data.hostUid) {
+        if (data.hostUid === rm.myUid) window.kpShowToast('You are now the Room Host!', 2600);
+        else window.kpShowToast(`New Host: ${data.hostName || 'Player'}`, 2400);
+      }
+
+      if (data.lastNotice && data.lastNotice.ts && data.lastNotice.ts !== rm._lastNoticeTs && data.lastNotice.by !== rm.myUid) {
+        rm._lastNoticeTs = data.lastNotice.ts;
+        window.kpShowToast(data.lastNotice.text, 2600);
+      }
+
+      pruneOldCarets(uids);
+
+      const prop = data.proposal || null;
+
+      if (data.status === 'approval' && prop) {
+        rm.localPhase = 'approval';
+        typingInput.blur();
+        if (prevStatus !== 'approval' && !isHost()) {
+          window.kpShowToast(`${data.hostName || 'Host'} proposed: ${prop.modeLabel}`, 2800);
+        }
+        if (isHost()) {
+          const friendsUids = uids.filter(u => u !== rm.myUid);
+          if (friendsUids.length === 0) {
+            cancelProposal(true);
+            return;
+          }
+          const approvals = prop.approvals || {};
+          const allApproved = friendsUids.every(u => approvals[u] === 'approved');
+          if (allApproved) {
+            const db = window.KeyPulseCloud.getDb();
+            if (db) {
+              db.collection('rooms').doc(rm.code).update({
+                status: 'countdown',
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+              }).catch(() => {});
+            }
+          }
+        }
+      } else if (data.status === 'countdown' && prop) {
+        startSyncedCountdown(prop);
+      } else if (data.status === 'playing' && prop) {
+        if (rm.startedRoundId !== prop.roundId) {
+          rm.startedRoundId = prop.roundId;
+          rm.localPhase = 'playing';
+          closeModals();
+          applyProposalSettingsToLocal(prop);
+          initSession(prop.words, false, null, !!prop.isWeakDrill);
+          startTimerOnce();
+        }
+      } else if (data.status === 'lobby') {
+        clearInterval(rm.countdownTimer);
+        if ($('friendsCountdownOverlay')) $('friendsCountdownOverlay').classList.remove('show');
+        if (rm.localPhase === 'approval' || rm.localPhase === 'countdown') {
+          rm.localPhase = 'lobby';
+        }
+      }
+
+      renderRoomBarAndModal();
+      repositionAllCarets(false);
+    }
+
+    function handleLiveSnapshot(snap) {
+      if (!isActive() || rm.leaving) return;
+      const next = {};
+      snap.forEach(d => { next[d.id] = d.data(); });
+      rm.livePlayers = next;
+      renderRoomBarAndModal();
+      repositionAllCarets(false);
+    }
+
+    async function subscribeToRoom(db, code) {
+      unsubscribeRoom();
+      rm.unsubRoom = db.collection('rooms').doc(code).onSnapshot(handleRoomSnapshot, (err) => {
+        console.warn('Room listener error:', err);
+      });
+      rm.unsubLive = db.collection('rooms').doc(code).collection('live').onSnapshot(handleLiveSnapshot, (err) => {
+        console.warn('Room live listener error:', err);
+      });
+    }
+
+    function unsubscribeRoom() {
+      if (rm.unsubRoom) { try { rm.unsubRoom(); } catch (_) {} rm.unsubRoom = null; }
+      if (rm.unsubLive) { try { rm.unsubLive(); } catch (_) {} rm.unsubLive = null; }
+      clearInterval(rm.countdownTimer);
+      clearTimeout(rm.pushTimer);
+    }
+
+    function cleanupLocalState() {
+      unsubscribeRoom();
+      clearAllCarets();
+      rm.active = false;
+      rm.code = null;
+      rm.roomId = null;
+      rm.roomData = null;
+      rm.livePlayers = {};
+      rm.localPhase = 'idle';
+      rm.startedRoundId = 0;
+      rm.lastRoomStatus = '';
+      rm.leaving = false;
+      if ($('friendsScorecard')) $('friendsScorecard').classList.remove('show');
+      if ($('btnRetryGhost')) $('btnRetryGhost').style.display = 'inline-flex';
+      renderRoomBarAndModal();
+      try {
+        const u = new URL(window.location.href);
+        if (u.searchParams.has('room')) {
+          u.searchParams.delete('room');
+          history.replaceState({}, '', u.toString());
+        }
+      } catch (_) {}
+    }
+
+    async function createRoom() {
+      showErr('');
+      const btn = $('btnCreateFriendsRoom');
+      if (btn) { btn.disabled = true; btn.textContent = 'Creating Room...'; }
+      try {
+        const { db, user } = await window.KeyPulseCloud.ensureAuth();
+        rm.myUid = user.uid;
+        const myName = getMyName();
+
+        let code = '';
+        let created = false;
+        for (let attempt = 0; attempt < 5; attempt++) {
+          code = generate5DigitCode();
+          const ref = db.collection('rooms').doc(code);
+          const snap = await ref.get();
+          const existing = snap.exists ? snap.data() : null;
+          const isStale = existing && existing.status === 'closed';
+          if (!snap.exists || isStale) {
+            const roomId = `KP-${code}`;
+            await ref.set({
+              code,
+              roomId,
+              hostUid: user.uid,
+              hostName: myName,
+              maxPlayers: MAX_PLAYERS,
+              status: 'lobby',
+              roundId: 0,
+              memberUids: [user.uid],
+              memberMeta: {
+                [user.uid]: { name: myName, colorIdx: 0, joinedAt: Date.now() }
+              },
+              proposal: null,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            created = true;
+            break;
+          }
+        }
+        if (!created) throw new Error('Could not allocate room code. Please try again.');
+
+        rm.active = true;
+        rm.code = code;
+        rm.roomId = `KP-${code}`;
+        rm.localPhase = 'lobby';
+        if (prefs.tab === 'games') {
+          prefs.tab = 'practice';
+          savePrefs();
+          renderTopTabs();
+          renderControlRow();
+          initSession();
+        }
+        await subscribeToRoom(db, code);
+        window.kpShowToast(`Room Created: ${rm.roomId}`, 2600);
+      } catch (err) {
+        showErr(formatFirestoreError(err));
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Create 5-Digit Room'; }
+      }
+    }
+
+    async function joinRoom(rawInput) {
+      showErr('');
+      const digits = String(rawInput || '').replace(/\D/g, '').slice(-5);
+      if (digits.length !== 5) {
+        showErr('Please enter a valid 5-digit Room Code (e.g. 48291).');
+        return;
+      }
+      const btn = $('btnJoinFriendsRoom');
+      if (btn) { btn.disabled = true; btn.textContent = 'Joining...'; }
+      try {
+        const { db, user } = await window.KeyPulseCloud.ensureAuth();
+        rm.myUid = user.uid;
+        const myName = getMyName();
+        const ref = db.collection('rooms').doc(digits);
+
+        await db.runTransaction(async (tx) => {
+          const snap = await tx.get(ref);
+          if (!snap.exists) throw new Error('Room not found — check the 5-digit code.');
+          const data = snap.data() || {};
+          if (data.status === 'closed') throw new Error('This room has already been closed.');
+          const uids = Array.isArray(data.memberUids) ? [...data.memberUids] : [];
+          const meta = { ...(data.memberMeta || {}) };
+
+          if (!uids.includes(user.uid)) {
+            if (uids.length >= (data.maxPlayers || MAX_PLAYERS)) {
+              throw new Error(`Room is full (${MAX_PLAYERS}/${MAX_PLAYERS} players).`);
+            }
+            const colorIdx = pickFreeColorIdx(meta);
+            uids.push(user.uid);
+            meta[user.uid] = { name: myName, colorIdx, joinedAt: Date.now() };
+            const updates = {
+              memberUids: uids,
+              memberMeta: meta,
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+              lastNotice: { text: `${myName} joined the room!`, by: user.uid, ts: Date.now() }
+            };
+            if (data.status === 'approval' && data.proposal) {
+              updates['proposal.approvals.' + user.uid] = 'pending';
+            }
+            tx.update(ref, updates);
+          } else {
+            if (meta[user.uid]) meta[user.uid].name = myName;
+            tx.update(ref, { memberMeta: meta, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+          }
+        });
+
+        rm.active = true;
+        rm.code = digits;
+        rm.roomId = `KP-${digits}`;
+        rm.localPhase = 'lobby';
+        if (prefs.tab === 'games') {
+          prefs.tab = 'practice';
+          savePrefs();
+          renderTopTabs();
+          renderControlRow();
+          initSession();
+        }
+        await subscribeToRoom(db, digits);
+        closeModals();
+        window.kpShowToast(`Joined Room ${rm.roomId}!`, 2600);
+      } catch (err) {
+        showErr(formatFirestoreError(err));
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Join Room'; }
+      }
+    }
+
+    async function leaveRoom() {
+      if (!isActive() || rm.leaving) return;
+      rm.leaving = true;
+      const code = rm.code;
+      const uid = rm.myUid;
+      const myName = getMyName();
+      const db = window.KeyPulseCloud ? window.KeyPulseCloud.getDb() : null;
+
+      cleanupLocalState();
+      closeModals();
+      window.kpShowToast('Exited Friends Room');
+
+      if (!db || !code || !uid) return;
+      try {
+        const ref = db.collection('rooms').doc(code);
+        await db.runTransaction(async (tx) => {
+          const snap = await tx.get(ref);
+          if (!snap.exists) return;
+          const data = snap.data() || {};
+          const uids = (data.memberUids || []).filter(u => u !== uid);
+          const meta = { ...(data.memberMeta || {}) };
+          delete meta[uid];
+
+          if (uids.length === 0) {
+            tx.update(ref, {
+              memberUids: [],
+              memberMeta: {},
+              status: 'closed',
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            return;
+          }
+
+          const updates = {
+            memberUids: uids,
+            memberMeta: meta,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+            lastNotice: { text: `${myName} left the room`, by: uid, ts: Date.now() }
+          };
+
+          if (data.hostUid === uid) {
+            const nextHost = uids[0];
+            updates.hostUid = nextHost;
+            updates.hostName = (meta[nextHost] && meta[nextHost].name) ? meta[nextHost].name : 'Host';
+            if (data.status === 'approval') {
+              updates.status = 'lobby';
+              updates.proposal = null;
+            }
+          }
+          tx.update(ref, updates);
+        });
+        db.collection('rooms').doc(code).collection('live').doc(uid).delete().catch(() => {});
+      } catch (err) {
+        console.warn('Leave room cleanup warning:', err);
+      }
+    }
+
+    async function kickMember(targetUid) {
+      if (!isHost() || !targetUid || targetUid === rm.myUid) return;
+      const db = window.KeyPulseCloud.getDb();
+      if (!db) return;
+      try {
+        const ref = db.collection('rooms').doc(rm.code);
+        await db.runTransaction(async (tx) => {
+          const snap = await tx.get(ref);
+          if (!snap.exists) return;
+          const data = snap.data() || {};
+          const uids = (data.memberUids || []).filter(u => u !== targetUid);
+          const meta = { ...(data.memberMeta || {}) };
+          delete meta[targetUid];
+          tx.update(ref, { memberUids: uids, memberMeta: meta, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+        });
+        db.collection('rooms').doc(rm.code).collection('live').doc(targetUid).delete().catch(() => {});
+      } catch (_) {}
+    }
+
+    async function proposeCurrentSession(rematchSame = false, overrideWords = null, overrideLabel = '') {
+      if (!isActive() || !isHost()) return;
+      if (prefs.tab === 'games') {
+        window.kpShowToast('Games are disabled in Friends Room');
+        return;
+      }
+      if (!hasFriends()) {
+        window.kpShowToast('Invite at least 1 friend using your 5-digit code first!', 2600);
+        initSession(overrideWords);
+        return;
+      }
+      const db = window.KeyPulseCloud.getDb();
+      if (!db) return;
+
+      const words = buildSharedWordList(rematchSame, overrideWords);
+      const nextRoundId = ((rm.roomData && rm.roomData.roundId) || 0) + 1;
+      const approvals = {};
+      getMemberList().forEach(m => {
+        approvals[m.uid] = (m.uid === rm.myUid) ? 'approved' : 'pending';
+      });
+
+      const baseLabel = overrideLabel || getCurrentModeLabel();
+      const proposal = {
+        roundId: nextRoundId,
+        tab: prefs.tab,
+        lang: prefs.lang,
+        practiceSub: prefs.practiceSub,
+        sprintSec: prefs.sprintSec,
+        wordCount: prefs.wordCount,
+        examSec: prefs.examSec,
+        enStage: prefs.enStage,
+        hiStage: prefs.hiStage,
+        letterStyle: prefs.letterStyle,
+        stopOnError: !!prefs.stopOnError,
+        punctuation: !!prefs.punctuation,
+        numbers: !!prefs.numbers,
+        noBackspace: !!prefs.noBackspace,
+        isWeakDrill: !!(overrideWords || state.weakDrillActive),
+        modeLabel: rematchSame ? `Rematch · ${baseLabel}` : baseLabel,
+        words,
+        approvals
+      };
+
+      try {
+        await db.collection('rooms').doc(rm.code).update({
+          roundId: nextRoundId,
+          status: 'approval',
+          proposal,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        window.kpShowToast('Sent to friends for approval...', 2200);
+      } catch (err) {
+        window.kpShowToast('Could not send proposal — check internet');
+      }
+    }
+
+    async function cancelProposal(silent = false) {
+      if (!isActive() || !isHost()) return;
+      const db = window.KeyPulseCloud.getDb();
+      if (!db) return;
+      try {
+        await db.collection('rooms').doc(rm.code).update({
+          status: 'lobby',
+          proposal: null,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        if (!silent) window.kpShowToast('Session request cancelled');
+      } catch (_) {}
+    }
+
+    async function respondApproval(approve) {
+      if (!isActive() || isHost() || !rm.roomData || rm.roomData.status !== 'approval') return;
+      const db = window.KeyPulseCloud.getDb();
+      if (!db) return;
+      const ref = db.collection('rooms').doc(rm.code);
+      try {
+        if (approve) {
+          await ref.update({
+            ['proposal.approvals.' + rm.myUid]: 'approved',
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          window.kpShowToast('Approved! Waiting for start...', 1800);
+        } else {
+          await ref.update({
+            status: 'lobby',
+            proposal: null,
+            lastNotice: { text: `${getMyName()} declined — pick another mode`, by: rm.myUid, ts: Date.now() },
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          window.kpShowToast('Declined session request');
+        }
+      } catch (_) {}
+    }
+
+    function pushLiveDoc(payload, overrideRoundId = null) {
+      if (!isActive() || !rm.myUid) return;
+      const db = window.KeyPulseCloud ? window.KeyPulseCloud.getDb() : null;
+      if (!db) return;
+      const roundId = overrideRoundId != null ? overrideRoundId : ((rm.roomData && rm.roomData.roundId) || 0);
+      const members = getMemberList();
+      const me = members.find(m => m.uid === rm.myUid);
+      db.collection('rooms').doc(rm.code).collection('live').doc(rm.myUid).set({
+        uid: rm.myUid,
+        name: me ? me.name : getMyName(),
+        colorIdx: me ? me.colorIdx : 0,
+        roundId,
+        ...payload,
+        updatedAt: Date.now()
+      }, { merge: true }).catch(() => {});
+    }
+
+    function computeCurrentProgressPct() {
+      if (state.finished) return 100;
+      if (isTimedMode()) {
+        return Math.min(99, Math.round(((state.totalDuration - state.timeLeft) / Math.max(1, state.totalDuration)) * 100));
+      }
+      return Math.min(99, Math.round((state.wordIndex / Math.max(1, state.words.length)) * 100));
+    }
+
+    function scheduleProgressPush(immediate = false) {
+      if (!isActive() || rm.localPhase !== 'playing' || state.finished) return;
+      const doPush = () => {
+        rm.lastPushTs = performance.now();
+        const snap = state.started ? getLiveStats() : { wpm: 0, raw: 0, acc: 100 };
+        pushLiveDoc({
+          w: state.wordIndex,
+          c: state.currentTyped.length,
+          wpm: snap.wpm,
+          raw: snap.raw,
+          acc: snap.acc,
+          errors: state.errorKeystrokes,
+          progressPct: computeCurrentProgressPct(),
+          finished: false
+        });
+      };
+      const now = performance.now();
+      if (immediate && (now - rm.lastPushTs) >= 120) {
+        clearTimeout(rm.pushTimer);
+        doPush();
+        return;
+      }
+      if ((now - rm.lastPushTs) >= 240) {
+        clearTimeout(rm.pushTimer);
+        doPush();
+      } else {
+        clearTimeout(rm.pushTimer);
+        rm.pushTimer = setTimeout(doPush, 240 - (now - rm.lastPushTs));
+      }
+    }
+
+    function reportFinished(summary) {
+      if (!isActive()) return;
+      clearTimeout(rm.pushTimer);
+      rm.localPhase = 'finished';
+      pushLiveDoc({
+        w: state.wordIndex,
+        c: state.currentTyped.length,
+        wpm: summary.wpm,
+        raw: summary.raw,
+        acc: summary.acc,
+        errors: summary.errors,
+        consistency: summary.consistency,
+        progressPct: 100,
+        finished: true
+      });
+      const roundId = (rm.roomData && rm.roomData.roundId) || 0;
+      rm.livePlayers[rm.myUid] = {
+        ...(rm.livePlayers[rm.myUid] || {}),
+        uid: rm.myUid,
+        roundId,
+        wpm: summary.wpm,
+        raw: summary.raw,
+        acc: summary.acc,
+        errors: summary.errors,
+        progressPct: 100,
+        finished: true
+      };
+      renderScorecard();
+    }
+
+    function copyTextSafe(txt, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => window.kpShowToast(msg)).catch(() => window.kpShowToast(txt, 3000));
+      } else {
+        window.kpShowToast(txt, 3000);
+      }
+    }
+
+    function openModalView(prefillCode = '') {
+      showErr('');
+      const nameInp = $('frDisplayNameInput');
+      if (nameInp) nameInp.value = getMyName();
+      renderRoomBarAndModal();
+      if (prefillCode && !isActive()) {
+        $('frTabJoin').click();
+        const jInp = $('frJoinCodeInput');
+        if (jInp) jInp.value = prefillCode;
+      }
+      openModal('friendsModal');
+    }
+
+    function bindEvents() {
+      const btnOpen = $('btnLearnFriends');
+      if (btnOpen) btnOpen.onclick = () => openModalView();
+
+      $('frTabCreate').onclick = () => {
+        $('frTabCreate').classList.add('active');
+        $('frTabJoin').classList.remove('active');
+        $('frCreatePane').style.display = 'block';
+        $('frJoinPane').style.display = 'none';
+        showErr('');
+      };
+      $('frTabJoin').onclick = () => {
+        $('frTabJoin').classList.add('active');
+        $('frTabCreate').classList.remove('active');
+        $('frJoinPane').style.display = 'block';
+        $('frCreatePane').style.display = 'none';
+        showErr('');
+        setTimeout(() => $('frJoinCodeInput') && $('frJoinCodeInput').focus(), 40);
+      };
+
+      $('btnCreateFriendsRoom').onclick = () => createRoom();
+      $('btnJoinFriendsRoom').onclick = () => joinRoom($('frJoinCodeInput').value);
+      $('frJoinCodeInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); joinRoom($('frJoinCodeInput').value); }
+      });
+
+      $('btnCopyRoomCodeBar').onclick = () => copyTextSafe(rm.code, `Copied Room Code: ${rm.code}`);
+      $('btnCopyCodeModal').onclick = () => copyTextSafe(rm.code, `Copied Room Code: ${rm.code}`);
+      $('btnCopyLinkModal').onclick = () => {
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set('room', rm.code);
+          copyTextSafe(u.toString(), `Copied Invite Link (${rm.roomId})`);
+        } catch (_) {
+          copyTextSafe(rm.code, `Copied Room Code: ${rm.code}`);
+        }
+      };
+
+      $('btnFrModalGoStage').onclick = () => closeModals();
+      $('btnExitFriendsRoom').onclick = () => leaveRoom();
+      $('btnFrModalExit').onclick = () => leaveRoom();
+      $('btnExitFriendsFromResults').onclick = () => leaveRoom();
+
+      $('btnApproveProposal').onclick = () => respondApproval(true);
+      $('btnDeclineProposal').onclick = () => respondApproval(false);
+      $('btnResApproveProposal').onclick = () => respondApproval(true);
+      $('btnResDeclineProposal').onclick = () => respondApproval(false);
+
+      $('btnFrNextRound').onclick = () => proposeCurrentSession(false);
+      $('btnFrRematch').onclick = () => proposeCurrentSession(true);
+
+      window.addEventListener('pagehide', () => {
+        if (isActive() && !rm.leaving) {
+          try { leaveRoom(); } catch (_) {}
+        }
+      });
+
+      try {
+        const u = new URL(window.location.href);
+        const invited = (u.searchParams.get('room') || '').replace(/\D/g, '').slice(-5);
+        if (invited.length === 5) {
+          setTimeout(() => openModalView(invited), 450);
+        }
+      } catch (_) {}
+    }
+
+    bindEvents();
+
+    return {
+      isActive,
+      isHost,
+      getHostName,
+      hasFriends,
+      isTypingLocked,
+      openModalView,
+      proposeCurrentSession,
+      scheduleProgressPush,
+      reportFinished,
+      repositionAllCarets,
+      tickCarets,
+      leaveRoom
+    };
+  })();
 
   /* -------------------------------------------------------
      BOOT
