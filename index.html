@@ -5332,8 +5332,8 @@ body.focus-on::before {
         </div>
         <a class="dl-ios-get active"
            id="btnDownloadApk"
-           href="https://github.com/DESTPRO/Keypulse/releases/download/Keypulse/KeyPulse-Studio-Offline.6.apk"
-           download="KeyPulse-Studio-Offline.6.apk"
+           href="https://github.com/DESTPRO/Apk/releases/download/latest/KeyPulse-Studio-Offline.apk"
+           download="KeyPulse-Studio-Offline.apk"
            rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 4v11"></path>
@@ -19933,7 +19933,7 @@ window.typingGamesModule = new StudioGamesHost();
   // FUTURE-PROOF APP DOWNLOAD LINKS:
   // Jab Windows .exe ready ho, bas neeche `exe` me apna GitHub release URL paste kar dena — button apne aap LIVE ho jayega!
   window.KEYPULSE_APP_DOWNLOADS = {
-    apk: 'https://github.com/DESTPRO/Keypulse/releases/download/Keypulse/KeyPulse-Studio-Offline.6.apk',
+    apk: 'https://github.com/DESTPRO/Apk/releases/download/latest/KeyPulse-Studio-Offline.apk',
     exe: 'https://github.com/DESTPRO/Apk/releases/download/latest/KeyPulse-Studio-Windows.exe'
   };
 
@@ -19962,6 +19962,7 @@ window.typingGamesModule = new StudioGamesHost();
     const apkBtn = $('btnDownloadApk');
     if (apkBtn && cfg.apk) {
       apkBtn.href = cfg.apk;
+      apkBtn.setAttribute('download', 'KeyPulse-Studio-Offline.apk');
       apkBtn.onclick = () => animateIosGetButton(apkBtn, 'Downloading KeyPulse for Android...');
     }
 
