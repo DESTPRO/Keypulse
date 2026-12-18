@@ -5888,7 +5888,10 @@ class SpaceTyperGame {
         this.parent = parentModule;
         this.difficulty = difficulty;
         this.canvas = document.getElementById('arcadeCanvas');
-        this.ctx = this.canvas.getContext('2d');
+        this.ctx = this.canvas.getContext('2d', { alpha: false }) || this.canvas.getContext('2d');
+        this.shakeTime = 0;
+        this.shakeMag = 0;
+        this._vigCache = null;
         
         this.state = 'INIT'; 
         this.score = 0;
@@ -6073,6 +6076,7 @@ class SpaceTyperGame {
         if(this.canvas && this.canvas.parentElement) {
             this.canvas.width = this.canvas.parentElement.clientWidth;
             this.canvas.height = this.canvas.parentElement.clientHeight;
+            this._vigCache = null;
         }
     }
 
@@ -6594,24 +6598,26 @@ class SpaceTyperGame {
     }
 
     createExplosion(x, y, color, amount, speedMultiplier = 8) {
-        for(let i=0; i<amount; i++) {
+        const cap = 130;
+        const count = Math.min(amount, 24);
+        for(let i=0; i<count; i++) {
             this.particles.push({
                 x: x, y: y, 
                 vx: (Math.random() - 0.5) * speedMultiplier, 
                 vy: (Math.random() - 0.5) * speedMultiplier, 
-                life: Math.random() * 0.8 + 0.4, 
+                life: Math.random() * 0.72 + 0.36, 
                 color: Math.random() > 0.5 ? color : '#ffffff', 
-                size: Math.random() * 3 + 1
+                size: Math.random() * 3.4 + 1.4
             });
+        }
+        if (this.particles.length > cap) {
+            this.particles.splice(0, this.particles.length - cap);
         }
     }
 
     screenShake(intensity) {
-        const vp = document.getElementById('gameViewport');
-        if(vp) {
-            vp.style.transform = `translate(${(Math.random()-0.5)*intensity}px, ${(Math.random()-0.5)*intensity}px)`;
-            setTimeout(() => vp.style.transform = 'translate(0,0)', 50);
-        }
+        this.shakeMag = Math.max(this.shakeMag || 0, Math.min(16, intensity * 0.6));
+        this.shakeTime = Math.max(this.shakeTime || 0, 150);
     }
 
     updateHUD(flashHit = false) {
@@ -6640,9 +6646,15 @@ class SpaceTyperGame {
         if (sc && sc.active) {
             sc.elapsed += rawDt;
             const p = Math.min(1, sc.elapsed / sc.duration);
-            if (p < 0.14) timeScale = 1 - (p / 0.14) * 0.85;
-            else if (p < 0.84) timeScale = 0.15;
-            else timeScale = 0.15 + ((p - 0.84) / 0.16) * 0.85;
+            if (p < 0.16) {
+                const u = p / 0.16;
+                timeScale = 1 - (0.5 - 0.5 * Math.cos(Math.PI * u)) * 0.85;
+            } else if (p < 0.82) {
+                timeScale = 0.15;
+            } else {
+                const u = (p - 0.82) / 0.18;
+                timeScale = 0.15 + (0.5 - 0.5 * Math.cos(Math.PI * u)) * 0.85;
+            }
 
             if (!sc.waveFired && p >= 0.12) {
                 sc.waveFired = true;
@@ -6667,8 +6679,8 @@ class SpaceTyperGame {
                         this.combo++;
                         if (this.combo > this.maxCombo) this.maxCombo = this.combo;
                         sc.kills++;
-                        this.createExplosion(ex, ey, '#00ffcc', 28, 14);
-                        this.createExplosion(ex, ey, '#fde047', 16, 10);
+                        this.createExplosion(ex, ey, '#00ffcc', 14, 14);
+                        this.createExplosion(ex, ey, '#fde047', 8, 10);
                         this.enemies.splice(i, 1);
                     }
                 }
@@ -6700,77 +6712,96 @@ class SpaceTyperGame {
         let dt = rawDt * timeScale;
 
         const isLight = document.body.classList.contains('light-mode');
+        const rf = rawDt / 16.667;
+        const sf = dt / 16.667;
 
+        this.ctx.setTransform(1, 0, 0, 1, 0, 0);
         this.ctx.fillStyle = isLight ? '#f8fafc' : '#070709';
         this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 
+        if (this.shakeTime > 0) {
+            this.shakeTime = Math.max(0, this.shakeTime - rawDt);
+            const decay = this.shakeTime / 150;
+            const sx = (Math.random() - 0.5) * this.shakeMag * decay;
+            const sy = (Math.random() - 0.5) * this.shakeMag * decay;
+            this.ctx.setTransform(1, 0, 0, 1, sx, sy);
+            if (this.shakeTime === 0) this.shakeMag = 0;
+        }
+
         this.ctx.fillStyle = isLight ? '#cbd5e1' : '#ffffff';
-        this.stars.forEach(s => {
-            s.y += s.speed;
+        for (let i = 0; i < this.stars.length; i++) {
+            const s = this.stars[i];
+            s.y += s.speed * sf;
             if(s.y > this.canvas.height) { s.y = 0; s.x = Math.random() * this.canvas.width; }
             this.ctx.globalAlpha = s.alpha;
-            this.ctx.beginPath(); this.ctx.arc(s.x, s.y, s.size, 0, Math.PI*2); this.ctx.fill();
-        });
+            this.ctx.fillRect(s.x, s.y, s.size * 1.45, s.size * 1.45);
+        }
         this.ctx.globalAlpha = 1.0;
         
         for(let i=this.particles.length-1; i>=0; i--) {
             let p = this.particles[i];
-            p.x += p.vx; p.y += p.vy; p.life -= 0.03; 
+            p.x += p.vx * sf; p.y += p.vy * sf; p.life -= 0.026 * rf; 
+            if(p.life <= 0) { this.particles.splice(i, 1); continue; }
             this.ctx.fillStyle = p.color; this.ctx.globalAlpha = Math.max(0, p.life);
-            this.ctx.beginPath(); this.ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); this.ctx.fill();
-            if(p.life <= 0) this.particles.splice(i, 1);
+            const sz = p.size * 1.45;
+            this.ctx.fillRect(p.x - sz * 0.5, p.y - sz * 0.5, sz, sz);
         }
         this.ctx.globalAlpha = 1.0;
 
         for (let i = this.greetings.length - 1; i >= 0; i--) {
             let g = this.greetings[i];
-            g.y -= 1.5; 
-            g.alpha -= 0.015; 
-            if (g.scale < 1.2) g.scale += 0.08; 
+            g.y -= 1.3 * rf; 
+            g.alpha -= 0.013 * rf; 
+            if (g.scale < 1.2) g.scale += 0.075 * rf; 
 
             this.ctx.save();
             this.ctx.globalAlpha = Math.max(0, g.alpha);
             this.ctx.textAlign = 'center';
             this.ctx.textBaseline = 'middle';
-            this.ctx.shadowColor = '#eab308'; 
-            this.ctx.shadowBlur = 25;
-            this.ctx.fillStyle = '#ffffff'; 
             let currentScale = Math.min(g.scale, 1.2);
             this.ctx.font = `800 ${25 * currentScale}px 'JetBrains Mono', monospace`;
             const stTop = typeof g.comboVal === 'number' ? `${g.comboVal} COMBO!` : g.comboVal;
+            this.ctx.fillStyle = '#fde047';
             this.ctx.fillText(stTop, this.canvas.width / 2, g.y - (25 * currentScale));
             this.ctx.font = `900 ${45 * currentScale}px 'JetBrains Mono', monospace`;
+            this.ctx.lineWidth = 4;
+            this.ctx.strokeStyle = 'rgba(234, 179, 8, 0.58)';
+            this.ctx.strokeText(g.text, this.canvas.width / 2, g.y + (15 * currentScale));
+            this.ctx.fillStyle = '#ffffff';
             this.ctx.fillText(g.text, this.canvas.width / 2, g.y + (15 * currentScale));
             this.ctx.restore();
 
             if (g.alpha <= 0) this.greetings.splice(i, 1);
         }
 
+        // Butter-smooth Zero-Blur Multi-Pass Sonic Nova Waves
         for(let i = this.sonicWaves.length - 1; i >= 0; i--) {
             let wave = this.sonicWaves[i];
-            const spd = wave.speed || 32;
-            wave.radius += spd * (rawDt / 16);
-            wave.alpha -= 0.0105 * (rawDt / 16);
+            const spd = wave.speed || 26;
+            wave.radius += spd * rf;
+            wave.alpha -= 0.0105 * rf;
 
+            if(wave.alpha <= 0 || wave.radius > (wave.maxRadius || this.canvas.width * 1.6)) {
+                this.sonicWaves.splice(i, 1);
+                continue;
+            }
             const col = wave.color || '#00ffcc';
+            const lw = Math.max(2, (wave.width || 14) * wave.alpha);
             this.ctx.save();
-            this.ctx.globalAlpha = Math.max(0, wave.alpha);
-            this.ctx.beginPath();
-            this.ctx.arc(wave.x, wave.y, wave.radius, 0, Math.PI * 2);
-            this.ctx.lineWidth = Math.max(2, (wave.width || 14) * wave.alpha);
             this.ctx.strokeStyle = col;
-            this.ctx.shadowColor = col;
-            this.ctx.shadowBlur = 24;
-            this.ctx.stroke();
-            
-            this.ctx.beginPath();
-            this.ctx.arc(wave.x, wave.y, wave.radius * 0.86, 0, Math.PI * 2);
-            this.ctx.lineWidth = 3.5 * wave.alpha;
-            this.ctx.strokeStyle = '#ffffff';
-            this.ctx.stroke();
-            this.ctx.restore();
+            this.ctx.globalAlpha = Math.max(0, wave.alpha * 0.24);
+            this.ctx.lineWidth = lw * 2.5;
+            this.ctx.beginPath(); this.ctx.arc(wave.x, wave.y, wave.radius, 0, Math.PI * 2); this.ctx.stroke();
 
-            if(wave.alpha <= 0 || wave.radius > (wave.maxRadius || this.canvas.width * 1.6)) this.sonicWaves.splice(i, 1);
+            this.ctx.globalAlpha = Math.max(0, wave.alpha);
+            this.ctx.lineWidth = lw;
+            this.ctx.beginPath(); this.ctx.arc(wave.x, wave.y, wave.radius, 0, Math.PI * 2); this.ctx.stroke();
+            
+            this.ctx.globalAlpha = Math.max(0, wave.alpha * 0.85);
+            this.ctx.lineWidth = Math.max(1.5, 3.2 * wave.alpha);
+            this.ctx.strokeStyle = '#ffffff';
+            this.ctx.beginPath(); this.ctx.arc(wave.x, wave.y, wave.radius * 0.88, 0, Math.PI * 2); this.ctx.stroke();
+            this.ctx.restore();
         }
 
         if (this.waveCooldown > 0) {
@@ -7028,291 +7059,318 @@ class SpaceTyperGame {
             if(en.y > this.canvas.height - 40) this.destroyEnemy(en, false);
         }
 
-        // Slow-Mo Sonic Nova Vignette & Radial Warp Speedlines
+        // Slow-Mo Sonic Nova Cached Vignette & Single-Path Batched Warp Speedlines
         if (this.sonicCinematic && this.sonicCinematic.active) {
             const c = this.sonicCinematic;
             const cp = Math.min(1, c.elapsed / c.duration);
             const vAlpha = Math.sin(cp * Math.PI) * 0.56;
             const maxR = Math.hypot(this.canvas.width, this.canvas.height);
+            if (!this._vigCache) {
+                const vg = this.ctx.createRadialGradient(c.ox, c.oy, 70, c.ox, c.oy, maxR * 0.72);
+                vg.addColorStop(0, 'rgba(0, 255, 204, 0.22)');
+                vg.addColorStop(0.55, 'rgba(2, 6, 23, 0.55)');
+                vg.addColorStop(1, 'rgba(2, 6, 23, 0.96)');
+                this._vigCache = vg;
+            }
             this.ctx.save();
-            const vig = this.ctx.createRadialGradient(c.ox, c.oy, 70, c.ox, c.oy, maxR * 0.72);
-            vig.addColorStop(0, `rgba(0, 255, 204, ${vAlpha * 0.25})`);
-            vig.addColorStop(0.55, `rgba(2, 6, 23, ${vAlpha * 0.55})`);
-            vig.addColorStop(1, `rgba(2, 6, 23, ${vAlpha})`);
-            this.ctx.fillStyle = vig;
+            this.ctx.globalAlpha = vAlpha;
+            this.ctx.fillStyle = this._vigCache;
             this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 
-            this.ctx.strokeStyle = `rgba(0, 255, 204, ${vAlpha * 0.48})`;
+            this.ctx.strokeStyle = '#00ffcc';
+            this.ctx.globalAlpha = vAlpha * 0.48;
             this.ctx.lineWidth = 1.6;
-            for (let k = 0; k < 24; k++) {
-                const a = (Math.PI * 2 / 24) * k + cp * 0.5;
-                this.ctx.beginPath();
-                this.ctx.moveTo(c.ox + Math.cos(a) * (maxR * 0.45), c.oy + Math.sin(a) * (maxR * 0.45));
-                this.ctx.lineTo(c.ox + Math.cos(a) * maxR, c.oy + Math.sin(a) * maxR);
-                this.ctx.stroke();
+            this.ctx.beginPath();
+            for (let k = 0; k < 20; k++) {
+                const a = (Math.PI * 2 / 20) * k + cp * 0.5;
+                const ca = Math.cos(a), sa = Math.sin(a);
+                this.ctx.moveTo(c.ox + ca * (maxR * 0.46), c.oy + sa * (maxR * 0.46));
+                this.ctx.lineTo(c.ox + ca * maxR, c.oy + sa * maxR);
             }
+            this.ctx.stroke();
             this.ctx.restore();
         }
 
-        // REALISTIC AEROSPACE ORBITAL ROCKET (3D CYLINDRICAL METALLIC BODY, HEATSHIELD NOSECONE, SIDE BOOSTERS & MACH-DIAMOND EXHAUST)
+        // REALISTIC 5TH-GEN STEALTH FIGHTER JET (F-22 / SU-57 INSPIRED METALLIC AIRFRAME, CANOPY, TWIN AFTERBURNERS & VAPOR TRAILS)
         const shipSurge = (this.sonicCinematic && this.sonicCinematic.active)
-            ? Math.sin(Math.min(1, this.sonicCinematic.elapsed / this.sonicCinematic.duration) * Math.PI) * 28
+            ? Math.sin(Math.min(1, this.sonicCinematic.elapsed / this.sonicCinematic.duration) * Math.PI) * 30
             : 0;
         let cx = this.canvas.width / 2;
-        let cy = this.canvas.height - 78 - shipSurge + Math.sin(timestamp / 340) * 2.2;
-        this.shipRecoil = Math.max(0, (this.shipRecoil || 0) - 0.14 * (rawDt / 16));
-        this.shipBank = (this.shipBank || 0) * 0.92;
+        let cy = this.canvas.height - 76 - shipSurge + Math.sin(timestamp / 320) * 2.2;
+        this.shipRecoil = Math.max(0, (this.shipRecoil || 0) - 0.14 * rf);
+        this.shipBank = (this.shipBank || 0) * Math.pow(0.92, rf);
 
         const sonicFull = this.sonicCharge >= this.sonicMax || (this.sonicCinematic && this.sonicCinematic.active);
+        const jetRollScale = 1 - Math.abs(this.shipBank) * 0.35;
 
         this.ctx.save();
-        this.ctx.translate(cx, cy + this.shipRecoil * 3.2);
+        this.ctx.translate(cx, cy + this.shipRecoil * 2.8);
         this.ctx.rotate(this.shipBank);
+        this.ctx.scale(jetRollScale, 1);
 
-        // Subtle atmospheric launch aura when Sonic Nova is charged
-        if (sonicFull) {
-            const shR = 56 + Math.sin(timestamp / 130) * 3;
-            const shG = this.ctx.createRadialGradient(0, -2, 18, 0, -2, shR);
-            shG.addColorStop(0, 'rgba(0, 255, 204, 0)');
-            shG.addColorStop(0.75, 'rgba(0, 255, 204, 0.16)');
-            shG.addColorStop(1, 'rgba(0, 255, 204, 0.36)');
-            this.ctx.fillStyle = shG;
-            this.ctx.beginPath(); this.ctx.arc(0, -2, shR, 0, Math.PI * 2); this.ctx.fill();
+        // Subtle supersonic vapor condensation trails from wingtips when charged/surging
+        if (sonicFull || Math.abs(this.shipBank) > 0.06) {
+            const vAlpha = sonicFull ? 0.42 : Math.min(0.32, Math.abs(this.shipBank) * 1.4);
+            this.ctx.save();
+            this.ctx.strokeStyle = sonicFull ? '#7dd3fc' : '#e2e8f0';
+            this.ctx.globalAlpha = vAlpha;
+            this.ctx.lineWidth = 2;
+            this.ctx.lineCap = 'round';
+            const vLen = sonicFull ? 52 : 30;
+            this.ctx.beginPath();
+            this.ctx.moveTo(-48, 22); this.ctx.lineTo(-50, 22 + vLen);
+            this.ctx.moveTo(48, 22); this.ctx.lineTo(50, 22 + vLen);
+            this.ctx.stroke();
+            this.ctx.restore();
         }
 
-        // 1. REALISTIC MAIN & BOOSTER ROCKET EXHAUST PLUMES (ORANGE -> GOLDEN -> WHITE-HOT MACH DIAMONDS)
-        const drawPlume = (px, py, baseW, baseLen, isMain) => {
-            const flicker = Math.random() * (isMain ? 14 : 9);
-            const len = baseLen + flicker + (sonicFull ? 16 : 0);
-            this.ctx.save();
-            // Outer incandescent orange-red flame
-            this.ctx.shadowColor = sonicFull ? '#00ffcc' : '#f97316';
-            this.ctx.shadowBlur = isMain ? 24 : 14;
-            const pGrad = this.ctx.createLinearGradient(px, py, px, py + len);
-            pGrad.addColorStop(0, '#ffffff');
-            pGrad.addColorStop(0.22, sonicFull ? '#7dd3fc' : '#fde047');
-            pGrad.addColorStop(0.62, sonicFull ? '#00ffcc' : '#f97316');
-            pGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
-            this.ctx.fillStyle = pGrad;
+        // 1. TWIN THRUST-VECTORING SUPERSONIC AFTERBURNER FLAMES (ZERO-BLUR LAYERED PLASMA + MACH SHOCK DIAMONDS)
+        [-9.5, 9.5].forEach(ex => {
+            const flicker = Math.random() * 12;
+            const len = (sonicFull ? 36 : 22) + flicker;
+
+            // Soft outer blue-cyan supersonic glow halo (zero shadowBlur!)
+            const outerG = this.ctx.createLinearGradient(ex, 26, ex, 26 + len * 1.25);
+            outerG.addColorStop(0, sonicFull ? 'rgba(0, 255, 204, 0.55)' : 'rgba(56, 189, 248, 0.5)');
+            outerG.addColorStop(0.55, sonicFull ? 'rgba(56, 189, 248, 0.25)' : 'rgba(249, 115, 22, 0.22)');
+            outerG.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            this.ctx.fillStyle = outerG;
             this.ctx.beginPath();
-            this.ctx.moveTo(px - baseW, py);
-            this.ctx.quadraticCurveTo(px - baseW * 0.9, py + len * 0.45, px, py + len);
-            this.ctx.quadraticCurveTo(px + baseW * 0.9, py + len * 0.45, px + baseW, py);
+            this.ctx.moveTo(ex - 7.5, 26);
+            this.ctx.quadraticCurveTo(ex - 6, 26 + len * 0.55, ex, 26 + len * 1.25);
+            this.ctx.quadraticCurveTo(ex + 6, 26 + len * 0.55, ex + 7.5, 26);
             this.ctx.closePath();
             this.ctx.fill();
 
-            // Inner white-hot supersonic core + Mach shock diamond
-            this.ctx.shadowBlur = 0;
+            // Primary fiery jet exhaust cone
+            const fGrad = this.ctx.createLinearGradient(ex, 26, ex, 26 + len);
+            fGrad.addColorStop(0, '#ffffff');
+            fGrad.addColorStop(0.24, sonicFull ? '#7dd3fc' : '#fde047');
+            fGrad.addColorStop(0.65, sonicFull ? '#00ffcc' : '#f97316');
+            fGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+            this.ctx.fillStyle = fGrad;
+            this.ctx.beginPath();
+            this.ctx.moveTo(ex - 4.8, 26);
+            this.ctx.quadraticCurveTo(ex - 4, 26 + len * 0.45, ex, 26 + len);
+            this.ctx.quadraticCurveTo(ex + 4, 26 + len * 0.45, ex + 4.8, 26);
+            this.ctx.closePath();
+            this.ctx.fill();
+
+            // Crisp white-hot Mach shock diamonds inside plume
             this.ctx.fillStyle = '#ffffff';
             this.ctx.beginPath();
-            this.ctx.moveTo(px - baseW * 0.48, py);
-            this.ctx.lineTo(px, py + len * 0.56);
-            this.ctx.lineTo(px + baseW * 0.48, py);
+            this.ctx.moveTo(ex, 27);
+            this.ctx.lineTo(ex + 2.4, 33);
+            this.ctx.lineTo(ex, 39);
+            this.ctx.lineTo(ex - 2.4, 33);
             this.ctx.closePath();
             this.ctx.fill();
 
-            if (isMain) {
-                this.ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-                this.ctx.beginPath();
-                this.ctx.moveTo(px, py + len * 0.42);
-                this.ctx.lineTo(px + baseW * 0.28, py + len * 0.54);
-                this.ctx.lineTo(px, py + len * 0.68);
-                this.ctx.lineTo(px - baseW * 0.28, py + len * 0.54);
-                this.ctx.closePath();
-                this.ctx.fill();
-            }
-            this.ctx.restore();
-        };
-
-        drawPlume(-24, 24, 5.2, 22, false);
-        drawPlume(24, 24, 5.2, 22, false);
-        drawPlume(0, 27, 9.5, 34, true);
-
-        // 2. SWEPT AERODYNAMIC TAIL STABILIZER FINS (METALLIC CRIMSON & DARK TITANIUM)
-        [-1, 1].forEach(s => {
-            const finG = this.ctx.createLinearGradient(s * 12, 4, s * 39, 28);
-            finG.addColorStop(0, '#991b1b');
-            finG.addColorStop(0.55, '#dc2626');
-            finG.addColorStop(1, '#450a0a');
-            this.ctx.fillStyle = finG;
-            this.ctx.strokeStyle = '#cbd5e1';
+            // Serrated Titanium Stealth Exhaust Nozzle
+            this.ctx.fillStyle = '#0f172a';
+            this.ctx.strokeStyle = '#94a3b8';
             this.ctx.lineWidth = 1.2;
             this.ctx.beginPath();
-            this.ctx.moveTo(s * 13, 2);
-            this.ctx.lineTo(s * 36, 17);
-            this.ctx.lineTo(s * 38, 28);
-            this.ctx.lineTo(s * 22, 22);
-            this.ctx.lineTo(s * 13, 23);
+            this.ctx.moveTo(ex - 5.2, 20);
+            this.ctx.lineTo(ex + 5.2, 20);
+            this.ctx.lineTo(ex + 4.2, 27.5);
+            this.ctx.lineTo(ex - 4.2, 27.5);
             this.ctx.closePath();
             this.ctx.fill();
             this.ctx.stroke();
+        });
 
-            // Inner metallic fin strut rib
-            this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+        // 2. TWIN UNDERWING PRECISION AUTOCANNONS & SIDEWINDER MISSILES (WITH MUZZLE RECOIL)
+        [-25, 25].forEach(gx => {
+            const ry = this.shipRecoil * 3.5;
+            this.ctx.fillStyle = '#1e293b';
+            this.ctx.strokeStyle = '#64748b';
             this.ctx.lineWidth = 1;
             this.ctx.beginPath();
-            this.ctx.moveTo(s * 16, 10); this.ctx.lineTo(s * 34, 21);
-            this.ctx.stroke();
-        });
-
-        // 3. TWIN SIDE SOLID-ROCKET BOOSTERS (SRBs) WITH CONICAL TIPS & RECOIL LASER CANNONS
-        [-24, 24].forEach(bx => {
-            const ry = this.shipRecoil * 3.2;
-            // Strut clamps connecting side booster to core fuselage
-            this.ctx.fillStyle = '#334155';
-            this.ctx.fillRect(bx > 0 ? 11 : -21, -2, 10, 3.5);
-            this.ctx.fillRect(bx > 0 ? 11 : -21, 12, 10, 3.5);
-
-            // Cylindrical booster body
-            const bGrad = this.ctx.createLinearGradient(bx - 5.5, 0, bx + 5.5, 0);
-            bGrad.addColorStop(0, '#475569');
-            bGrad.addColorStop(0.35, '#f1f5f9');
-            bGrad.addColorStop(0.65, '#cbd5e1');
-            bGrad.addColorStop(1, '#334155');
-            this.ctx.fillStyle = bGrad;
-            this.ctx.strokeStyle = '#1e293b';
-            this.ctx.lineWidth = 1.1;
-            this.ctx.beginPath();
-            this.ctx.roundRect(bx - 5, -12 + ry, 10, 32, 2);
+            this.ctx.roundRect(gx - 2.2, -9 + ry, 4.4, 22, 1.5);
             this.ctx.fill();
             this.ctx.stroke();
 
-            // Crimson booster nosecone + laser cannon emitter tip
-            this.ctx.fillStyle = '#dc2626';
+            // Missile nose tip / cannon muzzle flash
+            this.ctx.fillStyle = this.shipRecoil > 0.25 ? '#fde047' : '#e2e8f0';
             this.ctx.beginPath();
-            this.ctx.moveTo(bx, -23 + ry);
-            this.ctx.quadraticCurveTo(bx + 5, -16 + ry, bx + 5, -11 + ry);
-            this.ctx.lineTo(bx - 5, -11 + ry);
-            this.ctx.quadraticCurveTo(bx - 5, -16 + ry, bx, -23 + ry);
+            this.ctx.moveTo(gx, -14 + ry);
+            this.ctx.lineTo(gx + 2.2, -9 + ry);
+            this.ctx.lineTo(gx - 2.2, -9 + ry);
             this.ctx.closePath();
             this.ctx.fill();
-            this.ctx.stroke();
 
-            // Laser emitter tip glow
-            this.ctx.fillStyle = '#fde047';
-            this.ctx.shadowColor = '#f59e0b';
-            this.ctx.shadowBlur = this.shipRecoil > 0.2 ? 14 : 6;
-            this.ctx.beginPath(); this.ctx.arc(bx, -23 + ry, 2, 0, Math.PI * 2); this.ctx.fill();
-            this.ctx.shadowBlur = 0;
-
-            // Side booster engine bell nozzle
-            this.ctx.fillStyle = '#1e293b';
-            this.ctx.beginPath();
-            this.ctx.moveTo(bx - 3.6, 20 + ry);
-            this.ctx.lineTo(bx + 3.6, 20 + ry);
-            this.ctx.lineTo(bx + 5, 25 + ry);
-            this.ctx.lineTo(bx - 5, 25 + ry);
-            this.ctx.closePath();
-            this.ctx.fill();
+            if (this.shipRecoil > 0.2) {
+                this.ctx.fillStyle = 'rgba(253, 224, 71, 0.55)';
+                this.ctx.beginPath(); this.ctx.arc(gx, -15 + ry, 6 * this.shipRecoil, 0, Math.PI * 2); this.ctx.fill();
+            }
         });
 
-        // 4. MAIN ROCKET BELL ENGINE NOZZLE (DARK GUNMETAL WITH HEAT-TINTED RIM)
-        const nozG = this.ctx.createLinearGradient(-10, 20, 10, 28);
-        nozG.addColorStop(0, '#0f172a');
-        nozG.addColorStop(0.45, '#475569');
-        nozG.addColorStop(1, '#020617');
-        this.ctx.fillStyle = nozG;
-        this.ctx.strokeStyle = '#94a3b8';
-        this.ctx.lineWidth = 1.2;
+        // 3. SWEPT HORIZONTAL TAILPLANES (REAR ELEVATORS)
+        const tailGrad = this.ctx.createLinearGradient(-32, 14, 32, 28);
+        tailGrad.addColorStop(0, isLight ? '#64748b' : '#1e293b');
+        tailGrad.addColorStop(0.5, isLight ? '#cbd5e1' : '#475569');
+        tailGrad.addColorStop(1, isLight ? '#64748b' : '#1e293b');
+        this.ctx.fillStyle = tailGrad;
+        this.ctx.strokeStyle = isLight ? '#475569' : '#94a3b8';
+        this.ctx.lineWidth = 1.1;
         this.ctx.beginPath();
-        this.ctx.moveTo(-7.5, 20);
-        this.ctx.lineTo(7.5, 20);
-        this.ctx.lineTo(10.5, 28);
-        this.ctx.lineTo(-10.5, 28);
+        this.ctx.moveTo(-13, 12); this.ctx.lineTo(-31, 24); this.ctx.lineTo(-27, 29); this.ctx.lineTo(-12, 25); this.ctx.closePath();
+        this.ctx.moveTo(13, 12); this.ctx.lineTo(31, 24); this.ctx.lineTo(27, 29); this.ctx.lineTo(12, 25); this.ctx.closePath();
+        this.ctx.fill();
+        this.ctx.stroke();
+
+        // 4. MAIN SWEPT TRAPEZOIDAL STEALTH WINGS (F-22 RAPTOR AIRFRAME GEOMETRY)
+        const wingGrad = this.ctx.createLinearGradient(-50, -6, 50, 22);
+        wingGrad.addColorStop(0, isLight ? '#64748b' : '#1e293b');
+        wingGrad.addColorStop(0.24, isLight ? '#cbd5e1' : '#3b4a62');
+        wingGrad.addColorStop(0.5, isLight ? '#f8fafc' : '#64748b');
+        wingGrad.addColorStop(0.76, isLight ? '#cbd5e1' : '#3b4a62');
+        wingGrad.addColorStop(1, isLight ? '#64748b' : '#1e293b');
+        this.ctx.fillStyle = wingGrad;
+        this.ctx.strokeStyle = isLight ? '#334155' : '#94a3b8';
+        this.ctx.lineWidth = 1.25;
+        this.ctx.beginPath();
+        this.ctx.moveTo(0, -30);
+        this.ctx.lineTo(11, -14);    // Leading-edge root extension (LERX)
+        this.ctx.lineTo(15, -9);     // DSI stealth intake shoulder
+        this.ctx.lineTo(49, 13);     // Starboard wingtip leading edge
+        this.ctx.lineTo(47, 21);     // Starboard wingtip trailing edge
+        this.ctx.lineTo(17, 15);     // Trailing edge flap root
+        this.ctx.lineTo(14, 21);
+        this.ctx.lineTo(-14, 21);
+        this.ctx.lineTo(-17, 15);
+        this.ctx.lineTo(-47, 21);
+        this.ctx.lineTo(-49, 13);
+        this.ctx.lineTo(-15, -9);
+        this.ctx.lineTo(-11, -14);
         this.ctx.closePath();
         this.ctx.fill();
         this.ctx.stroke();
 
-        // 5. MAIN CYLINDRICAL AEROSPACE FUSELAGE (3D ROUNDED METALLIC WHITE-SILVER VOLUME SHADING)
-        const hullG = this.ctx.createLinearGradient(-15, 0, 15, 0);
-        hullG.addColorStop(0, '#475569');
-        hullG.addColorStop(0.24, '#e2e8f0');
-        hullG.addColorStop(0.45, '#ffffff');
-        hullG.addColorStop(0.74, '#cbd5e1');
-        hullG.addColorStop(1, '#334155');
-        this.ctx.fillStyle = hullG;
-        this.ctx.strokeStyle = '#1e293b';
-        this.ctx.lineWidth = 1.4;
-        this.ctx.beginPath();
-        this.ctx.moveTo(0, -50);
-        this.ctx.quadraticCurveTo(13, -34, 14.5, -14);
-        this.ctx.lineTo(14.5, 19);
-        this.ctx.lineTo(10, 22);
-        this.ctx.lineTo(-10, 22);
-        this.ctx.lineTo(-14.5, 19);
-        this.ctx.lineTo(-14.5, -14);
-        this.ctx.quadraticCurveTo(-13, -34, 0, -50);
-        this.ctx.closePath();
-        this.ctx.fill();
-        this.ctx.stroke();
-
-        // 6. AERODYNAMIC CRIMSON HEAT-SHIELD NOSECONE CAP
-        const noseG = this.ctx.createLinearGradient(-12, -48, 12, -26);
-        noseG.addColorStop(0, '#7f1d1d');
-        noseG.addColorStop(0.38, '#ef4444');
-        noseG.addColorStop(0.65, '#dc2626');
-        noseG.addColorStop(1, '#450a0a');
-        this.ctx.fillStyle = noseG;
-        this.ctx.beginPath();
-        this.ctx.moveTo(0, -50);
-        this.ctx.quadraticCurveTo(9.5, -38, 12.2, -26);
-        this.ctx.lineTo(-12.2, -26);
-        this.ctx.quadraticCurveTo(-9.5, -38, 0, -50);
-        this.ctx.closePath();
-        this.ctx.fill();
-
-        // Specular white highlight along nosecone & fuselage left-center ridge
-        this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.52)';
-        this.ctx.lineWidth = 2;
-        this.ctx.beginPath();
-        this.ctx.moveTo(-2, -44);
-        this.ctx.quadraticCurveTo(-6, -28, -6.5, 16);
-        this.ctx.stroke();
-
-        // Interstage Dark Titanium Band & Panel Seams
-        this.ctx.fillStyle = '#0f172a';
-        this.ctx.fillRect(-14.2, 6, 28.4, 5.5);
-        this.ctx.fillStyle = '#dc2626';
-        this.ctx.fillRect(-14.2, 12.5, 28.4, 2.5);
-        this.ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+        // Stealth Sawtooth Wing Panel Seams, Flaperon Hinge Lines & Low-Vis Tactical Chevrons
+        this.ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.28)' : 'rgba(226, 232, 240, 0.25)';
         this.ctx.lineWidth = 1;
         this.ctx.beginPath();
-        this.ctx.moveTo(-12.5, -25.5); this.ctx.lineTo(12.5, -25.5);
-        this.ctx.moveTo(-14, -4); this.ctx.lineTo(14, -4);
+        this.ctx.moveTo(-16, -5); this.ctx.lineTo(-46, 15);
+        this.ctx.moveTo(16, -5); this.ctx.lineTo(46, 15);
+        this.ctx.moveTo(-18, 12); this.ctx.lineTo(-44, 18);
+        this.ctx.moveTo(18, 12); this.ctx.lineTo(44, 18);
         this.ctx.stroke();
 
-        // 7. CIRCULAR REINFORCED CAPSULE PORTHOLE WINDOW WITH GLOSSY SKY-CYAN GLASS
-        this.ctx.fillStyle = '#1e293b';
-        this.ctx.strokeStyle = '#94a3b8';
+        // Low-Vis Squadron Tactical Chevron Markings on Wings
+        this.ctx.strokeStyle = sonicFull ? '#00ffcc' : (isLight ? '#2563eb' : '#38bdf8');
         this.ctx.lineWidth = 1.6;
         this.ctx.beginPath();
-        this.ctx.arc(0, -14, 7.2, 0, Math.PI * 2);
+        this.ctx.moveTo(-34, 11); this.ctx.lineTo(-29, 7); this.ctx.lineTo(-24, 11);
+        this.ctx.moveTo(24, 11); this.ctx.lineTo(29, 7); this.ctx.lineTo(34, 11);
+        this.ctx.stroke();
+
+        // Wingtip Aviation Nav Strobes (Port Red / Starboard Green-Cyan)
+        const strobeOn = Math.sin(timestamp / 170) > 0;
+        this.ctx.fillStyle = '#ff1744';
+        this.ctx.beginPath(); this.ctx.arc(-48, 16, strobeOn ? 2.5 : 1.6, 0, Math.PI * 2); this.ctx.fill();
+        this.ctx.fillStyle = '#00ffcc';
+        this.ctx.beginPath(); this.ctx.arc(48, 16, strobeOn ? 2.5 : 1.6, 0, Math.PI * 2); this.ctx.fill();
+
+        // 5. SCULPTED CENTRAL FIGHTER FUSELAGE & TWIN ENGINE NACELLE HUMP
+        const fuseG = this.ctx.createLinearGradient(-15, 0, 15, 0);
+        fuseG.addColorStop(0, isLight ? '#64748b' : '#1e293b');
+        fuseG.addColorStop(0.32, isLight ? '#e2e8f0' : '#475569');
+        fuseG.addColorStop(0.5, isLight ? '#ffffff' : '#94a3b8');
+        fuseG.addColorStop(0.68, isLight ? '#e2e8f0' : '#475569');
+        fuseG.addColorStop(1, isLight ? '#64748b' : '#1e293b');
+        this.ctx.fillStyle = fuseG;
+        this.ctx.strokeStyle = isLight ? '#334155' : '#cbd5e1';
+        this.ctx.lineWidth = 1.2;
+        this.ctx.beginPath();
+        this.ctx.moveTo(0, -49);     // Razor-sharp radar radome nose tip
+        this.ctx.quadraticCurveTo(6.5, -34, 9.5, -18);
+        this.ctx.lineTo(14.5, -6);   // Side intake chine
+        this.ctx.lineTo(15.5, 20);   // Twin engine nacelle housing
+        this.ctx.lineTo(11, 23);
+        this.ctx.lineTo(4, 21);
+        this.ctx.lineTo(0, 24);      // Central tail boom sting
+        this.ctx.lineTo(-4, 21);
+        this.ctx.lineTo(-11, 23);
+        this.ctx.lineTo(-15.5, 20);
+        this.ctx.lineTo(-14.5, -6);
+        this.ctx.lineTo(-9.5, -18);
+        this.ctx.quadraticCurveTo(-6.5, -34, 0, -49);
+        this.ctx.closePath();
         this.ctx.fill();
         this.ctx.stroke();
 
-        const portG = this.ctx.createRadialGradient(-2.2, -16.2, 1, 0, -14, 6);
-        portG.addColorStop(0, '#e0f2fe');
-        portG.addColorStop(0.45, '#38bdf8');
-        portG.addColorStop(1, '#0c4a6e');
-        this.ctx.fillStyle = portG;
+        // Nosecone Radar Radome Seam & Pitot Tube Needle
+        this.ctx.fillStyle = isLight ? '#475569' : '#334155';
         this.ctx.beginPath();
-        this.ctx.arc(0, -14, 5.4, 0, Math.PI * 2);
+        this.ctx.moveTo(0, -49);
+        this.ctx.quadraticCurveTo(4.2, -39, 5.8, -33);
+        this.ctx.lineTo(-5.8, -33);
+        this.ctx.quadraticCurveTo(-4.2, -39, 0, -49);
+        this.ctx.closePath();
+        this.ctx.fill();
+        this.ctx.strokeStyle = '#e2e8f0';
+        this.ctx.lineWidth = 1.1;
+        this.ctx.beginPath(); this.ctx.moveTo(0, -49); this.ctx.lineTo(0, -54); this.ctx.stroke();
+
+        // Dark Side Air Intake Shadows
+        this.ctx.fillStyle = '#090d16';
+        this.ctx.beginPath();
+        this.ctx.moveTo(-10, -14); this.ctx.lineTo(-15, -7); this.ctx.lineTo(-12, -5); this.ctx.closePath();
+        this.ctx.moveTo(10, -14); this.ctx.lineTo(15, -7); this.ctx.lineTo(12, -5); this.ctx.closePath();
         this.ctx.fill();
 
-        // Tiny curved glass reflection dot on porthole
-        this.ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-        this.ctx.beginPath();
-        this.ctx.arc(-2, -16, 1.5, 0, Math.PI * 2);
-        this.ctx.fill();
+        // 6. TWIN CANTED STEALTH VERTICAL TAIL FINS (OUTWARD-ANGLED V-TAIL RUDDERS)
+        [-1, 1].forEach(s => {
+            this.ctx.fillStyle = isLight ? '#475569' : '#0f172a';
+            this.ctx.strokeStyle = '#cbd5e1';
+            this.ctx.lineWidth = 1.1;
+            this.ctx.beginPath();
+            this.ctx.moveTo(s * 9.5, 3);
+            this.ctx.lineTo(s * 17.5, 19);
+            this.ctx.lineTo(s * 14.5, 22);
+            this.ctx.lineTo(s * 8.5, 16);
+            this.ctx.closePath();
+            this.ctx.fill();
+            this.ctx.stroke();
+        });
 
-        // Central Dorsal Stabilizer Fin Edge (Top-down 3D depth)
-        this.ctx.strokeStyle = '#b91c1c';
-        this.ctx.lineWidth = 2.6;
+        // 7. GOLD-CYAN TINTED RADAR-ABSORBENT BUBBLE COCKPIT CANOPY + SPECULAR GLASS GLINT
+        const canopyG = this.ctx.createLinearGradient(-5, -31, 6, -4);
+        canopyG.addColorStop(0, '#fde68a');
+        canopyG.addColorStop(0.32, '#0284c7');
+        canopyG.addColorStop(0.72, '#0c1f3d');
+        canopyG.addColorStop(1, '#020617');
+        this.ctx.fillStyle = canopyG;
+        this.ctx.strokeStyle = '#7dd3fc';
+        this.ctx.lineWidth = 1.15;
+        this.ctx.beginPath();
+        this.ctx.moveTo(0, -31);
+        this.ctx.quadraticCurveTo(6.5, -20, 4.8, -5);
+        this.ctx.quadraticCurveTo(0, -1.5, -4.8, -5);
+        this.ctx.quadraticCurveTo(-6.5, -20, 0, -31);
+        this.ctx.closePath();
+        this.ctx.fill();
+        this.ctx.stroke();
+
+        // Pilot HUD green glint + curved glass highlight streak
+        this.ctx.fillStyle = '#00ffcc';
+        this.ctx.fillRect(-1.8, -24, 3.6, 1.5);
+        this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+        this.ctx.lineWidth = 1.4;
         this.ctx.lineCap = 'round';
         this.ctx.beginPath();
-        this.ctx.moveTo(0, 8);
-        this.ctx.lineTo(0, 22);
+        this.ctx.moveTo(-2.2, -25);
+        this.ctx.quadraticCurveTo(-3.6, -16, -2.0, -8);
         this.ctx.stroke();
+
+        // Dorsal Spine Seam & Subtle Status Beacon
+        this.ctx.strokeStyle = 'rgba(226, 232, 240, 0.32)';
+        this.ctx.lineWidth = 1;
+        this.ctx.beginPath(); this.ctx.moveTo(0, -2); this.ctx.lineTo(0, 18); this.ctx.stroke();
+        this.ctx.fillStyle = sonicFull ? '#00ffcc' : '#38bdf8';
+        this.ctx.beginPath(); this.ctx.arc(0, 8, 2, 0, Math.PI * 2); this.ctx.fill();
 
         this.ctx.restore();
 
@@ -7348,6 +7406,7 @@ class SpaceTyperGame {
             this.ctx.stroke();
         }
 
+        this.ctx.setTransform(1, 0, 0, 1, 0, 0);
         let barWidth = 200;
         let barHeight = 8;
         let barX = (this.canvas.width - barWidth) / 2;
@@ -7563,7 +7622,11 @@ class WordRushGame {
         this.parent = parentModule;
         this.difficulty = difficulty;
         this.canvas = document.getElementById('arcadeCanvas');
-        this.ctx = this.canvas.getContext('2d');
+        this.ctx = this.canvas.getContext('2d', { alpha: false }) || this.canvas.getContext('2d');
+        this.shakeTime = 0;
+        this.shakeMag = 0;
+        this._bgCache = null;
+        this._vigCache = null;
         
         this.state = 'INIT'; 
         this.score = 0;
@@ -7706,6 +7769,8 @@ class WordRushGame {
         if(this.canvas && this.canvas.parentElement) {
             this.canvas.width = this.canvas.parentElement.clientWidth;
             this.canvas.height = this.canvas.parentElement.clientHeight;
+            this._bgCache = null;
+            this._vigCache = null;
         }
     }
 
@@ -8188,20 +8253,24 @@ class WordRushGame {
     }
 
     createExplosion(x, y, color, amount, speedMultiplier = 8) {
-        for(let i=0; i<amount; i++) {
+        const cap = 130;
+        const count = Math.min(amount, 22);
+        for(let i=0; i<count; i++) {
             this.particles.push({
                 x: x, y: y, 
                 vx: (Math.random() - 0.5) * speedMultiplier, vy: (Math.random() - 0.5) * speedMultiplier, 
-                life: Math.random() * 0.8 + 0.4, 
-                color: Math.random() > 0.5 ? color : '#ffffff', size: Math.random() * 3 + 1
+                life: Math.random() * 0.72 + 0.36, 
+                color: Math.random() > 0.5 ? color : '#ffffff', size: Math.random() * 3.4 + 1.4
             });
+        }
+        if (this.particles.length > cap) {
+            this.particles.splice(0, this.particles.length - cap);
         }
     }
 
     screenShake(intensity) {
-        const vp = document.getElementById('gameViewport');
-        vp.style.transform = `translate(${(Math.random()-0.5)*intensity}px, ${(Math.random()-0.5)*intensity}px)`;
-        setTimeout(() => vp.style.transform = 'translate(0,0)', 50);
+        this.shakeMag = Math.max(this.shakeMag || 0, Math.min(16, intensity * 0.6));
+        this.shakeTime = Math.max(this.shakeTime || 0, 150);
     }
 
     updateHUD(flashHit = false) {
@@ -8226,9 +8295,15 @@ class WordRushGame {
         if (cin && cin.active) {
             cin.elapsed += rawDt;
             const p = Math.min(1, cin.elapsed / cin.duration);
-            if (p < 0.14) timeScale = 1 - (p / 0.14) * 0.86;
-            else if (p < 0.84) timeScale = 0.14;
-            else timeScale = 0.14 + ((p - 0.84) / 0.16) * 0.86;
+            if (p < 0.16) {
+                const u = p / 0.16;
+                timeScale = 1 - (0.5 - 0.5 * Math.cos(Math.PI * u)) * 0.86;
+            } else if (p < 0.82) {
+                timeScale = 0.14;
+            } else {
+                const u = (p - 0.82) / 0.18;
+                timeScale = 0.14 + (0.5 - 0.5 * Math.cos(Math.PI * u)) * 0.86;
+            }
 
             if (!cin.waveFired && p >= 0.12) {
                 cin.waveFired = true;
@@ -8254,8 +8329,8 @@ class WordRushGame {
                     }
                     this.lightningBolts.push({ points: segs, alpha: 1.0 });
                     this.shockwaves.push({ x: tx, y: ty, radius: 8, maxRadius: 95, speed: 9, color: '#eab308', width: 5, alpha: 0.95 });
-                    this.createExplosion(tx, ty, '#00e5ff', 26, 13);
-                    this.createExplosion(tx, ty, '#eab308', 18, 10);
+                    this.createExplosion(tx, ty, '#00e5ff', 14, 13);
+                    this.createExplosion(tx, ty, '#eab308', 8, 10);
                     this.playSound(1250, 'triangle', 0.08, 320);
                 };
 
@@ -8298,12 +8373,27 @@ class WordRushGame {
         }
         let dt = rawDt * timeScale;
 
-        // 1. Cool Electric Background
-        let bgGrad = this.ctx.createRadialGradient(this.canvas.width/2, this.canvas.height/2, 0, this.canvas.width/2, this.canvas.height/2, this.canvas.width);
-        bgGrad.addColorStop(0, '#0f172a'); // Dark Slate
-        bgGrad.addColorStop(1, '#020617'); // Almost Black
-        this.ctx.fillStyle = bgGrad;
+        const rf = rawDt / 16.667;
+        const sf = dt / 16.667;
+
+        this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+        if (!this._bgCache) {
+            const bgGrad = this.ctx.createRadialGradient(this.canvas.width/2, this.canvas.height/2, 0, this.canvas.width/2, this.canvas.height/2, this.canvas.width);
+            bgGrad.addColorStop(0, '#0f172a');
+            bgGrad.addColorStop(1, '#020617');
+            this._bgCache = bgGrad;
+        }
+        this.ctx.fillStyle = this._bgCache;
         this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+        if (this.shakeTime > 0) {
+            this.shakeTime = Math.max(0, this.shakeTime - rawDt);
+            const decay = this.shakeTime / 150;
+            const sx = (Math.random() - 0.5) * this.shakeMag * decay;
+            const sy = (Math.random() - 0.5) * this.shakeMag * decay;
+            this.ctx.setTransform(1, 0, 0, 1, sx, sy);
+            if (this.shakeTime === 0) this.shakeMag = 0;
+        }
 
         // Subtle Cyber Grid
         this.ctx.strokeStyle = 'rgba(234, 179, 8, 0.04)'; // Faint yellow
@@ -8591,32 +8681,38 @@ class WordRushGame {
             }
         }
 
-        // Draw Particles
+        // Butter-Smooth Normalized Particles
         for(let i=this.particles.length-1; i>=0; i--) {
             let p = this.particles[i];
-            p.x += p.vx; p.y += p.vy; p.life -= 0.03; 
+            p.x += p.vx * sf; p.y += p.vy * sf; p.life -= 0.026 * rf; 
+            if(p.life <= 0) { this.particles.splice(i, 1); continue; }
             this.ctx.fillStyle = p.color; this.ctx.globalAlpha = Math.max(0, p.life);
-            this.ctx.beginPath(); this.ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); this.ctx.fill();
-            if(p.life <= 0) this.particles.splice(i, 1);
+            const sz = p.size * 1.45;
+            this.ctx.fillRect(p.x - sz * 0.5, p.y - sz * 0.5, sz, sz);
         }
         this.ctx.globalAlpha = 1.0;
 
-        // Slow-Mo Overcharge Vignette, Speedlines & Pulsing Tesla Core
+        // Cached Vignette + Pulsing Dual-Ring Tesla Core
         if (this.superCinematic && this.superCinematic.active) {
             const c = this.superCinematic;
             const cp = Math.min(1, c.elapsed / c.duration);
-            const vAlpha = Math.sin(cp * Math.PI) * 0.58;
+            const vAlpha = Math.sin(cp * Math.PI) * 0.56;
+            if (!this._vigCache) {
+                const vig = this.ctx.createRadialGradient(c.cx, c.cy, 60, c.cx, c.cy, c.maxR);
+                vig.addColorStop(0, 'rgba(0, 229, 255, 0.22)');
+                vig.addColorStop(0.6, 'rgba(2, 6, 23, 0.58)');
+                vig.addColorStop(1, 'rgba(2, 6, 23, 0.96)');
+                this._vigCache = vig;
+            }
             this.ctx.save();
-            const vig = this.ctx.createRadialGradient(c.cx, c.cy, 60, c.cx, c.cy, c.maxR);
-            vig.addColorStop(0, `rgba(0, 229, 255, ${vAlpha * 0.25})`);
-            vig.addColorStop(0.6, `rgba(2, 6, 23, ${vAlpha * 0.6})`);
-            vig.addColorStop(1, `rgba(2, 6, 23, ${vAlpha})`);
-            this.ctx.fillStyle = vig;
+            this.ctx.globalAlpha = vAlpha;
+            this.ctx.fillStyle = this._vigCache;
             this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 
             this.ctx.translate(c.cx, c.cy);
             this.ctx.rotate(cp * Math.PI * 2.5);
-            this.ctx.strokeStyle = `rgba(0, 229, 255, ${vAlpha * 1.1})`;
+            this.ctx.strokeStyle = '#00e5ff';
+            this.ctx.globalAlpha = Math.min(1, vAlpha * 1.2);
             this.ctx.lineWidth = 3;
             this.ctx.setLineDash([12, 8]);
             this.ctx.beginPath(); this.ctx.arc(0, 0, 56 + Math.sin(cp * Math.PI) * 24, 0, Math.PI * 2); this.ctx.stroke();
@@ -8624,78 +8720,85 @@ class WordRushGame {
             this.ctx.restore();
         }
 
-        // Draw Super Strike Shockwaves (use rawDt for crisp slow-mo visuals)
+        // Butter-Smooth Zero-Blur Layered Shockwaves
         for (let i = this.shockwaves.length - 1; i >= 0; i--) {
             const sw = this.shockwaves[i];
-            sw.radius += sw.speed * (rawDt / 16);
-            sw.alpha -= 0.013 * (rawDt / 16);
+            sw.radius += sw.speed * rf;
+            sw.alpha -= 0.013 * rf;
             if (sw.alpha <= 0 || sw.radius >= sw.maxRadius) {
                 this.shockwaves.splice(i, 1);
                 continue;
             }
+            const lw = Math.max(1.5, sw.width * sw.alpha);
             this.ctx.save();
-            this.ctx.globalAlpha = Math.max(0, sw.alpha);
-            this.ctx.beginPath();
-            this.ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
             this.ctx.strokeStyle = sw.color;
-            this.ctx.lineWidth = Math.max(1.5, sw.width * sw.alpha);
-            this.ctx.shadowColor = sw.color;
-            this.ctx.shadowBlur = 24;
-            this.ctx.stroke();
+            this.ctx.globalAlpha = Math.max(0, sw.alpha * 0.24);
+            this.ctx.lineWidth = lw * 2.5;
+            this.ctx.beginPath(); this.ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2); this.ctx.stroke();
+
+            this.ctx.globalAlpha = Math.max(0, sw.alpha);
+            this.ctx.lineWidth = lw;
+            this.ctx.beginPath(); this.ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2); this.ctx.stroke();
             this.ctx.restore();
         }
 
-        // Draw Super Strike Electric Lightning Arcs
+        // Butter-Smooth Zero-Blur Layered Electric Lightning Arcs
         for (let i = this.lightningBolts.length - 1; i >= 0; i--) {
             const bolt = this.lightningBolts[i];
-            bolt.alpha -= 0.019 * (rawDt / 16);
+            bolt.alpha -= 0.019 * rf;
             if (bolt.alpha <= 0) {
                 this.lightningBolts.splice(i, 1);
                 continue;
             }
             this.ctx.save();
-            this.ctx.globalAlpha = Math.max(0, bolt.alpha);
             this.ctx.beginPath();
-            bolt.points.forEach((pt, idx) => {
-                if (idx === 0) this.ctx.moveTo(pt.x, pt.y);
+            for (let k = 0; k < bolt.points.length; k++) {
+                const pt = bolt.points[k];
+                if (k === 0) this.ctx.moveTo(pt.x, pt.y);
                 else this.ctx.lineTo(pt.x, pt.y);
-            });
+            }
             this.ctx.strokeStyle = '#00e5ff';
-            this.ctx.lineWidth = 4.5 * bolt.alpha;
-            this.ctx.shadowColor = '#00e5ff';
-            this.ctx.shadowBlur = 18;
+            this.ctx.globalAlpha = Math.max(0, bolt.alpha * 0.28);
+            this.ctx.lineWidth = 10 * bolt.alpha;
             this.ctx.stroke();
+
+            this.ctx.globalAlpha = Math.max(0, bolt.alpha);
+            this.ctx.lineWidth = 3.8 * bolt.alpha;
+            this.ctx.stroke();
+
             this.ctx.strokeStyle = '#ffffff';
-            this.ctx.lineWidth = 1.6 * bolt.alpha;
+            this.ctx.lineWidth = 1.5 * bolt.alpha;
             this.ctx.stroke();
             this.ctx.restore();
         }
 
-        // Screen Flash Overlay on Super Strike
         if (this.screenFlash > 0) {
-            this.ctx.save();
-            this.ctx.fillStyle = `rgba(0, 229, 255, ${this.screenFlash * 0.28})`;
+            this.ctx.fillStyle = `rgba(0, 229, 255, ${this.screenFlash * 0.25})`;
             this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-            this.ctx.restore();
-            this.screenFlash = Math.max(0, this.screenFlash - 0.045 * (dt / 16));
+            this.screenFlash = Math.max(0, this.screenFlash - 0.032 * rf);
         }
 
-        // Draw Greetings
+        this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+
         for (let i = this.greetings.length - 1; i >= 0; i--) {
             let g = this.greetings[i];
-            g.y -= 1.5; g.alpha -= 0.015; 
-            if (g.scale < 1.2) g.scale += 0.08; 
+            g.y -= 1.3 * rf; g.alpha -= 0.013 * rf; 
+            if (g.scale < 1.2) g.scale += 0.075 * rf; 
 
             this.ctx.save();
             this.ctx.globalAlpha = Math.max(0, g.alpha);
             this.ctx.textAlign = 'center'; this.ctx.textBaseline = 'middle';
-            this.ctx.shadowColor = g.comboVal === 'OVERCHARGE' ? '#00e5ff' : '#eab308';
-            this.ctx.shadowBlur = 25; this.ctx.fillStyle = '#ffffff'; 
             let currentScale = Math.min(g.scale, 1.2);
+            const gAccent = g.comboVal === 'SLOW-MO OVERCHARGE' ? '#00e5ff' : '#eab308';
             this.ctx.font = `800 ${25 * currentScale}px 'JetBrains Mono', monospace`;
             const topTxt = typeof g.comboVal === 'number' ? `${g.comboVal} COMBO!` : g.comboVal;
+            this.ctx.fillStyle = gAccent;
             this.ctx.fillText(topTxt, this.canvas.width / 2, g.y - (25 * currentScale));
             this.ctx.font = `900 ${45 * currentScale}px 'JetBrains Mono', monospace`;
+            this.ctx.lineWidth = 4;
+            this.ctx.strokeStyle = gAccent;
+            this.ctx.strokeText(g.text, this.canvas.width / 2, g.y + (15 * currentScale));
+            this.ctx.fillStyle = '#ffffff';
             this.ctx.fillText(g.text, this.canvas.width / 2, g.y + (15 * currentScale));
             this.ctx.restore();
 
@@ -8884,7 +8987,12 @@ class TypingRacerGame {
         this.parent = parentModule;
         this.difficulty = difficulty;
         this.canvas = document.getElementById('arcadeCanvas');
-        this.ctx = this.canvas.getContext('2d');
+        this.ctx = this.canvas.getContext('2d', { alpha: false }) || this.canvas.getContext('2d');
+        this.shakeTime = 0;
+        this.shakeMag = 0;
+        this._skyCache = null;
+        this._floorCache = null;
+        this._vigCache = null;
         
         this.state = 'INIT'; 
         this.distance = 0;
@@ -9083,6 +9191,9 @@ class TypingRacerGame {
             this.canvas.height = this.canvas.parentElement.clientHeight;
             this.focalLength = this.canvas.width * 0.8;
             this.cameraY = this.canvas.height * 0.35;
+            this._skyCache = null;
+            this._floorCache = null;
+            this._vigCache = null;
         }
     }
 
@@ -9767,20 +9878,24 @@ class TypingRacerGame {
     }
 
     createExplosion(x, y, color, amount, speedMultiplier = 8) {
-        for(let i=0; i<amount; i++) {
+        const cap = 130;
+        const count = Math.min(amount, 22);
+        for(let i=0; i<count; i++) {
             this.particles.push({
                 x: x, y: y, 
                 vx: (Math.random() - 0.5) * speedMultiplier, vy: (Math.random() - 0.5) * speedMultiplier, 
-                life: Math.random() * 0.8 + 0.4, 
-                color: Math.random() > 0.5 ? color : '#ffffff', size: Math.random() * 4 + 1
+                life: Math.random() * 0.72 + 0.34, 
+                color: Math.random() > 0.5 ? color : '#ffffff', size: Math.random() * 3.6 + 1.4
             });
+        }
+        if (this.particles.length > cap) {
+            this.particles.splice(0, this.particles.length - cap);
         }
     }
 
     screenShake(intensity) {
-        const vp = document.getElementById('gameViewport');
-        vp.style.transform = `translate(${(Math.random()-0.5)*intensity}px, ${(Math.random()-0.5)*intensity}px)`;
-        setTimeout(() => vp.style.transform = 'translate(0,0)', 50);
+        this.shakeMag = Math.max(this.shakeMag || 0, Math.min(16, intensity * 0.6));
+        this.shakeTime = Math.max(this.shakeTime || 0, 150);
     }
 
     updateHUD(flashHit = false) {
@@ -9804,9 +9919,15 @@ class TypingRacerGame {
         if (trCin && trCin.active) {
             trCin.elapsed += rawDt;
             const p = Math.min(1, trCin.elapsed / trCin.duration);
-            if (p < 0.14) timeScale = 1 - (p / 0.14) * 0.82;
-            else if (p < 0.82) timeScale = 0.18;
-            else timeScale = 0.18 + ((p - 0.82) / 0.18) * 0.82;
+            if (p < 0.16) {
+                const u = p / 0.16;
+                timeScale = 1 - (0.5 - 0.5 * Math.cos(Math.PI * u)) * 0.82;
+            } else if (p < 0.82) {
+                timeScale = 0.18;
+            } else {
+                const u = (p - 0.82) / 0.18;
+                timeScale = 0.18 + (0.5 - 0.5 * Math.cos(Math.PI * u)) * 0.82;
+            }
             if (p >= 1 && this.missiles.length === 0) {
                 trCin.active = false;
                 this.superCinematic = null;
@@ -9836,13 +9957,27 @@ class TypingRacerGame {
         // ==========================================
         // 1. SKY, SUN & STARS (UPGRADED)
         // ==========================================
-        // Sunset Synthwave Gradient
-        let skyGrad = this.ctx.createLinearGradient(0, 0, 0, horizonY);
-        skyGrad.addColorStop(0, '#020024'); // Deep space blue
-        skyGrad.addColorStop(0.5, '#16093b'); // Purple mid
-        skyGrad.addColorStop(1, '#ff00cc'); // Neon pink at horizon
+        const rf = rawDt / 16.667;
+        this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+        if (!this._skyCache) {
+            const sg = this.ctx.createLinearGradient(0, 0, 0, horizonY);
+            sg.addColorStop(0, '#020024');
+            sg.addColorStop(0.5, '#16093b');
+            sg.addColorStop(1, '#ff00cc');
+            this._skyCache = sg;
+        }
+        let skyGrad = this._skyCache;
         this.ctx.fillStyle = skyGrad; 
         this.ctx.fillRect(0, 0, this.canvas.width, horizonY);
+
+        if (this.shakeTime > 0) {
+            this.shakeTime = Math.max(0, this.shakeTime - rawDt);
+            const decay = this.shakeTime / 150;
+            const sx = (Math.random() - 0.5) * this.shakeMag * decay;
+            const sy = (Math.random() - 0.5) * this.shakeMag * decay;
+            this.ctx.setTransform(1, 0, 0, 1, sx, sy);
+            if (this.shakeTime === 0) this.shakeMag = 0;
+        }
         
         // Twinkling Stars
         this.ctx.fillStyle = '#ffffff';
@@ -9902,9 +10037,13 @@ class TypingRacerGame {
         // 3. ROAD BACKGROUND & PERSPECTIVE GRID (FIXED GAP)
         // ==========================================
         // Zameen par horizon se milta hua ek glow (Black gap ko fill karne ke liye)
-        let floorGrad = this.ctx.createLinearGradient(0, horizonY, 0, horizonY + 150);
-        floorGrad.addColorStop(0, 'rgba(255, 0, 204, 0.3)'); // Horizon pe pink glow
-        floorGrad.addColorStop(1, '#0a0a16'); // Neeche aate-aate dark
+        if (!this._floorCache) {
+            const fg = this.ctx.createLinearGradient(0, horizonY, 0, horizonY + 150);
+            fg.addColorStop(0, 'rgba(255, 0, 204, 0.3)');
+            fg.addColorStop(1, '#0a0a16');
+            this._floorCache = fg;
+        }
+        let floorGrad = this._floorCache;
         
         this.ctx.fillStyle = floorGrad;
         this.ctx.fillRect(0, horizonY, this.canvas.width, this.canvas.height - horizonY);
@@ -10807,28 +10946,34 @@ class TypingRacerGame {
 
         this.ctx.restore(); // Restore canvas rotation
 
-        // Slow-Mo Synthwave Vignette & Speedlines during Nitro Missile Barrage
+        // Cached Slow-Mo Vignette & Single-Path Batched Speedlines
         if (this.superCinematic && this.superCinematic.active) {
             const cp = Math.min(1, this.superCinematic.elapsed / this.superCinematic.duration);
-            const vAlpha = Math.sin(cp * Math.PI) * 0.52;
+            const vAlpha = Math.sin(cp * Math.PI) * 0.54;
             const maxR = Math.hypot(this.canvas.width, this.canvas.height);
+            if (!this._vigCache) {
+                const vg = this.ctx.createRadialGradient(centerX, horizonY + 80, 90, centerX, horizonY + 80, maxR * 0.72);
+                vg.addColorStop(0, 'rgba(0, 255, 204, 0.06)');
+                vg.addColorStop(0.62, 'rgba(14, 4, 34, 0.56)');
+                vg.addColorStop(1, 'rgba(6, 2, 18, 0.96)');
+                this._vigCache = vg;
+            }
             this.ctx.save();
-            const vig = this.ctx.createRadialGradient(centerX, horizonY + 80, 90, centerX, horizonY + 80, maxR * 0.72);
-            vig.addColorStop(0, 'rgba(0, 255, 204, 0.05)');
-            vig.addColorStop(0.62, `rgba(14, 4, 34, ${vAlpha * 0.55})`);
-            vig.addColorStop(1, `rgba(6, 2, 18, ${vAlpha})`);
-            this.ctx.fillStyle = vig;
+            this.ctx.globalAlpha = vAlpha;
+            this.ctx.fillStyle = this._vigCache;
             this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 
-            this.ctx.strokeStyle = `rgba(255, 0, 204, ${vAlpha * 0.45})`;
+            this.ctx.strokeStyle = '#ff00cc';
+            this.ctx.globalAlpha = vAlpha * 0.45;
             this.ctx.lineWidth = 1.6;
-            for (let k = 0; k < 20; k++) {
-                const a = (Math.PI * 2 / 20) * k + cp * 0.4;
-                this.ctx.beginPath();
-                this.ctx.moveTo(centerX + Math.cos(a) * (maxR * 0.42), horizonY + Math.sin(a) * (maxR * 0.42));
-                this.ctx.lineTo(centerX + Math.cos(a) * maxR, horizonY + Math.sin(a) * maxR);
-                this.ctx.stroke();
+            this.ctx.beginPath();
+            for (let k = 0; k < 18; k++) {
+                const a = (Math.PI * 2 / 18) * k + cp * 0.4;
+                const ca = Math.cos(a), sa = Math.sin(a);
+                this.ctx.moveTo(centerX + ca * (maxR * 0.44), horizonY + sa * (maxR * 0.44));
+                this.ctx.lineTo(centerX + ca * maxR, horizonY + sa * maxR);
             }
+            this.ctx.stroke();
             this.ctx.restore();
         }
 
@@ -10885,52 +11030,67 @@ class TypingRacerGame {
             const vy = m.y - prevY;
             if (Math.hypot(vx, vy) > 0.2) m.angle = Math.atan2(vy, vx);
 
-            // Push to glowing ribbon trail
-            m.trail.push({ x: m.x, y: m.y });
-            if (m.trail.length > 14) m.trail.shift();
-
-            // Exhaust smoke & neon spark trail particles
-            if (Math.random() < 0.85) {
-                this.particles.push({
-                    x: m.x - Math.cos(m.angle) * 12,
-                    y: m.y - Math.sin(m.angle) * 12,
-                    vx: (Math.random() - 0.5) * 2.2 - Math.cos(m.angle) * 1.6,
-                    vy: (Math.random() - 0.5) * 2.2 - Math.sin(m.angle) * 1.6,
-                    life: 0.42 + Math.random() * 0.25,
-                    color: Math.random() > 0.35 ? m.color : '#fde047',
-                    size: 1.8 + Math.random() * 2.4
-                });
+            // Time-sampled silky ribbon trail (identical smoothness at 60/90/120Hz)
+            m.trailTick = (m.trailTick || 0) + mDt;
+            if (m.trailTick >= 15) {
+                m.trailTick = 0;
+                m.trail.push({ x: m.x, y: m.y });
+                if (m.trail.length > 10) m.trail.shift();
+                if (this.particles.length < 125) {
+                    this.particles.push({
+                        x: m.x - Math.cos(m.angle) * 12,
+                        y: m.y - Math.sin(m.angle) * 12,
+                        vx: (Math.random() - 0.5) * 1.9 - Math.cos(m.angle) * 1.4,
+                        vy: (Math.random() - 0.5) * 1.9 - Math.sin(m.angle) * 1.4,
+                        life: 0.38 + Math.random() * 0.22,
+                        color: Math.random() > 0.35 ? m.color : '#fde047',
+                        size: 1.8 + Math.random() * 1.8
+                    });
+                }
             }
 
-            // Draw glowing neon contrail ribbon
+            // ZERO-BLUR 3-PASS BATCHED NEON CONTRAIL RIBBON (Butter smooth!)
             if (m.trail.length > 1) {
                 this.ctx.save();
+                this.ctx.lineCap = 'round';
+                this.ctx.lineJoin = 'round';
+                this.ctx.beginPath();
+                this.ctx.moveTo(m.trail[0].x, m.trail[0].y);
                 for (let k = 1; k < m.trail.length; k++) {
-                    const frac = k / m.trail.length;
-                    this.ctx.strokeStyle = m.color;
-                    this.ctx.globalAlpha = frac * 0.82;
-                    this.ctx.lineWidth = Math.max(1.2, frac * 6.5);
-                    this.ctx.lineCap = 'round';
-                    this.ctx.shadowColor = m.color;
-                    this.ctx.shadowBlur = 14;
-                    this.ctx.beginPath();
-                    this.ctx.moveTo(m.trail[k - 1].x, m.trail[k - 1].y);
                     this.ctx.lineTo(m.trail[k].x, m.trail[k].y);
-                    this.ctx.stroke();
                 }
+                this.ctx.lineTo(m.x, m.y);
+                this.ctx.strokeStyle = m.color;
+                this.ctx.globalAlpha = 0.24;
+                this.ctx.lineWidth = 10;
+                this.ctx.stroke();
+
+                this.ctx.globalAlpha = 0.85;
+                this.ctx.lineWidth = 3.8;
+                this.ctx.stroke();
+
+                this.ctx.strokeStyle = '#ffffff';
+                this.ctx.globalAlpha = 0.72;
+                this.ctx.lineWidth = 1.4;
+                this.ctx.stroke();
                 this.ctx.restore();
             }
 
-            // Draw sleek 3D Cyberpunk Homing Missile rotated along flight vector
+            // Sleek 3D Homing Missile (Zero-blur layered thruster)
             this.ctx.save();
             this.ctx.translate(m.x, m.y);
             this.ctx.rotate(m.angle);
 
-            // Fiery plasma thruster plume behind missile
-            const plumeLen = 14 + Math.random() * 12;
+            const plumeLen = 14 + Math.random() * 10;
+            this.ctx.fillStyle = 'rgba(255, 0, 204, 0.36)';
+            this.ctx.beginPath();
+            this.ctx.moveTo(-9, -6.5);
+            this.ctx.lineTo(-14 - plumeLen * 1.25, 0);
+            this.ctx.lineTo(-9, 6.5);
+            this.ctx.closePath();
+            this.ctx.fill();
+
             this.ctx.fillStyle = '#fde047';
-            this.ctx.shadowColor = '#ff00cc';
-            this.ctx.shadowBlur = 18;
             this.ctx.beginPath();
             this.ctx.moveTo(-10, -3.5);
             this.ctx.lineTo(-10 - plumeLen, 0);
@@ -10938,10 +11098,7 @@ class TypingRacerGame {
             this.ctx.closePath();
             this.ctx.fill();
 
-            // Stabilizer tail fins
             this.ctx.fillStyle = m.color;
-            this.ctx.shadowColor = m.color;
-            this.ctx.shadowBlur = 12;
             this.ctx.beginPath();
             this.ctx.moveTo(-11, -3); this.ctx.lineTo(-15, -9); this.ctx.lineTo(-5, -3);
             this.ctx.moveTo(-11, 3); this.ctx.lineTo(-15, 9); this.ctx.lineTo(-5, 3);
@@ -11029,84 +11186,83 @@ class TypingRacerGame {
         }
 
         // Render impact shockwave rings (both launch ring & word detonation rings)
+        // Butter-Smooth Zero-Blur Layered Impact Shockwaves
         for (let i = this.impactRings.length - 1; i >= 0; i--) {
             const ring = this.impactRings[i];
-            ring.radius += ring.speed * (mDt / 16);
+            ring.radius += ring.speed * (mDt / 16.667);
             const rp = Math.min(1, ring.radius / ring.maxRadius);
             ring.alpha = Math.max(0, 1 - Math.pow(rp, 1.3));
-
-            this.ctx.save();
-            // Bright blast core flash
-            if (rp < 0.4) {
-                const cAlpha = 1 - rp / 0.4;
-                const coreG = this.ctx.createRadialGradient(ring.x, ring.y, 0, ring.x, ring.y, ring.radius * 0.9);
-                coreG.addColorStop(0, `rgba(255, 255, 255, ${0.95 * cAlpha})`);
-                coreG.addColorStop(0.5, `rgba(253, 224, 71, ${0.55 * cAlpha})`);
-                coreG.addColorStop(1, 'rgba(255, 0, 204, 0)');
-                this.ctx.fillStyle = coreG;
-                this.ctx.beginPath();
-                this.ctx.arc(ring.x, ring.y, ring.radius * 0.9, 0, Math.PI * 2);
-                this.ctx.fill();
-            }
-            // Outer neon shock ring
-            this.ctx.globalAlpha = ring.alpha;
-            this.ctx.strokeStyle = ring.color;
-            this.ctx.lineWidth = Math.max(1.5, ring.width * ring.alpha);
-            this.ctx.shadowColor = ring.color;
-            this.ctx.shadowBlur = 24;
-            this.ctx.beginPath();
-            this.ctx.arc(ring.x, ring.y, ring.radius, 0, Math.PI * 2);
-            this.ctx.stroke();
-
-            // Inner golden shock ring
-            this.ctx.strokeStyle = ring.secondary || '#ffffff';
-            this.ctx.lineWidth = Math.max(1, (ring.width * 0.5) * ring.alpha);
-            this.ctx.beginPath();
-            this.ctx.arc(ring.x, ring.y, ring.radius * 0.68, 0, Math.PI * 2);
-            this.ctx.stroke();
-            this.ctx.restore();
-
             if (ring.radius >= ring.maxRadius || ring.alpha <= 0.01) {
                 this.impactRings.splice(i, 1);
+                continue;
             }
+
+            this.ctx.save();
+            if (rp < 0.36) {
+                const cAlpha = 1 - rp / 0.36;
+                this.ctx.fillStyle = '#fde047';
+                this.ctx.globalAlpha = 0.38 * cAlpha;
+                this.ctx.beginPath(); this.ctx.arc(ring.x, ring.y, ring.radius * 0.72, 0, Math.PI * 2); this.ctx.fill();
+                this.ctx.fillStyle = '#ffffff';
+                this.ctx.globalAlpha = 0.72 * cAlpha;
+                this.ctx.beginPath(); this.ctx.arc(ring.x, ring.y, ring.radius * 0.36, 0, Math.PI * 2); this.ctx.fill();
+            }
+            const lw = Math.max(1.5, ring.width * ring.alpha);
+            this.ctx.strokeStyle = ring.color;
+            this.ctx.globalAlpha = ring.alpha * 0.24;
+            this.ctx.lineWidth = lw * 2.4;
+            this.ctx.beginPath(); this.ctx.arc(ring.x, ring.y, ring.radius, 0, Math.PI * 2); this.ctx.stroke();
+
+            this.ctx.globalAlpha = ring.alpha;
+            this.ctx.lineWidth = lw;
+            this.ctx.beginPath(); this.ctx.arc(ring.x, ring.y, ring.radius, 0, Math.PI * 2); this.ctx.stroke();
+
+            this.ctx.strokeStyle = ring.secondary || '#ffffff';
+            this.ctx.lineWidth = Math.max(1, (ring.width * 0.48) * ring.alpha);
+            this.ctx.beginPath(); this.ctx.arc(ring.x, ring.y, ring.radius * 0.68, 0, Math.PI * 2); this.ctx.stroke();
+            this.ctx.restore();
         }
 
         if (this.boomFlash > 0) {
-            this.ctx.save();
             this.ctx.fillStyle = `rgba(255, 0, 204, ${this.boomFlash * 0.16})`;
             this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-            this.ctx.fillStyle = `rgba(0, 255, 204, ${this.boomFlash * 0.14})`;
-            this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-            this.ctx.restore();
-            this.boomFlash = Math.max(0, this.boomFlash - 0.045 * (dt / 16));
+            this.boomFlash = Math.max(0, this.boomFlash - 0.03 * rf);
         }
 
-        // 9. DRAW PARTICLES
+        // 9. BUTTER-SMOOTH NORMALIZED PARTICLES
+        const pf = mDt / 16.667;
         for(let i=this.particles.length-1; i>=0; i--) {
             let p = this.particles[i];
-            p.x += p.vx; p.y += p.vy; p.life -= 0.03; 
+            p.x += p.vx * pf; p.y += p.vy * pf; p.life -= 0.026 * rf; 
+            if(p.life <= 0) { this.particles.splice(i, 1); continue; }
             this.ctx.fillStyle = p.color; this.ctx.globalAlpha = Math.max(0, p.life);
-            this.ctx.beginPath(); this.ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); this.ctx.fill();
-            if(p.life <= 0) this.particles.splice(i, 1);
+            const sz = p.size * 1.45;
+            this.ctx.fillRect(p.x - sz * 0.5, p.y - sz * 0.5, sz, sz);
         }
         this.ctx.globalAlpha = 1.0;
 
-        // 10. GREETINGS
+        this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+        // 10. GREETINGS (Zero-blur crisp stroke + 120fps normalized)
         for (let i = this.greetings.length - 1; i >= 0; i--) {
             let g = this.greetings[i];
-            g.y -= 2; g.alpha -= 0.015; 
-            if (g.scale < 1.2) g.scale += 0.08; 
+            g.y -= 1.5 * rf; g.alpha -= 0.013 * rf; 
+            if (g.scale < 1.2) g.scale += 0.075 * rf; 
 
             this.ctx.save();
             this.ctx.globalAlpha = Math.max(0, g.alpha);
             this.ctx.textAlign = 'center'; this.ctx.textBaseline = 'middle';
-            this.ctx.shadowColor = '#ff00cc'; this.ctx.shadowBlur = 25; this.ctx.fillStyle = '#ffffff'; 
             let sc = Math.min(g.scale, 1.2);
             
             this.ctx.font = `800 ${25 * sc}px 'JetBrains Mono', monospace`;
             const trTopLabel = typeof g.comboVal === 'number' ? `${g.comboVal} COMBO!` : g.comboVal;
+            this.ctx.fillStyle = '#00ffcc';
             this.ctx.fillText(trTopLabel, centerX, g.y - (25 * sc));
             this.ctx.font = `900 ${45 * sc}px 'JetBrains Mono', monospace`;
+            this.ctx.lineWidth = 4;
+            this.ctx.strokeStyle = 'rgba(255, 0, 204, 0.72)';
+            this.ctx.strokeText(g.text, centerX, g.y + (15 * sc));
+            this.ctx.fillStyle = '#ffffff';
             this.ctx.fillText(g.text, centerX, g.y + (15 * sc));
             this.ctx.restore();
 
@@ -11284,7 +11440,10 @@ class KeyboardNinjaGame {
         this.parent = parentModule;
         this.difficulty = difficulty;
         this.canvas = document.getElementById('arcadeCanvas');
-        this.ctx = this.canvas.getContext('2d');
+        this.ctx = this.canvas.getContext('2d', { alpha: false }) || this.canvas.getContext('2d');
+        this.shakeTime = 0;
+        this.shakeMag = 0;
+        this._vigCache = null;
         
         this.state = 'INIT'; 
         this.score = 0;
@@ -11429,6 +11588,7 @@ class KeyboardNinjaGame {
         if(this.canvas && this.canvas.parentElement) {
             this.canvas.width = this.canvas.parentElement.clientWidth;
             this.canvas.height = this.canvas.parentElement.clientHeight;
+            this._vigCache = null;
         }
     }
 
@@ -11969,22 +12129,26 @@ class KeyboardNinjaGame {
     }
 
     createExplosion(x, y, color, amount = 20, speed = 12) {
-        for (let i = 0; i < amount; i++) {
+        const cap = 130;
+        const count = Math.min(amount, 20);
+        for (let i = 0; i < count; i++) {
             this.particles.push({
                 x: x, y: y,
                 vx: (Math.random() - 0.5) * speed,
                 vy: (Math.random() - 0.5) * speed,
-                life: 1.0,
+                life: 0.85 + Math.random() * 0.25,
                 color: color,
-                size: Math.random() * 5 + 2
+                size: Math.random() * 3.8 + 1.8
             });
+        }
+        if (this.particles.length > cap) {
+            this.particles.splice(0, this.particles.length - cap);
         }
     }
 
     screenShake(intensity) {
-        const vp = document.getElementById('gameViewport');
-        vp.style.transform = `translate(${(Math.random()-0.5)*intensity}px, ${(Math.random()-0.5)*intensity}px)`;
-        setTimeout(() => vp.style.transform = 'translate(0,0)', 50);
+        this.shakeMag = Math.max(this.shakeMag || 0, Math.min(16, intensity * 0.6));
+        this.shakeTime = Math.max(this.shakeTime || 0, 150);
     }
 
     updateHUD(flashHit = false) {
@@ -12015,6 +12179,33 @@ class KeyboardNinjaGame {
         ctx.globalAlpha = alpha;
         ctx.rotate(angle + Math.PI / 2);
         if (starLunge) ctx.translate(0, starLunge);
+
+        // ULTRA-FAST ZERO-BLUR GHOST AFTERIMAGE SILHOUETTE (Butter-smooth 360° spin!)
+        if (tintColor) {
+            ctx.fillStyle = tintColor;
+            ctx.beginPath();
+            ctx.ellipse(0, 5, 28, 13, 0, 0, Math.PI * 2);
+            ctx.arc(0, -2, 16, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.save();
+            ctx.rotate(swordOffset);
+            ctx.beginPath();
+            ctx.moveTo(26, -2.5);
+            ctx.lineTo(isSuperSpin ? 152 : 120, 0);
+            ctx.lineTo(26, 2.5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+            ctx.strokeStyle = tintColor;
+            ctx.lineCap = 'round';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(-4, 13);
+            ctx.quadraticCurveTo(-8, 36, -4, 54);
+            ctx.stroke();
+            ctx.restore();
+            return;
+        }
 
         // 1. Ground Ambient Contact Shadow (skip for ghost afterimages)
         if (!tintColor) {
@@ -12061,28 +12252,28 @@ class KeyboardNinjaGame {
         }
         ctx.restore();
 
-        // 4. Katana Slash Energy Arc & Realistic Forged Steel Katana Blade
+        // 4. Zero-Blur 3-Layer Plasma Katana Slash Energy Arc (Butter smooth!)
         if (!tintColor && (slashAlpha > 0 || isSuperSpin)) {
             ctx.save();
             const arcRadius = isSuperSpin ? 158 : 114;
             const aStart = isSuperSpin ? (swordOffset - Math.PI * 0.92) : slashStart;
             const aEnd = swordOffset;
-            ctx.beginPath();
-            ctx.arc(0, 0, arcRadius, aStart, aEnd);
-            ctx.strokeStyle = isSuperSpin
-                ? `rgba(0, 255, 204, ${Math.min(0.95, 0.45 + Math.sin(superSpinP * Math.PI) * 0.55)})`
-                : `rgba(0, 255, 204, ${slashAlpha})`;
-            ctx.lineWidth = isSuperSpin ? 26 : 18;
+            const baseA = isSuperSpin ? Math.min(0.95, 0.45 + Math.sin(superSpinP * Math.PI) * 0.55) : slashAlpha;
             ctx.lineCap = 'round';
-            ctx.shadowColor = '#00ffcc';
-            ctx.shadowBlur = isSuperSpin ? 28 : 16;
-            ctx.stroke();
 
-            ctx.beginPath();
-            ctx.arc(0, 0, arcRadius + 4, aStart + 0.15, aEnd);
-            ctx.strokeStyle = isSuperSpin ? 'rgba(255, 255, 255, 0.92)' : `rgba(255, 255, 255, ${slashAlpha * 0.85})`;
-            ctx.lineWidth = isSuperSpin ? 5 : 3;
-            ctx.stroke();
+            ctx.strokeStyle = '#00ffcc';
+            ctx.globalAlpha = baseA * 0.22;
+            ctx.lineWidth = isSuperSpin ? 44 : 28;
+            ctx.beginPath(); ctx.arc(0, 0, arcRadius, aStart, aEnd); ctx.stroke();
+
+            ctx.globalAlpha = baseA * 0.78;
+            ctx.lineWidth = isSuperSpin ? 22 : 14;
+            ctx.beginPath(); ctx.arc(0, 0, arcRadius, aStart, aEnd); ctx.stroke();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.globalAlpha = baseA * 0.92;
+            ctx.lineWidth = isSuperSpin ? 4.5 : 2.8;
+            ctx.beginPath(); ctx.arc(0, 0, arcRadius + 4, aStart + 0.15, aEnd); ctx.stroke();
             ctx.restore();
         }
 
@@ -12238,7 +12429,7 @@ class KeyboardNinjaGame {
         ctx.restore();
     }
 
-    drawNinja(cx, cy, timestamp) {
+    drawNinja(cx, cy, timestamp, rf = 1) {
         const isLight = document.body.classList.contains('light-mode');
         const cin = this.superCinematic;
 
@@ -12254,11 +12445,11 @@ class KeyboardNinjaGame {
             this.ctx.translate(cx, cy);
             for (let i = cin.afterimages.length - 1; i >= 0; i--) {
                 const g = cin.afterimages[i];
-                g.alpha -= 0.018;
+                g.alpha -= 0.022 * rf;
                 if (g.alpha <= 0) { cin.afterimages.splice(i, 1); continue; }
                 this.drawNinjaBody(this.ctx, g.angle, timestamp, {
                     isLight,
-                    alpha: g.alpha * 0.42,
+                    alpha: g.alpha * 0.36,
                     tintColor: '#00ffcc',
                     swordOffset: 0,
                     isSuperSpin: true,
@@ -12330,17 +12521,24 @@ class KeyboardNinjaGame {
         if (cin && cin.active) {
             cin.elapsed += rawDt;
             const p = Math.min(1, cin.elapsed / cin.duration);
-            if (p < 0.14) timeScale = 1 - (p / 0.14) * 0.86;
-            else if (p < 0.84) timeScale = 0.14;
-            else timeScale = 0.14 + ((p - 0.84) / 0.16) * 0.86;
+            if (p < 0.16) {
+                const u = p / 0.16;
+                timeScale = 1 - (0.5 - 0.5 * Math.cos(Math.PI * u)) * 0.86;
+            } else if (p < 0.82) {
+                timeScale = 0.14;
+            } else {
+                const u = (p - 0.82) / 0.18;
+                timeScale = 0.14 + (0.5 - 0.5 * Math.cos(Math.PI * u)) * 0.86;
+            }
 
             const spinEase = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
             const swept = Math.PI * 2 * spinEase;
 
-            const ghostStep = Math.floor(spinEase * 18);
+            const ghostStep = Math.floor(spinEase * 9);
             if (ghostStep > cin.lastGhostStep) {
                 cin.lastGhostStep = ghostStep;
-                cin.afterimages.push({ angle: cin.startAngle + swept, alpha: 0.9 });
+                cin.afterimages.push({ angle: cin.startAngle + swept, alpha: 0.85 });
+                if (cin.afterimages.length > 6) cin.afterimages.shift();
             }
 
             if (!cin.shurikenFired && p >= 0.34) {
@@ -12361,8 +12559,8 @@ class KeyboardNinjaGame {
             }
 
             const sliceEntity = (ex, ey, col1 = '#00ffcc', col2 = '#ff003c') => {
-                this.createExplosion(ex, ey, col1, 28, 14);
-                this.createExplosion(ex, ey, col2, 18, 11);
+                this.createExplosion(ex, ey, col1, 14, 14);
+                this.createExplosion(ex, ey, col2, 8, 11);
                 this.slashArcs.push({
                     x: ex, y: ey,
                     angle: Math.atan2(ey - cy, ex - cx) + (Math.random() - 0.5) * 0.6,
@@ -12417,9 +12615,21 @@ class KeyboardNinjaGame {
         let dt = rawDt * timeScale;
 
         const isLight = document.body.classList.contains('light-mode');
+        const rf = rawDt / 16.667;
+        const sf = dt / 16.667;
 
+        this.ctx.setTransform(1, 0, 0, 1, 0, 0);
         this.ctx.fillStyle = isLight ? '#f8fafc' : '#020617';
         this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+        if (this.shakeTime > 0) {
+            this.shakeTime = Math.max(0, this.shakeTime - rawDt);
+            const decay = this.shakeTime / 150;
+            const sx = (Math.random() - 0.5) * this.shakeMag * decay;
+            const sy = (Math.random() - 0.5) * this.shakeMag * decay;
+            this.ctx.setTransform(1, 0, 0, 1, sx, sy);
+            if (this.shakeTime === 0) this.shakeMag = 0;
+        }
 
         this.ctx.strokeStyle = isLight ? 'rgba(59, 130, 246, 0.1)' : 'rgba(30, 41, 59, 0.4)';
         this.ctx.lineWidth = 1;
@@ -12703,18 +12913,20 @@ class KeyboardNinjaGame {
             this.ctx.translate(p.x, p.y);
             this.ctx.rotate(timestamp * 0.02); 
             
-            // Neon cyan color for Super Strike, Orange for regular
+            // Butter-smooth Zero-blur glowing radial shurikens
             let pColor = p.isSuper ? '#00ffcc' : '#ff9900';
             this.ctx.fillStyle = pColor;
-            this.ctx.shadowColor = pColor;
-            this.ctx.shadowBlur = 15;
-            
+            this.ctx.globalAlpha = 0.25;
+            this.ctx.beginPath(); this.ctx.arc(0, 0, 16, 0, Math.PI * 2); this.ctx.fill();
+            this.ctx.globalAlpha = 1;
+            this.ctx.beginPath();
             for(let j=0; j<4; j++) {
                 this.ctx.rotate(Math.PI/2);
-                this.ctx.beginPath();
-                this.ctx.moveTo(0, -5); this.ctx.lineTo(20, 0); this.ctx.lineTo(0, 5);
-                this.ctx.fill();
+                this.ctx.moveTo(0, -4.5); this.ctx.lineTo(19, 0); this.ctx.lineTo(0, 4.5);
             }
+            this.ctx.fill();
+            this.ctx.fillStyle = '#ffffff';
+            this.ctx.beginPath(); this.ctx.arc(0, 0, 3.2, 0, Math.PI * 2); this.ctx.fill();
             this.ctx.restore();
         }
 
@@ -12797,97 +13009,112 @@ class KeyboardNinjaGame {
             this.ctx.restore();
         }
 
-        // Slow-Mo 360° Dramatic Vignette, Anime Speedlines & Shockwave Rings
+        // Butter-Smooth Cached Vignette, Batched Speedlines & Zero-Blur Shockwave Rings
         if (this.superCinematic && this.superCinematic.active) {
             const c = this.superCinematic;
             const cp = Math.min(1, c.elapsed / c.duration);
-            const vigAlpha = Math.sin(cp * Math.PI) * 0.55;
+            const vigAlpha = Math.sin(cp * Math.PI) * 0.56;
+            const maxR = Math.hypot(cx, cy);
+            if (!this._vigCache) {
+                const vg = this.ctx.createRadialGradient(cx, cy, 90, cx, cy, maxR);
+                vg.addColorStop(0, 'rgba(0, 255, 204, 0.08)');
+                vg.addColorStop(0.65, 'rgba(2, 6, 23, 0.60)');
+                vg.addColorStop(1, 'rgba(2, 6, 23, 0.96)');
+                this._vigCache = vg;
+            }
             this.ctx.save();
-            const vig = this.ctx.createRadialGradient(cx, cy, 90, cx, cy, Math.hypot(cx, cy));
-            vig.addColorStop(0, 'rgba(0, 255, 204, 0.06)');
-            vig.addColorStop(0.65, `rgba(2, 6, 23, ${vigAlpha * 0.6})`);
-            vig.addColorStop(1, `rgba(2, 6, 23, ${vigAlpha})`);
-            this.ctx.fillStyle = vig;
+            this.ctx.globalAlpha = vigAlpha;
+            this.ctx.fillStyle = this._vigCache;
             this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 
-            this.ctx.strokeStyle = `rgba(0, 255, 204, ${vigAlpha * 0.45})`;
+            this.ctx.strokeStyle = '#00ffcc';
+            this.ctx.globalAlpha = vigAlpha * 0.45;
             this.ctx.lineWidth = 1.5;
-            const maxR = Math.hypot(cx, cy);
-            for (let k = 0; k < 24; k++) {
-                const a = (Math.PI * 2 / 24) * k + cp * 0.6;
-                this.ctx.beginPath();
-                this.ctx.moveTo(cx + Math.cos(a) * (maxR * 0.68), cy + Math.sin(a) * (maxR * 0.68));
-                this.ctx.lineTo(cx + Math.cos(a) * maxR, cy + Math.sin(a) * maxR);
-                this.ctx.stroke();
+            this.ctx.beginPath();
+            for (let k = 0; k < 20; k++) {
+                const a = (Math.PI * 2 / 20) * k + cp * 0.6;
+                const ca = Math.cos(a), sa = Math.sin(a);
+                this.ctx.moveTo(cx + ca * (maxR * 0.68), cy + sa * (maxR * 0.68));
+                this.ctx.lineTo(cx + ca * maxR, cy + sa * maxR);
             }
+            this.ctx.stroke();
 
             for (let ri = c.shockRings.length - 1; ri >= 0; ri--) {
                 const ring = c.shockRings[ri];
-                ring.r += (ring.maxR / 44) * (rawDt / 16);
+                ring.r += (ring.maxR / 44) * rf;
                 ring.alpha = Math.max(0, 1 - (ring.r / ring.maxR));
-                this.ctx.globalAlpha = ring.alpha;
+                if (ring.alpha <= 0.01) { c.shockRings.splice(ri, 1); continue; }
+                const lw = Math.max(1.5, ring.width * ring.alpha);
                 this.ctx.strokeStyle = ring.color;
-                this.ctx.shadowColor = ring.color;
-                this.ctx.shadowBlur = 22;
-                this.ctx.lineWidth = Math.max(1.5, ring.width * ring.alpha);
-                this.ctx.beginPath();
-                this.ctx.arc(cx, cy, ring.r, 0, Math.PI * 2);
-                this.ctx.stroke();
-                if (ring.alpha <= 0.01) c.shockRings.splice(ri, 1);
+                this.ctx.globalAlpha = ring.alpha * 0.24;
+                this.ctx.lineWidth = lw * 2.5;
+                this.ctx.beginPath(); this.ctx.arc(cx, cy, ring.r, 0, Math.PI * 2); this.ctx.stroke();
+
+                this.ctx.globalAlpha = ring.alpha;
+                this.ctx.lineWidth = lw;
+                this.ctx.beginPath(); this.ctx.arc(cx, cy, ring.r, 0, Math.PI * 2); this.ctx.stroke();
             }
             this.ctx.restore();
         }
 
-        // Crisp Enemy Katana Cut-Lines
+        // Zero-blur Crisp Enemy Katana Cut-Lines
         for (let si = this.slashArcs.length - 1; si >= 0; si--) {
             const sl = this.slashArcs[si];
-            sl.alpha -= 0.045 * (rawDt / 16);
+            sl.alpha -= 0.036 * rf;
             if (sl.alpha <= 0) { this.slashArcs.splice(si, 1); continue; }
             this.ctx.save();
             this.ctx.translate(sl.x, sl.y);
             this.ctx.rotate(sl.angle);
-            this.ctx.globalAlpha = Math.max(0, sl.alpha);
-            this.ctx.strokeStyle = '#00ffcc';
-            this.ctx.shadowColor = '#00ffcc';
-            this.ctx.shadowBlur = 16;
-            this.ctx.lineWidth = 4 * sl.alpha;
             this.ctx.beginPath();
             this.ctx.moveTo(-sl.len / 2, 0);
             this.ctx.lineTo(sl.len / 2, 0);
+            this.ctx.strokeStyle = '#00ffcc';
+            this.ctx.globalAlpha = Math.max(0, sl.alpha * 0.35);
+            this.ctx.lineWidth = 9 * sl.alpha;
+            this.ctx.stroke();
+            this.ctx.globalAlpha = Math.max(0, sl.alpha);
+            this.ctx.lineWidth = 3.5 * sl.alpha;
             this.ctx.stroke();
             this.ctx.strokeStyle = '#ffffff';
-            this.ctx.lineWidth = 1.6 * sl.alpha;
+            this.ctx.lineWidth = 1.4 * sl.alpha;
             this.ctx.stroke();
             this.ctx.restore();
         }
 
-        this.drawNinja(cx, cy, timestamp);
+        this.drawNinja(cx, cy, timestamp, rf);
 
         for(let i=this.particles.length-1; i>=0; i--) {
             let p = this.particles[i];
-            p.x += p.vx * (dt/16); p.y += p.vy * (dt/16); p.life -= 0.04 * (dt/16); 
+            p.x += p.vx * sf; p.y += p.vy * sf; p.life -= 0.03 * rf; 
+            if(p.life <= 0) { this.particles.splice(i, 1); continue; }
             this.ctx.fillStyle = p.color; 
             this.ctx.globalAlpha = Math.max(0, p.life);
-            this.ctx.beginPath(); this.ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); this.ctx.fill();
-            if(p.life <= 0) this.particles.splice(i, 1);
+            const sz = p.size * 1.4;
+            this.ctx.fillRect(p.x - sz * 0.5, p.y - sz * 0.5, sz, sz);
         }
         this.ctx.globalAlpha = 1.0;
 
+        this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+
         for (let i = this.greetings.length - 1; i >= 0; i--) {
             let g = this.greetings[i];
-            g.y -= 1.5 * (dt/16); g.alpha -= 0.015 * (dt/16); 
-            if (g.scale < 1.2) g.scale += 0.08 * (dt/16); 
+            g.y -= 1.3 * rf; g.alpha -= 0.013 * rf; 
+            if (g.scale < 1.2) g.scale += 0.075 * rf; 
 
             this.ctx.save();
             this.ctx.globalAlpha = Math.max(0, g.alpha);
             this.ctx.textAlign = 'center'; this.ctx.textBaseline = 'middle';
-            this.ctx.shadowColor = '#00ffcc'; this.ctx.shadowBlur = 25; this.ctx.fillStyle = '#ffffff'; 
             let currentScale = Math.min(g.scale, 1.2);
             
             this.ctx.font = `800 ${25 * currentScale}px 'JetBrains Mono', monospace`;
             const knTop = typeof g.comboVal === 'number' ? `${g.comboVal} COMBO!` : g.comboVal;
+            this.ctx.fillStyle = '#00ffcc';
             this.ctx.fillText(knTop, cx, g.y - (25 * currentScale));
             this.ctx.font = `900 ${45 * currentScale}px 'JetBrains Mono', monospace`;
+            this.ctx.lineWidth = 4;
+            this.ctx.strokeStyle = 'rgba(0, 255, 204, 0.65)';
+            this.ctx.strokeText(g.text, cx, g.y + (15 * currentScale));
+            this.ctx.fillStyle = '#ffffff';
             this.ctx.fillText(g.text, cx, g.y + (15 * currentScale));
             this.ctx.restore();
 
@@ -13279,7 +13506,8 @@ class TypingSurvivorGame {
                 .ts-bullet { position: absolute; width: 2px; height: 60px; background: #ffea00; border-radius: 1px; z-index: 5500; pointer-events: none; transform-origin: top center; will-change: transform; }
                 .ts-phys-grenade { position: absolute; top: 0; left: 0; font-size: 1.5rem; z-index: 6500; pointer-events: none; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.8)); will-change: transform; margin-left: -12px; margin-top: -12px;}
                 .ts-phys-part { position: absolute; top: 0; left: 0; border-radius: 50%; z-index: 4600; pointer-events: none; will-change: transform; margin-left: -5px; margin-top: -5px; box-shadow: 0 0 5px rgba(0,0,0,0.5); }
-                .ts-shockwave { position: absolute; top: 0; left: 0; width: 120px; height: 120px; border: 4px solid #ffea00; border-radius: 50%; box-shadow: 0 0 30px #ff1744, inset 0 0 30px #ff1744; z-index: 4500; pointer-events: none; margin-left: -60px; margin-top: -60px; animation: tsShock 0.5s cubic-bezier(0.1, 0.8, 0.3, 1) forwards; }
+                .ts-shockwave { position: absolute; top: 0; left: 0; width: 120px; height: 120px; border: 4px solid #ffea00; border-radius: 50%; z-index: 4500; pointer-events: none; margin-left: -60px; margin-top: -60px; will-change: transform, opacity; animation: tsShock 0.5s cubic-bezier(0.1, 0.8, 0.3, 1) forwards; }
+                #ts-fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4650; pointer-events: none; }
                 .ts-blast { position: absolute; left: 50%; bottom: 50%; width: 0; height: 0; z-index: 4500; pointer-events: none; overflow: visible; }
                 .ts-blast-core { position: absolute; top: -40px; left: -20px; width: 40px; height: 40px; background: radial-gradient(circle, #fff 0%, #ffea00 50%, transparent 100%); border-radius: 50%; animation: tsCoreFade 0.3s ease-out forwards; }
                 .ts-blast-part { position: absolute; top: -30px; left: -8px; width: 10px; height: 10px; background: var(--ts-dan); border-radius: 50%; animation: tsExplode 0.4s cubic-bezier(0.1, 0.8, 0.3, 1) forwards; will-change: transform, opacity; }
@@ -13299,7 +13527,7 @@ class TypingSurvivorGame {
 
                 @keyframes tsPulse { 0% { transform: scale(1); } 100% { transform: scale(1.1); } }
                 @keyframes tsFloatUpHeal { 0% { transform: translate(-50%, 0) scale(0.5); opacity: 0; } 20% { transform: translate(-50%, -15px) scale(1.1); opacity: 1; } 80% { transform: translate(-50%, -40px) scale(1); opacity: 1; } 100% { transform: translate(-50%, -50px) scale(1); opacity: 0; } }
-                @keyframes tsShock { 0% { transform: scale(0.1); opacity: 1; border-color: #fff; } 100% { transform: scale(4); opacity: 0; border-color: #ff1744; border-width: 0px; } }
+                @keyframes tsShock { 0% { transform: translate3d(0,0,0) scale(0.12); opacity: 1; } 100% { transform: translate3d(0,0,0) scale(4.2); opacity: 0; } }
                 @keyframes tsBleed { 0% { transform: translate(0,0) scale(1); opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; } }
                 @keyframes tsLockOn { 0% { transform: scale(2.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
                 @keyframes tsSpin { 100% { transform: rotate(360deg); } }
@@ -13407,6 +13635,7 @@ class TypingSurvivorGame {
                 </div>
                 
                              <div id="ts-world">
+                    <canvas id="ts-fx-canvas"></canvas>
                     <div id="ts-crosshair"></div>
                     <div id="ts-horizon"></div>
                     <div id="ts-fog"></div> 
@@ -13436,6 +13665,7 @@ class TypingSurvivorGame {
         this.DOM = {
             wrap: document.getElementById('ts-wrap'),
             world: document.getElementById('ts-world'),
+            fxCanvas: document.getElementById('ts-fx-canvas'),
             weaponWrap: document.getElementById('ts-weapon-wrap'),
             char: document.getElementById('ts-char'),
             weaponStatus: document.getElementById('ts-weapon-status'),
@@ -13568,6 +13798,11 @@ class TypingSurvivorGame {
         if(this.DOM && this.DOM.wrap) {
             this.cw = this.DOM.wrap.clientWidth;
             this.ch = this.DOM.wrap.clientHeight;
+            if (this.DOM.fxCanvas) {
+                this.DOM.fxCanvas.width = this.cw;
+                this.DOM.fxCanvas.height = this.ch;
+                this.fxCtx = this.DOM.fxCanvas.getContext('2d');
+            }
         }
     }
 
@@ -13800,8 +14035,12 @@ class TypingSurvivorGame {
         this.DOM.world.appendChild(dmg); setTimeout(() => dmg.remove(), 600);
     }
 
-    dieZombie(z) {
+    dieZombie(z, fromNuke = false) {
         z.isDead = true; z.wrap.style.animation = 'tsFadeOut 0.2s forwards ease-out'; z.bb.style.opacity = '0';
+        if (fromNuke) {
+            setTimeout(() => z.el.remove(), 220);
+            return;
+        }
         this.audio.explosion();
         const blast = document.createElement('div'); blast.className = 'ts-blast'; blast.style.transform = z.el.style.transform;
         const core = document.createElement('div'); core.className = 'ts-blast-core'; blast.appendChild(core);
@@ -14205,28 +14444,36 @@ class TypingSurvivorGame {
             }, delay);
         });
 
-        for(let i=0; i<52; i++) {
-            let a = Math.random() * Math.PI * 2; let s = Math.random() * 880 + 260;
-            let pEl = document.createElement('div'); pEl.className = 'ts-phys-part';
-            pEl.style.background = i % 3 === 0 ? '#ffffff' : (Math.random() > 0.5 ? '#ffea00' : '#ff1744');
-            pEl.style.boxShadow = '0 0 12px #ff1744';
-            pEl.style.width = (Math.random() * 11 + 8) + 'px'; pEl.style.height = pEl.style.width;
-            this.DOM.world.appendChild(pEl);
-            this.particles.push({ el: pEl, x: x, y: y, vx: Math.cos(a)*s, vy: Math.sin(a)*s - 480, life: 1.25, scale: 1 });
+        if (!this.fxCtx && this.DOM.fxCanvas) {
+            this.DOM.fxCanvas.width = this.cw || this.DOM.wrap.clientWidth;
+            this.DOM.fxCanvas.height = this.ch || this.DOM.wrap.clientHeight;
+            this.fxCtx = this.DOM.fxCanvas.getContext('2d');
+        }
+        this.nukeFlash = { x, y, r: 22, alpha: 0.95 };
+        for(let i=0; i<64; i++) {
+            let a = Math.random() * Math.PI * 2; let s = Math.random() * 880 + 240;
+            this.particles.push({
+                x: x, y: y,
+                vx: Math.cos(a) * s,
+                vy: Math.sin(a) * s - 460,
+                life: 1.15 + Math.random() * 0.35,
+                size: Math.random() * 8 + 4,
+                color: i % 3 === 0 ? '#ffffff' : (i % 2 === 0 ? '#ffea00' : '#ff1744')
+            });
         }
 
-        this.DOM.wrap.classList.add('ts-shake'); setTimeout(() => this.DOM.wrap.classList.remove('ts-shake'), 520);
+        this.DOM.wrap.classList.add('ts-shake'); setTimeout(() => this.DOM.wrap.classList.remove('ts-shake'), 420);
 
         const bossZ = this.zombies.find(z => z.isBoss && !z.isDead);
         if (bossZ) {
-            this.zombies.filter(z => z.isMinion && !z.isDead).forEach(m => this.dieZombie(m));
+            this.zombies.filter(z => z.isMinion && !z.isDead).forEach(m => this.dieZombie(m, true));
             this.zombies = this.zombies.filter(z => z === bossZ);
             if (this.activeZombie && this.activeZombie !== bossZ) this.activeZombie = null;
             this.damageBossZombie(bossZ, 2, true);
         } else {
             const kills = this.zombies.length;
             if (kills > 0) {
-                this.zombies.forEach(z => this.dieZombie(z)); this.zombies = []; this.activeZombie = null; this.registerKills(kills);
+                this.zombies.forEach(z => this.dieZombie(z, true)); this.zombies = []; this.activeZombie = null; this.registerKills(kills);
             }
         }
         this.updateUI();
@@ -14317,7 +14564,12 @@ class TypingSurvivorGame {
         let timeScale = 1.0;
         if (this.STATE.nukeSlowMo > 0) {
             this.STATE.nukeSlowMo = Math.max(0, this.STATE.nukeSlowMo - rawDt);
-            timeScale = this.STATE.nukeSlowMo > 0.25 ? 0.16 : (0.16 + (1 - this.STATE.nukeSlowMo / 0.25) * 0.84);
+            if (this.STATE.nukeSlowMo > 0.35) {
+                timeScale = 0.16;
+            } else {
+                const u = 1 - (this.STATE.nukeSlowMo / 0.35);
+                timeScale = 0.16 + (0.5 - 0.5 * Math.cos(Math.PI * u)) * 0.84;
+            }
             if (this.STATE.nukeSlowMo === 0 && this.DOM.slomoVig) {
                 this.DOM.slomoVig.classList.remove('active');
             }
@@ -14387,22 +14639,48 @@ class TypingSurvivorGame {
 
         }
 
-        // PHYSICS GRENADE (Cinematic Slow-Mo Arc!)
+        // PHYSICS GRENADE (Butter-Smooth GPU translate3d Slow-Mo Arc!)
         const fxDt = this.STATE.nukeSlowMo > 0 ? (rawDt * 0.45) : rawDt;
         if (this.grenadeObj) {
             let g = this.grenadeObj;
             g.x += g.vx * fxDt; g.y += g.vy * fxDt; g.vy += g.g * fxDt; g.rot += 720 * fxDt; g.scale -= (g.scale - 0.4) * 2 * fxDt; 
-            g.el.style.transform = `translate(${g.x}px, ${g.y}px) rotate(${g.rot}deg) scale(${g.scale})`;
+            g.el.style.transform = `translate3d(${g.x}px, ${g.y}px, 0) rotate(${g.rot}deg) scale(${g.scale})`;
             if (g.vy > 0 && g.y >= g.targetY) { g.el.remove(); this.detonateNuke(g.x, g.y); this.grenadeObj = null; }
         }
 
-        // PHYSICS PARTICLES (Cinematic Slow-Mo Debris!)
-        for (let i = this.particles.length - 1; i >= 0; i--) {
-            let p = this.particles[i];
-            p.x += p.vx * fxDt; p.y += p.vy * fxDt; p.vy += 1200 * fxDt; p.life -= fxDt; p.scale *= Math.pow(0.95, fxDt * 60);
-            p.el.style.transform = `translate(${p.x}px, ${p.y}px) scale(${p.scale})`;
-            p.el.style.opacity = Math.max(0, p.life);
-            if (p.life <= 0) { p.el.remove(); this.particles.splice(i, 1); }
+        // BUTTER-SMOOTH GPU CANVAS NUKE DEBRIS & BLAST FLASH (Zero DOM Reflow!)
+        if (this.fxCtx && (this.particles.length > 0 || this.nukeFlash)) {
+            const ctx = this.fxCtx;
+            ctx.clearRect(0, 0, this.DOM.fxCanvas.width, this.DOM.fxCanvas.height);
+
+            if (this.nukeFlash) {
+                this.nukeFlash.r += 420 * fxDt;
+                this.nukeFlash.alpha -= 1.65 * fxDt;
+                if (this.nukeFlash.alpha <= 0) {
+                    this.nukeFlash = null;
+                } else {
+                    ctx.save();
+                    ctx.fillStyle = '#fde047';
+                    ctx.globalAlpha = this.nukeFlash.alpha * 0.45;
+                    ctx.beginPath(); ctx.arc(this.nukeFlash.x, this.nukeFlash.y, this.nukeFlash.r, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.globalAlpha = this.nukeFlash.alpha * 0.78;
+                    ctx.beginPath(); ctx.arc(this.nukeFlash.x, this.nukeFlash.y, this.nukeFlash.r * 0.48, 0, Math.PI * 2); ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            for (let i = this.particles.length - 1; i >= 0; i--) {
+                let p = this.particles[i];
+                p.x += p.vx * fxDt; p.y += p.vy * fxDt; p.vy += 1200 * fxDt; p.life -= fxDt;
+                if (p.life <= 0) { this.particles.splice(i, 1); continue; }
+                const a = Math.max(0, Math.min(1, p.life));
+                const sz = Math.max(2, p.size * a);
+                ctx.globalAlpha = a;
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x - sz * 0.5, p.y - sz * 0.5, sz, sz);
+            }
+            ctx.globalAlpha = 1;
         }
 
         if (this.activeZombie) {
