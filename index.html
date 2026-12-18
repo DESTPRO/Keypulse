@@ -5838,6 +5838,94 @@ window.handleArcadeHighScore = function(gameKey, newScore, existingScore, wpm, a
 };
 
 
+window.BOSS_POWER_LADDERS = {
+  spaceTyper: [
+    { id: 'triple', name: 'TRIPLE PLASMA', short: '3X LASER', desc: 'Triple-barrel lasers +25% score', color: '#38bdf8' },
+    { id: 'shield', name: 'AEGIS SHIELD', short: 'SHIELD', desc: 'Blocks 1 hit every wave', color: '#00ffcc' },
+    { id: 'cryo', name: 'CRYO FIELD', short: 'SLOW 25%', desc: 'Enemy fleets move 25% slower', color: '#7dd3fc' },
+    { id: 'hyper', name: 'HYPER NOVA', short: '2X NOVA', desc: 'Sonic Nova charges 2x faster', color: '#fde047' },
+    { id: 'overclock', name: 'WINGMAN OVERCLOCK', short: 'OVERCLOCK', desc: '+15% score & +12 HP per wave', color: '#f472b6' }
+  ],
+  wordRush: [
+    { id: 'dilation', name: 'TIME DILATION', short: 'SLOW BAR', desc: 'Word timers last +35% longer', color: '#38bdf8' },
+    { id: 'shield', name: 'VOLT SHIELD', short: 'SHIELD', desc: 'Blocks 1 miss/hit every wave', color: '#00ffcc' },
+    { id: 'chain', name: 'CHAIN ZAP', short: 'CHAIN ZAP', desc: 'Kills auto-zap letters on another word', color: '#fde047' },
+    { id: 'hyper', name: 'HYPER CHARGE', short: '3W STRIKE', desc: 'Super Strike ready in just 3 words', color: '#f59e0b' },
+    { id: 'overclock', name: 'STORM SURGE', short: 'SURGE', desc: '+25% score & +12 HP per wave', color: '#f472b6' }
+  ],
+  typingRacer: [
+    { id: 'cannon', name: 'TWIN CANNON', short: '2X NITRO', desc: 'Double tracers +50% faster Nitro', color: '#38bdf8' },
+    { id: 'shield', name: 'CARBON ARMOR', short: 'ARMOR', desc: 'Blocks 1 crash/hit every wave', color: '#00ffcc' },
+    { id: 'hyper', name: 'HYPER ROCKETS', short: '+2 ROCKETS', desc: 'Longer Nitro & +2 bonus homing rockets', color: '#fde047' },
+    { id: 'brake', name: 'MAG BRAKE', short: 'SLOW 22%', desc: 'Obstacles & Boss approach 22% slower', color: '#a78bfa' },
+    { id: 'overclock', name: 'APEX OVERDRIVE', short: 'OVERDRIVE', desc: '+25% bonus distance & +12 HP/wave', color: '#f472b6' }
+  ],
+  keyboardNinja: [
+    { id: 'twin', name: 'TWIN SHURIKEN', short: '2X STAR', desc: 'Twin shurikens per letter +25% score', color: '#38bdf8' },
+    { id: 'shield', name: 'SHADOW SHIELD', short: 'JUTSU', desc: 'Substitution blocks 1 hit every wave', color: '#00ffcc' },
+    { id: 'frost', name: 'FROST DOJO', short: 'SLOW 25%', desc: 'Enemies approach 25% slower', color: '#7dd3fc' },
+    { id: 'chakra', name: 'SAGE CHAKRA', short: '2X CHAKRA', desc: 'Super Strike charges 2x faster', color: '#fde047' },
+    { id: 'overclock', name: 'BLADE STORM', short: 'STORM', desc: 'Kills push enemies back & +15% score', color: '#f472b6' }
+  ],
+  typingSurvivor: [
+    { id: 'incendiary', name: 'INCENDIARY ROUNDS', short: 'FIRE +30%', desc: 'Fire tracers +30% score per kill', color: '#fb923c' },
+    { id: 'shield', name: 'KEVLAR ARMOR', short: 'ARMOR', desc: 'Blocks 1 hit every wave', color: '#00ffcc' },
+    { id: 'cryo', name: 'CRYO ROUNDS', short: 'SLOW 25%', desc: 'Zombies & Boss move 25% slower', color: '#7dd3fc' },
+    { id: 'nuke', name: 'NUKE OVERCLOCK', short: '2X NUKE', desc: 'Nuke charges 2x faster (5 kills)', color: '#fde047' },
+    { id: 'overclock', name: 'COMBAT MEDIC', short: 'MEDIC+', desc: '+14 HP per wave & stacking score boost', color: '#f472b6' }
+  ]
+};
+
+window.unlockNextBossPower = function(gameKey, unlockedArr) {
+  const ladder = window.BOSS_POWER_LADDERS[gameKey] || [];
+  const tierIdx = unlockedArr.length;
+  if (tierIdx < ladder.length) {
+    const p = { ...ladder[tierIdx], tier: 1 };
+    unlockedArr.push(p);
+    return p;
+  }
+  const existing = unlockedArr.find(p => p.id === 'overclock');
+  if (existing) {
+    existing.tier = (existing.tier || 1) + 1;
+    return {
+      ...existing,
+      name: `${existing.name} MK-${existing.tier}`,
+      short: `${existing.short} x${existing.tier}`,
+      desc: `Power stacked to Tier ${existing.tier}!`
+    };
+  }
+  return null;
+};
+
+window.drawCanvasPowerBadges = function(ctx, canvasWidth, powers, shieldActive) {
+  if (!powers || powers.length === 0) return;
+  ctx.save();
+  ctx.font = "800 9.5px 'JetBrains Mono', monospace";
+  ctx.textBaseline = 'middle';
+  let x = 12;
+  const y = canvasWidth >= 520 ? 48 : 74;
+  for (let i = 0; i < powers.length; i++) {
+    const p = powers[i];
+    const isShield = p.id === 'shield';
+    const lbl = p.tier > 1 ? `${p.short} x${p.tier}` : (isShield ? (shieldActive ? `${p.short} ON` : `${p.short} RECH`) : p.short);
+    const tw = ctx.measureText(lbl).width;
+    const bw = tw + 14;
+    if (x + bw > canvasWidth - 12) break;
+    ctx.fillStyle = isShield && !shieldActive ? 'rgba(15, 23, 42, 0.55)' : 'rgba(6, 14, 28, 0.84)';
+    ctx.strokeStyle = isShield && !shieldActive ? 'rgba(148, 163, 184, 0.35)' : p.color;
+    ctx.lineWidth = 1.15;
+    ctx.beginPath();
+    ctx.roundRect(x, y, bw, 19, 999);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = isShield && !shieldActive ? '#64748b' : p.color;
+    ctx.textAlign = 'center';
+    ctx.fillText(lbl, x + bw / 2, y + 9.8);
+    x += bw + 6;
+  }
+  ctx.restore();
+};
+
 window.BOSS_SHORT_WORDS = [
   "go", "up", "in", "on", "no", "ok", "hi", "at", "by", "to",
   "zap", "hit", "run", "cut", "fox", "zen", "jet", "ray", "orb", "hex",
@@ -5894,6 +5982,11 @@ class SpaceTyperGame {
         this._vigCache = null;
         this._spaceBg = null;
         this._spaceBgLight = false;
+        this.bgAsteroids = [];
+        this.asteroidTimer = 0;
+        this.bossPowers = [];
+        this.shieldReady = false;
+        this.overclockStacks = 0;
         
         this.state = 'INIT'; 
         this.score = 0;
@@ -6118,43 +6211,49 @@ class SpaceTyperGame {
             c.fillStyle = n2;
             c.fillRect(0, 0, W, H);
 
-            const px = W * 0.82;
-            const py = H * 0.22;
-            const pr = Math.min(72, Math.max(36, Math.min(W, H) * 0.11));
-
-            c.save();
-            c.translate(px, py);
-            c.rotate(-0.32);
-            c.strokeStyle = 'rgba(148, 163, 184, 0.22)';
-            c.lineWidth = pr * 0.18;
-            c.beginPath(); c.ellipse(0, 0, pr * 2.05, pr * 0.42, 0, Math.PI, Math.PI * 2); c.stroke();
-            c.restore();
-
-            const pGrad = c.createRadialGradient(px - pr * 0.42, py - pr * 0.35, pr * 0.1, px, py, pr);
-            pGrad.addColorStop(0, '#38bdf8');
-            pGrad.addColorStop(0.45, '#1e3a8a');
-            pGrad.addColorStop(0.85, '#090d1f');
-            pGrad.addColorStop(1, '#02040a');
-            c.fillStyle = pGrad;
-            c.beginPath(); c.arc(px, py, pr, 0, Math.PI * 2); c.fill();
-
-            c.strokeStyle = 'rgba(125, 211, 252, 0.38)';
-            c.lineWidth = 1.6;
-            c.beginPath(); c.arc(px, py, pr, -Math.PI * 0.9, -Math.PI * 0.15); c.stroke();
-
-            c.save();
-            c.translate(px, py);
-            c.rotate(-0.32);
-            c.strokeStyle = 'rgba(186, 230, 253, 0.28)';
-            c.lineWidth = pr * 0.15;
-            c.beginPath(); c.ellipse(0, 0, pr * 2.05, pr * 0.42, 0, 0, Math.PI); c.stroke();
-            c.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-            c.lineWidth = pr * 0.04;
-            c.beginPath(); c.ellipse(0, 0, pr * 1.78, pr * 0.36, 0, 0, Math.PI); c.stroke();
-            c.restore();
+            // Deep-space distant cosmic dust veil (NO planet!)
+            const n3 = c.createRadialGradient(W * 0.55, H * 0.18, 8, W * 0.55, H * 0.18, Math.max(W, H) * 0.35);
+            n3.addColorStop(0, 'rgba(249, 115, 22, 0.08)');
+            n3.addColorStop(0.55, 'rgba(139, 92, 246, 0.05)');
+            n3.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            c.fillStyle = n3;
+            c.fillRect(0, 0, W, H);
         }
         this._spaceBg = off;
         this._spaceBgLight = isLight;
+    }
+
+    hasPower(id) {
+        return this.bossPowers.some(p => p.id === id);
+    }
+
+    spawnBgAsteroid() {
+        if (this.bgAsteroids.length >= 6) return;
+        const fromRight = Math.random() > 0.3;
+        const r = 8 + Math.random() * 14;
+        const verts = [];
+        const pts = 7 + Math.floor(Math.random() * 3);
+        for (let k = 0; k < pts; k++) {
+            const ang = (Math.PI * 2 / pts) * k;
+            const rad = r * (0.72 + Math.random() * 0.4);
+            verts.push({ x: Math.cos(ang) * rad, y: Math.sin(ang) * rad });
+        }
+        const spd = 1.6 + Math.random() * 2.1;
+        this.bgAsteroids.push({
+            x: fromRight ? (this.canvas.width * (0.35 + Math.random() * 0.72)) : (-20 + Math.random() * this.canvas.width * 0.5),
+            y: -26,
+            vx: fromRight ? (-spd * (0.85 + Math.random() * 0.45)) : (spd * (0.7 + Math.random() * 0.45)),
+            vy: spd * (0.85 + Math.random() * 0.5),
+            r,
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 0.06,
+            verts,
+            breaking: Math.random() > 0.35,
+            splitDone: false,
+            splitY: this.canvas.height * (0.28 + Math.random() * 0.36),
+            trail: [],
+            alpha: 0.75 + Math.random() * 0.25
+        });
     }
 
     startCountdown() {
@@ -6207,6 +6306,16 @@ class SpaceTyperGame {
     }
 
     takePlayerDamage(amount, hitX = null, hitY = null) {
+        if (this.shieldReady) {
+            this.shieldReady = false;
+            const px = hitX !== null ? hitX : this.canvas.width / 2;
+            const py = hitY !== null ? hitY : this.canvas.height - 75;
+            this.sonicWaves.push({ x: px, y: py, radius: 14, maxRadius: 110, speed: 9, alpha: 0.9, color: '#00ffcc', width: 6 });
+            this.createExplosion(px, py, '#00ffcc', 16, 8);
+            this.playSound(740, 'triangle', 0.16, 1280);
+            this.greetings.push({ text: 'SHIELD BLOCK!', comboVal: 'AEGIS ACTIVE', y: this.canvas.height * 0.52, alpha: 0.95, scale: 0.55 });
+            return;
+        }
         this.hp = Math.max(0, this.hp - amount);
         this.lives = this.hp;
         this.combo = 0;
@@ -6310,9 +6419,16 @@ class SpaceTyperGame {
             this.sonicWaves.push({ x: bx, y: by, radius: 14, maxRadius: this.canvas.width * 1.1, alpha: 1.0 });
             if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('boom');
             this.screenShake(26);
+            const newPow = window.unlockNextBossPower('spaceTyper', this.bossPowers);
+            if (newPow) {
+                if (newPow.id === 'shield') this.shieldReady = true;
+                if (newPow.id === 'hyper') this.sonicMax = 5;
+                if (newPow.id === 'overclock') this.overclockStacks++;
+                if (window.kpShowToast) window.kpShowToast(`NEW POWER: ${newPow.name} — ${newPow.desc}`, 3400);
+            }
             this.greetings.push({
-                text: `ALIEN BOSS DEFEATED!`,
-                comboVal: `+${bonus} PTS · +35 HP`,
+                text: newPow ? `POWER: ${newPow.name}` : `ALIEN BOSS DEFEATED!`,
+                comboVal: newPow ? newPow.desc.toUpperCase() : `+${bonus} PTS · +35 HP`,
                 y: this.canvas.height * 0.42,
                 alpha: 1.0,
                 scale: 0.45
@@ -6371,6 +6487,12 @@ class SpaceTyperGame {
                 leveledUp = true;
             }
             if (leveledUp) {
+                if (this.hasPower('shield')) this.shieldReady = true;
+                if (this.overclockStacks > 0) {
+                    this.hp = Math.min(this.maxHp, this.hp + 12);
+                    this.lives = this.hp;
+                    this.updateHUD();
+                }
                 this.waveCooldown = 2000;
                 this.spawnTimer = this.config.spawnRate;
                 if (!skipSfx && this.parent && this.parent.playGameSfx) this.parent.playGameSfx('wave');
@@ -6629,6 +6751,14 @@ class SpaceTyperGame {
             speed: 30, color: '#fef08a', glow: '#f59e0b', size: 3
         });
 
+        if (this.hasPower('triple')) {
+            this.bullets.push({
+                x: shipX, y: shipY - 38,
+                tx: target.x + 15 + typedWidth, ty: target.y + 20,
+                speed: 36, color: '#00ffcc', glow: '#38bdf8', size: 3.6
+            });
+        }
+
         this.createExplosion(shipX - 26, shipY - 14, '#fef08a', 4, 2.5);
         this.createExplosion(shipX + 26, shipY - 14, '#fef08a', 4, 2.5);
     }
@@ -6653,7 +6783,8 @@ class SpaceTyperGame {
                 }
                 
                 let comboMult = Math.min(5, 1 + Math.floor(this.combo / 5));
-                this.score += Math.round(enemy.word.length * 10 * this.config.multiplier * comboMult);
+                const powMult = (this.hasPower('triple') ? 1.25 : 1) + (this.overclockStacks * 0.15);
+                this.score += Math.round(enemy.word.length * 10 * this.config.multiplier * comboMult * powMult);
                 
                 if(this.sonicCharge < this.sonicMax) {
                     this.sonicCharge++;
@@ -6814,6 +6945,98 @@ class SpaceTyperGame {
             if(s.y > this.canvas.height) { s.y = 0; s.x = Math.random() * this.canvas.width; }
             this.ctx.globalAlpha = s.alpha;
             this.ctx.fillRect(s.x, s.y, s.size * 1.45, s.size * 1.45);
+        }
+        this.ctx.globalAlpha = 1.0;
+
+        // REALISTIC BREAKING / BURNING TUMBLING ASTEROIDS (ZERO-BLUR 120 FPS!)
+        this.asteroidTimer += dt;
+        if (this.asteroidTimer >= 1350) {
+            this.asteroidTimer = 0;
+            this.spawnBgAsteroid();
+        }
+        for (let ai = this.bgAsteroids.length - 1; ai >= 0; ai--) {
+            const a = this.bgAsteroids[ai];
+            a.x += a.vx * sf;
+            a.y += a.vy * sf;
+            a.rot += a.vr * sf;
+            a.trail.push({ x: a.x, y: a.y });
+            if (a.trail.length > 10) a.trail.shift();
+
+            // Mid-air asteroid fracture/breakup into fiery rocky shards!
+            if (a.breaking && !a.splitDone && a.y >= a.splitY && a.r > 9) {
+                a.splitDone = true;
+                for (let ch = 0; ch < 2; ch++) {
+                    const sr = a.r * (0.46 + Math.random() * 0.16);
+                    const sVerts = [];
+                    for (let k = 0; k < 6; k++) {
+                        const ang = (Math.PI * 2 / 6) * k;
+                        sVerts.push({ x: Math.cos(ang) * sr * (0.7 + Math.random() * 0.4), y: Math.sin(ang) * sr * (0.7 + Math.random() * 0.4) });
+                    }
+                    this.bgAsteroids.push({
+                        x: a.x + (ch === 0 ? -6 : 6),
+                        y: a.y + (ch === 0 ? -4 : 4),
+                        vx: a.vx + (ch === 0 ? -0.9 : 0.9),
+                        vy: a.vy + 0.35 + Math.random() * 0.45,
+                        r: sr,
+                        rot: Math.random() * Math.PI * 2,
+                        vr: (ch === 0 ? -0.11 : 0.11),
+                        verts: sVerts,
+                        breaking: false,
+                        splitDone: true,
+                        splitY: 9999,
+                        trail: [],
+                        alpha: a.alpha * 0.85
+                    });
+                }
+                this.createExplosion(a.x, a.y, '#fb923c', 10, 6);
+                this.bgAsteroids.splice(ai, 1);
+                continue;
+            }
+
+            if (a.y > this.canvas.height + 50 || a.x < -80 || a.x > this.canvas.width + 80) {
+                this.bgAsteroids.splice(ai, 1);
+                continue;
+            }
+
+            if (a.trail.length > 1) {
+                this.ctx.save();
+                this.ctx.lineCap = 'round';
+                this.ctx.beginPath();
+                this.ctx.moveTo(a.trail[0].x, a.trail[0].y);
+                for (let k = 1; k < a.trail.length; k++) this.ctx.lineTo(a.trail[k].x, a.trail[k].y);
+                this.ctx.strokeStyle = 'rgba(249, 115, 22, 0.22)';
+                this.ctx.lineWidth = a.r * 1.45;
+                this.ctx.stroke();
+                this.ctx.strokeStyle = 'rgba(253, 224, 71, 0.45)';
+                this.ctx.lineWidth = a.r * 0.55;
+                this.ctx.stroke();
+                this.ctx.restore();
+            }
+
+            this.ctx.save();
+            this.ctx.translate(a.x, a.y);
+            this.ctx.rotate(a.rot);
+            this.ctx.globalAlpha = a.alpha;
+            this.ctx.fillStyle = isLight ? '#64748b' : '#334155';
+            this.ctx.strokeStyle = '#f97316';
+            this.ctx.lineWidth = 1.4;
+            this.ctx.beginPath();
+            for (let k = 0; k < a.verts.length; k++) {
+                const v = a.verts[k];
+                if (k === 0) this.ctx.moveTo(v.x, v.y); else this.ctx.lineTo(v.x, v.y);
+            }
+            this.ctx.closePath();
+            this.ctx.fill();
+            this.ctx.stroke();
+
+            this.ctx.strokeStyle = '#fde047';
+            this.ctx.lineWidth = 1.2;
+            this.ctx.beginPath();
+            this.ctx.moveTo(-a.r * 0.45, -a.r * 0.2);
+            this.ctx.lineTo(0, a.r * 0.1);
+            this.ctx.lineTo(a.r * 0.4, -a.r * 0.15);
+            this.ctx.stroke();
+            this.ctx.restore();
         }
         this.ctx.globalAlpha = 1.0;
         
@@ -7106,7 +7329,8 @@ class SpaceTyperGame {
             let en = this.enemies[i];
             let isTarget = (this.targetedEnemy === en);
             
-            let moveSpeed = isTarget ? (en.speed * 0.25) : en.speed;
+            const cryoMult = this.hasPower('cryo') ? 0.75 : 1;
+            let moveSpeed = (isTarget ? (en.speed * 0.25) : en.speed) * cryoMult;
             en.y += moveSpeed * (dt/16);
 
             this.ctx.fillStyle = isTarget ? 'rgba(59, 130, 246, 0.15)' : (isLight ? '#ffffff' : 'rgba(20, 20, 25, 0.9)');
@@ -7186,6 +7410,19 @@ class SpaceTyperGame {
         this.ctx.translate(cx, cy + this.shipRecoil * 2.8);
         this.ctx.rotate(this.shipBank);
         this.ctx.scale(jetRollScale, 1);
+
+        // Aegis Energy Shield Ring around Fighter Jet (when Shield Boss Power is ready!)
+        if (this.shieldReady) {
+            this.ctx.save();
+            this.ctx.strokeStyle = 'rgba(0, 255, 204, 0.55)';
+            this.ctx.lineWidth = 2.2;
+            this.ctx.beginPath();
+            this.ctx.ellipse(0, -4, 56, 46, 0, 0, Math.PI * 2);
+            this.ctx.stroke();
+            this.ctx.fillStyle = 'rgba(0, 255, 204, 0.07)';
+            this.ctx.fill();
+            this.ctx.restore();
+        }
 
         // Subtle supersonic vapor condensation trails from wingtips when charged/surging
         if (sonicFull || Math.abs(this.shipBank) > 0.06) {
@@ -7514,6 +7751,8 @@ class SpaceTyperGame {
         this.ctx.textAlign = 'center';
         this.ctx.fillText(isReady ? "SONIC BOOM READY [SPACE]" : "CHARGING...", this.canvas.width/2, barY - 10);
 
+        if (window.drawCanvasPowerBadges) window.drawCanvasPowerBadges(this.ctx, this.canvas.width, this.bossPowers, this.shieldReady);
+
         // Persistent Compact Wave / Boss Indicator Pill
         {
             const isBossMode = !!(this.boss || this.bossPending);
@@ -7735,6 +7974,9 @@ class WordRushGame {
         this.superCharge = 0;
         this.superMax = 5;
         this.superCinematic = null;
+        this.bossPowers = [];
+        this.shieldReady = false;
+        this.overclockStacks = 0;
 
         this.wave = 1;
         this.waveKills = 0;
@@ -7951,7 +8193,19 @@ class WordRushGame {
         return pool[Math.floor(Math.random() * pool.length)];
     }
 
+    hasPower(id) {
+        return this.bossPowers.some(p => p.id === id);
+    }
+
     takePlayerDamage(amount) {
+        if (this.shieldReady) {
+            this.shieldReady = false;
+            const cx = this.canvas.width / 2, cy = this.canvas.height / 2;
+            this.shockwaves.push({ x: cx, y: cy, radius: 18, maxRadius: 180, speed: 12, color: '#00ffcc', width: 7, alpha: 0.95 });
+            this.playSound(760, 'triangle', 0.16, 1300);
+            this.greetings.push({ text: 'VOLT SHIELD!', comboVal: 'DAMAGE BLOCKED', y: cy * 0.72, alpha: 0.95, scale: 0.55 });
+            return;
+        }
         this.hp = Math.max(0, this.hp - amount);
         this.lives = this.hp;
         this.combo = 0;
@@ -8038,9 +8292,16 @@ class WordRushGame {
             this.createExplosion(cx, cy, '#eab308', 50, 15);
             if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('boom');
             this.screenShake(28);
+            const newPow = window.unlockNextBossPower('wordRush', this.bossPowers);
+            if (newPow) {
+                if (newPow.id === 'shield') this.shieldReady = true;
+                if (newPow.id === 'hyper') this.superMax = 3;
+                if (newPow.id === 'overclock') this.overclockStacks++;
+                if (window.kpShowToast) window.kpShowToast(`NEW POWER: ${newPow.name} — ${newPow.desc}`, 3400);
+            }
             this.greetings.push({
-                text: 'BOSS DEFEATED!',
-                comboVal: `+${bonus} PTS · +35 HP`,
+                text: newPow ? `POWER: ${newPow.name}` : 'BOSS DEFEATED!',
+                comboVal: newPow ? newPow.desc.toUpperCase() : `+${bonus} PTS · +35 HP`,
                 y: cy * 0.82,
                 alpha: 1.0,
                 scale: 0.45
@@ -8095,6 +8356,12 @@ class WordRushGame {
                 leveledUp = true;
             }
             if (leveledUp) {
+                if (this.hasPower('shield')) this.shieldReady = true;
+                if (this.overclockStacks > 0) {
+                    this.hp = Math.min(this.maxHp, this.hp + 12);
+                    this.lives = this.hp;
+                    this.updateHUD();
+                }
                 this.waveCooldown = 2000;
                 this.spawnTimer = this.config.spawnRate;
                 if (!skipSfx && this.parent && this.parent.playGameSfx) this.parent.playGameSfx('wave');
@@ -8157,7 +8424,7 @@ class WordRushGame {
         }
 
         //  FIX: Default fallback lifeTime (agar setting miss ho jaye toh game crash na ho)
-        let setLife = this.config.lifeTime || 4000;
+        let setLife = Math.round((this.config.lifeTime || 4000) * (this.hasPower('dilation') ? 1.35 : 1));
 
         this.activeWords.push({
             id: Math.random().toString(36).substr(2, 9),
@@ -8362,7 +8629,26 @@ class WordRushGame {
                 let comboMult = Math.min(5, 1 + Math.floor(this.combo / 5));
                 let timeBonus = word.lifeLeft > (word.maxLife * 0.7) ? 2 : 1; 
                 
-                this.score += Math.round(word.text.length * 10 * this.config.multiplier * comboMult * timeBonus);
+                const powMult = 1 + (this.overclockStacks * 0.25);
+                this.score += Math.round(word.text.length * 10 * this.config.multiplier * comboMult * timeBonus * powMult);
+
+                if (this.hasPower('chain') && this.activeWords.length > 0) {
+                    const other = this.activeWords[0];
+                    if (other && other !== this.targetedWord && other.text.length > 2) {
+                        const fx = word.x + word.width / 2, fy = word.y + 20;
+                        const tx = other.x + other.width / 2, ty = other.y + 20;
+                        const segs = [];
+                        for (let s = 0; s <= 5; s++) {
+                            const t = s / 5;
+                            const j = (s === 0 || s === 5) ? 0 : (Math.random() - 0.5) * 26;
+                            segs.push({ x: fx + (tx - fx) * t + j, y: fy + (ty - fy) * t + j });
+                        }
+                        this.lightningBolts.push({ points: segs, alpha: 0.95 });
+                        other.text = other.text.slice(0, Math.max(2, other.text.length - 2));
+                        other.lifeLeft = Math.min(other.maxLife, other.lifeLeft + 1000);
+                        this.createExplosion(tx, ty, '#00e5ff', 10, 8);
+                    }
+                }
 
                 if (this.superCharge < this.superMax) {
                     this.superCharge++;
@@ -8966,6 +9252,8 @@ class WordRushGame {
             this.ctx.restore();
         }
 
+        if (window.drawCanvasPowerBadges) window.drawCanvasPowerBadges(this.ctx, this.canvas.width, this.bossPowers, this.shieldReady);
+
         // Persistent Wave / Boss Pill (Top Center)
         {
             const isBossMode = !!(this.boss || this.bossPending);
@@ -9142,9 +9430,18 @@ class TypingRacerGame {
         this.currentSpeed = 300;
         
         this.lanes = [0, 1, 2]; 
-        this.laneOffsets = [-200, 0, 200]; 
+        this.laneOffsets = [-235, 0, 235]; 
+        this.roadHalfW = 415;
         this.playerLane = 1; 
-        this.playerX = 0; 
+        this.playerX = 0;
+        this.roadCurve = 0;
+        this.targetCurve = 0;
+        this.curveSegmentTimer = 0;
+        this.curvePhaseIdx = 0;
+        this.skyParallax = 0;
+        this.bossPowers = [];
+        this.shieldReady = false;
+        this.overclockStacks = 0; 
         
         this.nitroCharge = 0;
         this.isNitroActive = false;
@@ -9314,11 +9611,13 @@ class TypingRacerGame {
     buildCityBackdrop() {
         const W = Math.max(1, this.canvas.width);
         const H = Math.max(1, this.canvas.height);
-        const horizonY = Math.floor(H * 0.45);
-        const cx = W / 2;
+        const horizonY = Math.floor(H * 0.44);
+        const padX = Math.ceil(W * 0.25);
+        const fullW = W + padX * 2;
+        const cx = fullW / 2;
 
         const off = document.createElement('canvas');
-        off.width = W;
+        off.width = fullW;
         off.height = horizonY + 8;
         const c = off.getContext('2d');
 
@@ -9330,16 +9629,15 @@ class TypingRacerGame {
         sky.addColorStop(0.91, '#6b1d5c');
         sky.addColorStop(1, '#d9468f');
         c.fillStyle = sky;
-        c.fillRect(0, 0, W, horizonY + 8);
+        c.fillRect(0, 0, fullW, horizonY + 8);
 
-        // 2. Atmospheric Sunset Horizon Bloom (zero-blur smooth radial)
         const sunGlow = c.createRadialGradient(cx, horizonY, 18, cx, horizonY, Math.min(W * 0.55, 420));
         sunGlow.addColorStop(0, 'rgba(255, 196, 120, 0.55)');
         sunGlow.addColorStop(0.32, 'rgba(244, 63, 142, 0.32)');
         sunGlow.addColorStop(0.7, 'rgba(88, 28, 135, 0.12)');
         sunGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
         c.fillStyle = sunGlow;
-        c.fillRect(0, 0, W, horizonY + 8);
+        c.fillRect(0, 0, fullW, horizonY + 8);
 
         // 3. Crisp Low-Horizon Sunset Disc with Subtle Atmospheric Haze
         const sunR = Math.min(115, Math.max(66, W * 0.11));
@@ -9361,12 +9659,12 @@ class TypingRacerGame {
         c.moveTo(0, horizonY);
         const ridgePts = 14;
         for (let i = 0; i <= ridgePts; i++) {
-            const rx = (W / ridgePts) * i;
+            const rx = (fullW / ridgePts) * i;
             const distFromCenter = Math.abs(rx - cx) / cx;
             const peak = (12 + ((i * 37) % 28)) * (0.45 + distFromCenter * 0.85);
             c.lineTo(rx, horizonY - peak);
         }
-        c.lineTo(W, horizonY);
+        c.lineTo(fullW, horizonY);
         c.closePath();
         c.fill();
 
@@ -9374,7 +9672,7 @@ class TypingRacerGame {
         let fx = -10;
         let seed = 1337;
         const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-        while (fx < W + 20) {
+        while (fx < fullW + 20) {
             const bw = 20 + rand() * 34;
             const centerGap = Math.abs((fx + bw * 0.5) - cx) / Math.max(1, cx);
             const bh = (28 + rand() * 88) * (0.58 + centerGap * 0.65);
@@ -9395,7 +9693,7 @@ class TypingRacerGame {
         // 6. NEAR REALISTIC METROPOLIS SKYLINE (Detailed Steel/Glass Skyscrapers + Spires + Lit Windows)
         this._cityBeacons = [];
         let nx = -8;
-        while (nx < W + 16) {
+        while (nx < fullW + 16) {
             const bw = 26 + rand() * 44;
             const centerFactor = Math.abs((nx + bw * 0.5) - cx) / Math.max(1, cx);
             const bh = (24 + rand() * 98) * (0.42 + centerFactor * 0.92);
@@ -9462,17 +9760,22 @@ class TypingRacerGame {
         haze.addColorStop(0.68, 'rgba(236, 72, 153, 0.22)');
         haze.addColorStop(1, 'rgba(0, 255, 204, 0.24)');
         c.fillStyle = haze;
-        c.fillRect(0, horizonY - 26, W, 34);
+        c.fillRect(0, horizonY - 26, fullW, 34);
 
+        this._cityPadX = padX;
         this._cityCanvas = off;
+    }
+
+    hasPower(id) {
+        return this.bossPowers.some(p => p.id === id);
     }
 
     resize() {
         if(this.canvas && this.canvas.parentElement) {
             this.canvas.width = this.canvas.parentElement.clientWidth;
             this.canvas.height = this.canvas.parentElement.clientHeight;
-            this.focalLength = this.canvas.width * 0.8;
-            this.cameraY = this.canvas.height * 0.35;
+            this.focalLength = Math.max(260, this.canvas.width * 0.56);
+            this.cameraY = this.canvas.height * 0.57;
             this._skyCache = null;
             this._floorCache = null;
             this._vigCache = null;
@@ -9525,6 +9828,15 @@ class TypingRacerGame {
 
     takePlayerDamage(amount) {
         if (this.isNitroActive || this.boomSafeTimer > 0) return;
+        if (this.shieldReady) {
+            this.shieldReady = false;
+            const orig = this.getCarScreenOrigin();
+            this.impactRings.push({ x: orig.x, y: orig.y, radius: 14, maxRadius: 135, speed: 12, color: '#00ffcc', secondary: '#ffffff', width: 7, alpha: 0.95 });
+            this.createExplosion(orig.x, orig.y, '#00ffcc', 18, 9);
+            this.playSound(760, 'triangle', 0.16, 1280);
+            this.greetings.push({ text: 'ARMOR BLOCK!', comboVal: 'CARBON SHIELD', y: this.canvas.height * 0.36, alpha: 0.95, scale: 0.55 });
+            return;
+        }
         this.hp = Math.max(0, this.hp - amount);
         this.lives = this.hp;
         this.combo = 0;
@@ -9643,9 +9955,15 @@ class TypingRacerGame {
             if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('boom');
             this.boomFlash = 0.72;
             this.screenShake(26);
+            const newPow = window.unlockNextBossPower('typingRacer', this.bossPowers);
+            if (newPow) {
+                if (newPow.id === 'shield') this.shieldReady = true;
+                if (newPow.id === 'overclock') this.overclockStacks++;
+                if (window.kpShowToast) window.kpShowToast(`NEW POWER: ${newPow.name} — ${newPow.desc}`, 3400);
+            }
             this.greetings.push({
-                text: 'RIG DESTROYED!',
-                comboVal: `+${bonusDist}m · +35 HP`,
+                text: newPow ? `POWER: ${newPow.name}` : 'RIG DESTROYED!',
+                comboVal: newPow ? newPow.desc.toUpperCase() : `+${bonusDist}m · +35 HP`,
                 y: this.canvas.height * 0.34,
                 alpha: 1.0,
                 scale: 0.45
@@ -9703,6 +10021,12 @@ class TypingRacerGame {
                 leveledUp = true;
             }
             if (leveledUp) {
+                if (this.hasPower('shield')) this.shieldReady = true;
+                if (this.overclockStacks > 0) {
+                    this.hp = Math.min(this.maxHp, this.hp + 12);
+                    this.lives = this.hp;
+                    this.updateHUD();
+                }
                 this.waveCooldown = 2000;
                 this.spawnTimer = this.config.spawnRate;
                 if (!skipSfx && this.parent && this.parent.playGameSfx) this.parent.playGameSfx('wave');
@@ -9763,27 +10087,31 @@ class TypingRacerGame {
 
 
     spawnScenery() {
-        const side = Math.random() > 0.5 ? 1 : -1;
-        this.scenery.push({
-            x: side * 415,
-            z: this.maxZ,
-            side,
-            type: 'lamp',
-            accent: side > 0 ? '#38bdf8' : '#f472b6'
-        });
-        const bSide = -side;
         const accentPool = ['#00ffcc', '#38bdf8', '#f472b6', '#fbbf24'];
-        this.scenery.push({
-            x: bSide * (680 + Math.random() * 260),
-            z: this.maxZ,
-            side: bSide,
-            type: 'building',
-            w: 240 + Math.random() * 150,
-            h: 520 + Math.random() * 440,
-            winRows: 6 + Math.floor(Math.random() * 5),
-            winCols: 3 + Math.floor(Math.random() * 2),
-            accent: accentPool[Math.floor(Math.random() * accentPool.length)],
-            hasSign: Math.random() > 0.55
+        [-1, 1].forEach((side) => {
+            if (Math.random() > 0.35) {
+                this.scenery.push({
+                    x: side * (this.roadHalfW + 32),
+                    z: this.maxZ,
+                    side,
+                    type: 'lamp',
+                    accent: side > 0 ? '#38bdf8' : '#fde047'
+                });
+            }
+            this.scenery.push({
+                x: side * (this.roadHalfW + 105),
+                z: this.maxZ + (side > 0 ? 120 : 0),
+                side,
+                type: 'building',
+                w: 260 + Math.random() * 130,
+                depth: 240 + Math.random() * 160,
+                h: 360 + Math.random() * 420,
+                winRows: 5 + Math.floor(Math.random() * 5),
+                winCols: 3 + Math.floor(Math.random() * 2),
+                accent: accentPool[Math.floor(Math.random() * accentPool.length)],
+                wallTint: Math.random() > 0.5 ? '#10182b' : '#151c33',
+                hasSign: Math.random() > 0.58
+            });
         });
     }
 
@@ -9806,19 +10134,18 @@ class TypingRacerGame {
     }
 
     getCarScreenOrigin() {
-        const carZ = 10 + ((this.visualBoost || 0) * 300);
+        const carZ = 155 + ((this.visualBoost || 0) * 240);
         const carProj = this.project3D(this.playerX, this.cameraY, carZ);
-        const horizonY = this.canvas.height * 0.45;
-        const defaultCy = this.canvas.height - 80;
-        const maxBoostYOffset = (defaultCy - horizonY) * 0.25;
+        const cw = Math.min(this.canvas.width * 0.24, 175 * carProj.scale);
+        const ch = cw * 0.55;
         return {
             x: carProj.x,
-            y: defaultCy - ((this.visualBoost || 0) * maxBoostYOffset) - 24
+            y: carProj.y - ch * 0.58
         };
     }
 
     getObstacleHitCenter(obs) {
-        const horizonY = this.canvas.height * 0.45;
+        const horizonY = this.canvas.height * 0.44;
         const proj = this.project3D(this.laneOffsets[obs.lane], this.cameraY, Math.max(40, obs.z));
         const fontSize = Math.max(14, 36 * proj.scale);
         const boxH = fontSize + Math.max(12, 20 * proj.scale);
@@ -9883,7 +10210,8 @@ class TypingRacerGame {
                 });
             });
             const bProj = this.project3D(this.boss.x, this.cameraY - 45, this.boss.z);
-            [-1, 0, 1].forEach((dir, idx) => {
+            const bossDirs = this.hasPower('hyper') ? [-1.2, -0.5, 0, 0.5, 1.2] : [-1, 0, 1];
+            bossDirs.forEach((dir, idx) => {
                 const sx = origin.x + dir * 32;
                 const sy = origin.y;
                 this.missiles.push({
@@ -10104,12 +10432,19 @@ class TypingRacerGame {
                 this.playSound(1200, 'triangle', 0.05); 
                 
                 //  FIRE BULLET & MUZZLE FLASH
-                this.bullets.push({
-                    x: this.playerX, 
-                    z: 20, 
-                    targetLane: this.targetedObstacle.lane,
-                    targetZ: this.targetedObstacle.z
-                });
+                if (this.hasPower('cannon')) {
+                    this.bullets.push(
+                        { x: this.playerX - 28, z: 20, targetLane: this.targetedObstacle.lane, targetZ: this.targetedObstacle.z },
+                        { x: this.playerX + 28, z: 20, targetLane: this.targetedObstacle.lane, targetZ: this.targetedObstacle.z }
+                    );
+                } else {
+                    this.bullets.push({
+                        x: this.playerX, 
+                        z: 20, 
+                        targetLane: this.targetedObstacle.lane,
+                        targetZ: this.targetedObstacle.z
+                    });
+                }
                 this.muzzleFlashes.push({ life: 1.0 });
 
                 if(this.currentInput === this.targetedObstacle.text) {
@@ -10127,11 +10462,14 @@ class TypingRacerGame {
     }
 
     project3D(x, y, z) {
-        if (z < 1) z = 1; 
-        let scale = this.focalLength / (this.focalLength + z);
-        let screenX = (this.canvas.width / 2) + (x * scale);
-        let screenY = (this.canvas.height * 0.45) + (y * scale);
-        return { x: screenX, y: screenY, scale: scale };
+        if (z < 1) z = 1;
+        const scale = this.focalLength / (this.focalLength + z);
+        const horizonY = this.canvas.height * 0.44;
+        const zn = z / this.maxZ;
+        const curveShift = (this.roadCurve || 0) * (zn * zn) * (this.canvas.width * 0.68);
+        const screenX = (this.canvas.width / 2) + (x * scale) + curveShift;
+        const screenY = horizonY + (y * scale);
+        return { x: screenX, y: screenY, scale };
     }
 
     destroyObstacle(obs, isSuccess) {
@@ -10145,7 +10483,7 @@ class TypingRacerGame {
                 if(this.combo > this.maxCombo) this.maxCombo = this.combo;
                 
                 if(!this.isNitroActive) this.currentSpeed = this.baseSpeed + (Math.min(this.combo, 20) * 15);
-                if(!this.isNitroActive) this.nitroCharge = Math.min(100, this.nitroCharge + 5);
+                if(!this.isNitroActive) this.nitroCharge = Math.min(100, this.nitroCharge + (this.hasPower('cannon') ? 8 : 5));
 
                 if (this.combo > 0 && this.combo % 5 === 0) {
                     let text = this.greetingWords[this.combo] || "GODLIKE!";
@@ -10238,30 +10576,45 @@ class TypingRacerGame {
 
         if(this.isNitroActive) {
             this.currentSpeed = this.baseSpeed * 3.5;
-            this.nitroCharge -= (this.config.nitroDrain * (dt/1000));
+            const drainMult = this.hasPower('hyper') ? 0.68 : 1.0;
+            this.nitroCharge -= (this.config.nitroDrain * drainMult * (dt/1000));
             if(this.nitroCharge <= 0) {
                 this.isNitroActive = false; this.nitroCharge = 0;
                 this.currentSpeed = this.baseSpeed + (Math.min(this.combo, 20) * 15);
                 this.triggerNitroEndBlast();
             }
-            this.screenShake(2); // Constant speed vibration
+            this.screenShake(2);
         }
 
-        let speedMuliplier = this.currentSpeed * (dt/1000);
-        this.distance += speedMuliplier / 10; 
+        // Dynamic Highway Curves & Sweeping Turns!
+        this.curveSegmentTimer += dt;
+        if (this.curveSegmentTimer >= 5200) {
+            this.curveSegmentTimer = 0;
+            this.curvePhaseIdx = (this.curvePhaseIdx + 1) % 6;
+            const curvePattern = [0, 0.72, -0.65, 0.28, -0.82, 0.55];
+            this.targetCurve = this.boss ? (curvePattern[this.curvePhaseIdx] * 0.45) : curvePattern[this.curvePhaseIdx];
+        }
+        this.roadCurve += (this.targetCurve - this.roadCurve) * Math.min(1, 0.016 * (dt / 16.667));
+        this.skyParallax = Math.max(-1, Math.min(1, this.skyParallax + this.roadCurve * 0.002 * (dt / 16.667)));
+
+        const brakeMult = this.hasPower('brake') ? 0.78 : 1.0;
+        let speedMuliplier = this.currentSpeed * brakeMult * (dt/1000);
+        const distPowMult = 1 + (this.overclockStacks * 0.25);
+        this.distance += (speedMuliplier / 10) * distPowMult;
         
-             let horizonY = this.canvas.height * 0.45;
+        let horizonY = this.canvas.height * 0.44;
         let centerX = this.canvas.width / 2;
 
         // ==========================================
-        // 1. REALISTIC METROPOLIS SKYLINE, BEACONS & ATMOSPHERE (OFFSCREEN CACHED — 120 FPS!)
-        // ==========================================
+        // 1. REALISTIC METROPOLIS SKYLINE WITH CURVE PARALLAX (OFFSCREEN CACHED — 120 FPS!)
         const rf = rawDt / 16.667;
         this.ctx.setTransform(1, 0, 0, 1, 0, 0);
-        if (!this._cityCanvas || this._cityCanvas.width !== this.canvas.width) {
+        if (!this._cityCanvas || this._cityCanvas.height !== Math.floor(this.canvas.height * 0.44) + 8) {
             this.buildCityBackdrop();
         }
-        this.ctx.drawImage(this._cityCanvas, 0, 0);
+        const padX = this._cityPadX || 0;
+        const skyShiftX = -padX - Math.round((this.roadCurve || 0) * padX * 0.65);
+        this.ctx.drawImage(this._cityCanvas, skyShiftX, 0);
 
         let shakeX = 0, shakeY = 0;
         if (this.shakeTime > 0) {
@@ -10273,47 +10626,33 @@ class TypingRacerGame {
             if (this.shakeTime === 0) this.shakeMag = 0;
         }
 
-        // Crisp Twinkling Night Stars in upper sky
+        // Crisp Twinkling Night Stars
         this.ctx.fillStyle = '#ffffff';
         for (let i = 0; i < this.skyStars.length; i++) {
             const s = this.skyStars[i];
-            if (s.y > 0.62) continue;
-            this.ctx.globalAlpha = Math.abs(Math.sin(timestamp * s.twinkleSpeed)) * 0.65 + 0.2;
+            if (s.y > 0.6) continue;
+            this.ctx.globalAlpha = Math.abs(Math.sin(timestamp * s.twinkleSpeed)) * 0.6 + 0.2;
             this.ctx.fillRect(s.x * this.canvas.width, s.y * horizonY, s.size, s.size);
         }
         this.ctx.globalAlpha = 1.0;
 
-        // Subtle Sweeping City Searchlights + Blinking Skyscraper Aviation Beacons
+        // Blinking Skyscraper Aviation Warning Beacons
         this.ctx.save();
-        for (let sl = 0; sl < 2; sl++) {
-            this.ctx.save();
-            const baseX = sl === 0 ? this.canvas.width * 0.2 : this.canvas.width * 0.8;
-            const sweep = Math.sin(timestamp * 0.00055 + sl * 2.2) * 0.38;
-            this.ctx.translate(baseX, horizonY);
-            this.ctx.rotate(sweep);
-            const bG = this.ctx.createLinearGradient(0, 0, 0, -horizonY * 0.92);
-            bG.addColorStop(0, sl === 0 ? 'rgba(56, 189, 248, 0.14)' : 'rgba(244, 114, 182, 0.14)');
-            bG.addColorStop(1, 'rgba(0, 0, 0, 0)');
-            this.ctx.fillStyle = bG;
-            this.ctx.beginPath();
-            this.ctx.moveTo(-4, 0); this.ctx.lineTo(-34, -horizonY * 0.92); this.ctx.lineTo(34, -horizonY * 0.92); this.ctx.lineTo(4, 0);
-            this.ctx.closePath();
-            this.ctx.fill();
-            this.ctx.restore();
-        }
         for (let bi = 0; bi < this._cityBeacons.length; bi++) {
             const bc = this._cityBeacons[bi];
+            const bx = bc.x + skyShiftX;
+            if (bx < -10 || bx > this.canvas.width + 10) continue;
             const pulse = 0.35 + 0.65 * Math.max(0, Math.sin(timestamp * 0.004 + bc.phase));
-            this.ctx.fillStyle = 'rgba(255, 23, 68, 0.25)';
+            this.ctx.fillStyle = 'rgba(255, 23, 68, 0.26)';
             this.ctx.globalAlpha = pulse;
-            this.ctx.beginPath(); this.ctx.arc(bc.x, bc.y, 4.5, 0, Math.PI * 2); this.ctx.fill();
+            this.ctx.beginPath(); this.ctx.arc(bx, bc.y, 4.2, 0, Math.PI * 2); this.ctx.fill();
             this.ctx.fillStyle = '#ff4d6d';
-            this.ctx.beginPath(); this.ctx.arc(bc.x, bc.y, 1.7, 0, Math.PI * 2); this.ctx.fill();
+            this.ctx.beginPath(); this.ctx.arc(bx, bc.y, 1.6, 0, Math.PI * 2); this.ctx.fill();
         }
         this.ctx.restore();
         this.ctx.globalAlpha = 1.0;
 
-        // 2. SOFT ATMOSPHERIC NIGHT CLOUD LAYERS
+        // 2. SOFT ATMOSPHERIC CLOUDS
         if (this.clouds) {
             for (let i = 0; i < this.clouds.length; i++) {
                 const c = this.clouds[i];
@@ -10332,112 +10671,142 @@ class TypingRacerGame {
         }
 
         // ==========================================
-        // 3. REALISTIC CITY GROUND & WET-ASPHALT EXPRESSWAY DECK
+        // 3. REALISTIC CITY GROUND & CURVED PERSPECTIVE-SLICE WET-ASPHALT EXPRESSWAY (OUTRUN ENGINE!)
         // ==========================================
         if (!this._floorCache) {
             const fg = this.ctx.createLinearGradient(0, horizonY, 0, this.canvas.height);
-            fg.addColorStop(0, '#18102c');
-            fg.addColorStop(0.18, '#0b0e1c');
-            fg.addColorStop(1, '#05070e');
+            fg.addColorStop(0, '#19122e');
+            fg.addColorStop(0.22, '#0c101d');
+            fg.addColorStop(1, '#060912');
             this._floorCache = fg;
         }
         this.ctx.fillStyle = this._floorCache;
         this.ctx.fillRect(0, horizonY, this.canvas.width, this.canvas.height - horizonY);
 
-        // Subtle Roadside Urban Grid Markings outside highway
-        this.ctx.strokeStyle = 'rgba(56, 189, 248, 0.11)';
-        this.ctx.lineWidth = 1;
-        let gridMovingOffset = (this.distance * 5) % 100;
-        this.ctx.beginPath();
-        for (let z = 80; z < 4500; z += (z < 1200 ? 140 : 380)) {
-            let actualZ = z - gridMovingOffset;
-            if (actualZ > 0) {
-                let pLeft = this.project3D(-3600, this.cameraY, actualZ);
-                let pRight = this.project3D(3600, this.cameraY, actualZ);
-                if (pLeft.y > horizonY) {
-                    this.ctx.moveTo(pLeft.x, pLeft.y);
-                    this.ctx.lineTo(pRight.x, pRight.y);
-                }
+        this.dashOffset = (this.dashOffset || 0) - speedMuliplier * 2.2;
+        const segLen = 110;
+        while (this.dashOffset < 0) this.dashOffset += segLen * 2;
+
+        const rHalf = this.roadHalfW || 415;
+        const shoulderW = 54;
+        const sidewalkW = 420;
+        const numStrips = 36;
+
+        for (let s = numStrips - 1; s >= 0; s--) {
+            const tFar = Math.pow((s + 1) / numStrips, 1.85);
+            const tNear = Math.pow(s / numStrips, 1.85);
+            const zFar = tFar * this.maxZ;
+            const zNear = tNear * this.maxZ;
+
+            const stripeIdx = Math.floor((zNear + (this.distance * 22)) / segLen);
+            const alt = (stripeIdx % 2) === 0;
+
+            const pNF = this.project3D(-rHalf, this.cameraY, zNear);
+            const pNR = this.project3D(rHalf, this.cameraY, zNear);
+            const pFF = this.project3D(-rHalf, this.cameraY, zFar);
+            const pFR = this.project3D(rHalf, this.cameraY, zFar);
+
+            const yNear = s === 0 ? (this.canvas.height + 6) : pNF.y;
+            const yFar = pFF.y;
+            if (yNear <= horizonY) continue;
+
+            // Concrete Sidewalk Strips flanking both sides of the highway
+            const swNL = this.project3D(-rHalf - sidewalkW, this.cameraY, zNear);
+            const swNR = this.project3D(rHalf + sidewalkW, this.cameraY, zNear);
+            const swFL = this.project3D(-rHalf - sidewalkW, this.cameraY, zFar);
+            const swFR = this.project3D(rHalf + sidewalkW, this.cameraY, zFar);
+
+            this.ctx.fillStyle = alt ? '#0e1424' : '#0a0f1c';
+            this.ctx.beginPath();
+            this.ctx.moveTo(swFL.x, yFar); this.ctx.lineTo(pFF.x, yFar); this.ctx.lineTo(pNF.x, yNear); this.ctx.lineTo(swNL.x, yNear);
+            this.ctx.moveTo(pFR.x, yFar); this.ctx.lineTo(swFR.x, yFar); this.ctx.lineTo(swNR.x, yNear); this.ctx.lineTo(pNR.x, yNear);
+            this.ctx.fill();
+
+            // Alternating Curb Rumble Strips right along road shoulders
+            const shNL = this.project3D(-rHalf - shoulderW, this.cameraY, zNear);
+            const shNR = this.project3D(rHalf + shoulderW, this.cameraY, zNear);
+            const shFL = this.project3D(-rHalf - shoulderW, this.cameraY, zFar);
+            const shFR = this.project3D(rHalf + shoulderW, this.cameraY, zFar);
+
+            this.ctx.fillStyle = alt ? '#e11d48' : '#cbd5e1';
+            this.ctx.beginPath();
+            this.ctx.moveTo(shFL.x, yFar); this.ctx.lineTo(pFF.x, yFar); this.ctx.lineTo(pNF.x, yNear); this.ctx.lineTo(shNL.x, yNear);
+            this.ctx.moveTo(pFR.x, yFar); this.ctx.lineTo(shFR.x, yFar); this.ctx.lineTo(shNR.x, yNear); this.ctx.lineTo(pNR.x, yNear);
+            this.ctx.fill();
+
+            // Realistic Wet-Asphalt Road Surface Strip
+            this.ctx.fillStyle = alt ? '#131826' : '#0f1420';
+            this.ctx.beginPath();
+            this.ctx.moveTo(pFF.x, yFar);
+            this.ctx.lineTo(pFR.x, yFar);
+            this.ctx.lineTo(pNR.x, yNear);
+            this.ctx.lineTo(pNF.x, yNear);
+            this.ctx.closePath();
+            this.ctx.fill();
+
+            // Subtle Center Specular City-Light Sheen on Wet Asphalt
+            const shMidFarL = pFF.x + (pFR.x - pFF.x) * 0.34;
+            const shMidFarR = pFF.x + (pFR.x - pFF.x) * 0.66;
+            const shMidNearL = pNF.x + (pNR.x - pNF.x) * 0.34;
+            const shMidNearR = pNF.x + (pNR.x - pNF.x) * 0.66;
+            this.ctx.fillStyle = 'rgba(244, 114, 182, 0.045)';
+            this.ctx.beginPath();
+            this.ctx.moveTo(shMidFarL, yFar); this.ctx.lineTo(shMidFarR, yFar);
+            this.ctx.lineTo(shMidNearR, yNear); this.ctx.lineTo(shMidNearL, yNear);
+            this.ctx.closePath();
+            this.ctx.fill();
+
+            // Crisp Curved Dashed Lane Dividers (-140 & +140)
+            if (alt) {
+                const l1F = this.project3D(-140, this.cameraY, zFar);
+                const l1N = this.project3D(-140, this.cameraY, zNear);
+                const l2F = this.project3D(140, this.cameraY, zFar);
+                const l2N = this.project3D(140, this.cameraY, zNear);
+                const lw = Math.max(1.2, 5.5 * pNF.scale);
+                this.ctx.strokeStyle = 'rgba(241, 245, 249, 0.85)';
+                this.ctx.lineWidth = lw;
+                this.ctx.beginPath();
+                this.ctx.moveTo(l1F.x, yFar); this.ctx.lineTo(l1N.x, yNear);
+                this.ctx.moveTo(l2F.x, yFar); this.ctx.lineTo(l2N.x, yNear);
+                this.ctx.stroke();
             }
+
+            // Crisp Road Edge Safety Lines (Left Pink / Right Cyan)
+            const edgeW = Math.max(1.2, 3.2 * pNF.scale);
+            this.ctx.strokeStyle = '#f472b6';
+            this.ctx.lineWidth = edgeW;
+            this.ctx.beginPath(); this.ctx.moveTo(pFF.x, yFar); this.ctx.lineTo(pNF.x, yNear); this.ctx.stroke();
+            this.ctx.strokeStyle = '#00ffcc';
+            this.ctx.beginPath(); this.ctx.moveTo(pFR.x, yFar); this.ctx.lineTo(pNR.x, yNear); this.ctx.stroke();
         }
-        this.ctx.stroke();
 
-        // Solid Dark Wet-Asphalt Highway Surface Polygon
-        const nearL = this.project3D(-360, this.cameraY, 0);
-        const nearR = this.project3D(360, this.cameraY, 0);
-        const farL = this.project3D(-360, this.cameraY, 4500);
-        const farR = this.project3D(360, this.cameraY, 4500);
-
-        const roadGrad = this.ctx.createLinearGradient(0, horizonY, 0, this.canvas.height);
-        roadGrad.addColorStop(0, '#1e1633');
-        roadGrad.addColorStop(0.22, '#111524');
-        roadGrad.addColorStop(1, '#090c14');
-        this.ctx.fillStyle = roadGrad;
-        this.ctx.beginPath();
-        this.ctx.moveTo(farL.x, horizonY);
-        this.ctx.lineTo(farR.x, horizonY);
-        this.ctx.lineTo(nearR.x, nearR.y);
-        this.ctx.lineTo(nearL.x, nearL.y);
-        this.ctx.closePath();
-        this.ctx.fill();
-
-        // Wet Asphalt Specular City-Light Sheen down the Center of the Highway
-        const sheenG = this.ctx.createLinearGradient(0, horizonY, 0, this.canvas.height);
-        sheenG.addColorStop(0, 'rgba(244, 114, 182, 0.22)');
-        sheenG.addColorStop(0.45, 'rgba(56, 189, 248, 0.08)');
-        sheenG.addColorStop(1, 'rgba(0, 255, 204, 0.03)');
-        this.ctx.fillStyle = sheenG;
-        this.ctx.beginPath();
-        this.ctx.moveTo(centerX - 18, horizonY);
-        this.ctx.lineTo(centerX + 18, horizonY);
-        this.ctx.lineTo(centerX + (nearR.x - nearL.x) * 0.24, nearR.y);
-        this.ctx.lineTo(centerX - (nearR.x - nearL.x) * 0.24, nearL.y);
-        this.ctx.closePath();
-        this.ctx.fill();
-
-        // ==========================================
-        // 4. MOVING HIGHWAY LANE DIVIDERS & METALLIC GUARDRAILS
-        // ==========================================
-        this.dashOffset -= speedMuliplier * 2;
-        if (this.dashOffset < 0) this.dashOffset += 200;
-
-        // Crisp Reflective White-Cyan Dashed Lane Markings
-        [-120, 120].forEach(x => {
-            for (let i = 0; i < 16; i++) {
-                let z1 = (i * 200) + this.dashOffset;
-                let z2 = z1 + 92;
-                if (z1 > 4000) continue;
-                let p1 = this.project3D(x, this.cameraY, z1);
-                let p2 = this.project3D(x, this.cameraY, z2);
-                if (p1.y > horizonY) {
-                    const lw = Math.max(1.2, 6 * p1.scale);
-                    this.ctx.strokeStyle = 'rgba(226, 232, 240, 0.82)';
-                    this.ctx.lineWidth = lw;
-                    this.ctx.beginPath();
-                    this.ctx.moveTo(p1.x, p1.y);
-                    this.ctx.lineTo(p2.x, p2.y);
-                    this.ctx.stroke();
-                }
+        // Subtle Curved Turn Indicator Chevron on Horizon when taking a strong curve!
+        if (Math.abs(this.roadCurve) > 0.35) {
+            const turnRight = this.roadCurve > 0;
+            this.ctx.save();
+            this.ctx.globalAlpha = Math.min(0.65, (Math.abs(this.roadCurve) - 0.3) * 1.1);
+            this.ctx.strokeStyle = '#fde047';
+            this.ctx.lineWidth = 2.5;
+            this.ctx.lineCap = 'round';
+            const ix = centerX + (turnRight ? 130 : -130);
+            const iy = horizonY + 18;
+            const d = turnRight ? 1 : -1;
+            for (let k = 0; k < 2; k++) {
+                const ox = ix + k * d * 10;
+                this.ctx.beginPath();
+                this.ctx.moveTo(ox - d * 5, iy - 6);
+                this.ctx.lineTo(ox + d * 4, iy);
+                this.ctx.lineTo(ox - d * 5, iy + 6);
+                this.ctx.stroke();
             }
-        });
-
-        // Highway Concrete Shoulders + Dual Neon-Edge Guardrails
-        [-360, 360].forEach(x => {
-            const near = this.project3D(x, this.cameraY, 0);
-            const far = this.project3D(x, this.cameraY, 4500);
-            this.ctx.strokeStyle = '#334155';
-            this.ctx.lineWidth = 7;
-            this.ctx.beginPath(); this.ctx.moveTo(far.x, horizonY); this.ctx.lineTo(near.x, near.y); this.ctx.stroke();
-            this.ctx.strokeStyle = x < 0 ? '#f472b6' : '#00ffcc';
-            this.ctx.lineWidth = 2.4;
-            this.ctx.beginPath(); this.ctx.moveTo(far.x, horizonY); this.ctx.lineTo(near.x, near.y); this.ctx.stroke();
-        });
+            this.ctx.restore();
+        }
 
         // ==========================================
-        // 5. REALISTIC 3D ROADSIDE SKYSCRAPERS & CURVED LED STREETLAMPS (BACK-TO-FRONT)
+        // 5. REALISTIC GROUNDED 2-FACE 3D ROADSIDE BUILDINGS & CURB STREETLAMPS
         // ==========================================
         this.sceneryTimer += speedMuliplier;
-        if (this.sceneryTimer > 260) {
+        if (this.sceneryTimer > 310) {
             this.spawnScenery(); this.sceneryTimer = 0;
         }
 
@@ -10445,94 +10814,139 @@ class TypingRacerGame {
         for (let i = this.scenery.length - 1; i >= 0; i--) {
             let s = this.scenery[i];
             s.z -= speedMuliplier;
-            if (s.z < -120) { this.scenery.splice(i, 1); continue; }
+            if (s.z < -260) { this.scenery.splice(i, 1); continue; }
 
-            let proj = this.project3D(s.x, this.cameraY, s.z);
-            if (proj.y < horizonY) continue;
-            const depthAlpha = Math.min(1, Math.max(0.08, 1 - (s.z / (this.maxZ * 1.04))));
+            const zFront = Math.max(25, s.z);
+            const pFront = this.project3D(s.x, this.cameraY, zFront);
+            if (pFront.y < horizonY) continue;
+            const depthAlpha = Math.min(1, Math.max(0.06, 1 - (s.z / (this.maxZ * 1.02))));
             this.ctx.globalAlpha = depthAlpha;
 
             if (s.type === 'building') {
-                const bw = (s.w || 280) * proj.scale;
-                const bh = (s.h || 620) * proj.scale;
-                const bx = proj.x - bw * 0.5;
-                const by = proj.y - bh;
+                // Grounded True 2-Face 3D Building (Inner Wall facing road + Front Facade facing player!)
+                const zBack = zFront + (s.depth || 260);
+                const pBack = this.project3D(s.x, this.cameraY, zBack);
+                const frontW = (s.w || 280) * pFront.scale;
+                const frontH = (s.h || 480) * pFront.scale;
+                const backH = (s.h || 480) * pBack.scale;
 
-                this.ctx.fillStyle = '#0a1022';
-                this.ctx.fillRect(bx, by, bw, bh);
-                const innerEdgeX = s.side < 0 ? (bx + bw - Math.max(2, bw * 0.12)) : bx;
-                this.ctx.fillStyle = '#162242';
-                this.ctx.fillRect(innerEdgeX, by, Math.max(2, bw * 0.12), bh);
+                const innerFrontX = pFront.x;
+                const outerFrontX = s.side < 0 ? (innerFrontX - frontW) : (innerFrontX + frontW);
+                const innerBackX = pBack.x;
 
-                this.ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
-                this.ctx.lineWidth = Math.max(0.8, 1.4 * proj.scale);
-                this.ctx.strokeRect(bx, by, bw, bh);
+                const groundFrontY = pFront.y;
+                const groundBackY = pBack.y;
+                const roofFrontY = groundFrontY - frontH;
+                const roofBackY = groundBackY - backH;
+
+                // 1. Side Perspective Wall (Facing Highway — Trapezoid receding cleanly into road curve!)
+                this.ctx.fillStyle = '#182442';
+                this.ctx.beginPath();
+                this.ctx.moveTo(innerFrontX, groundFrontY);
+                this.ctx.lineTo(innerBackX, groundBackY);
+                this.ctx.lineTo(innerBackX, roofBackY);
+                this.ctx.lineTo(innerFrontX, roofFrontY);
+                this.ctx.closePath();
+                this.ctx.fill();
+
+                if (frontH > 32) {
+                    const rows = s.winRows || 6;
+                    this.ctx.strokeStyle = 'rgba(254, 243, 199, 0.42)';
+                    this.ctx.lineWidth = Math.max(1, 3.2 * pFront.scale);
+                    this.ctx.beginPath();
+                    for (let r = 1; r < rows; r++) {
+                        const frac = r / rows;
+                        const y1 = roofFrontY + frontH * frac;
+                        const y2 = roofBackY + backH * frac;
+                        this.ctx.moveTo(innerFrontX + (innerBackX - innerFrontX) * 0.1, y1 + (y2 - y1) * 0.1);
+                        this.ctx.lineTo(innerFrontX + (innerBackX - innerFrontX) * 0.9, y1 + (y2 - y1) * 0.9);
+                    }
+                    this.ctx.stroke();
+                }
+
+                // 2. Front Architectural Facade (Grounded solidly at groundFrontY!)
+                const fx = Math.min(innerFrontX, outerFrontX);
+                const fw = Math.abs(outerFrontX - innerFrontX);
+                this.ctx.fillStyle = s.wallTint || '#10182b';
+                this.ctx.fillRect(fx, roofFrontY, fw, frontH);
+
+                this.ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                this.ctx.lineWidth = Math.max(0.8, 1.5 * pFront.scale);
+                this.ctx.beginPath();
+                this.ctx.moveTo(innerFrontX, roofFrontY);
+                this.ctx.lineTo(innerFrontX, groundFrontY);
+                this.ctx.stroke();
 
                 this.ctx.fillStyle = s.accent || '#00ffcc';
-                this.ctx.fillRect(bx, by, bw, Math.max(1.5, 5 * proj.scale));
+                this.ctx.fillRect(fx, roofFrontY, fw, Math.max(1.5, 4.5 * pFront.scale));
 
-                if (bw > 16) {
+                this.ctx.fillStyle = '#070b14';
+                this.ctx.fillRect(fx, groundFrontY - frontH * 0.12, fw, frontH * 0.12);
+
+                if (fw > 16) {
                     const cols = s.winCols || 4;
-                    const rows = s.winRows || 7;
-                    const padX = bw * 0.12;
-                    const padY = bh * 0.08;
-                    const cellW = (bw - padX * 2) / cols;
-                    const cellH = (bh - padY * 2) / rows;
-                    this.ctx.fillStyle = 'rgba(254, 243, 199, 0.58)';
+                    const rows = s.winRows || 6;
+                    const padX = fw * 0.1;
+                    const padY = frontH * 0.08;
+                    const usableH = frontH * 0.78;
+                    const cellW = (fw - padX * 2) / cols;
+                    const cellH = usableH / rows;
+                    this.ctx.fillStyle = 'rgba(254, 243, 199, 0.56)';
                     for (let r = 0; r < rows; r++) {
                         for (let col = 0; col < cols; col++) {
-                            if (((r * 7 + col * 13) % 5) === 0) continue;
+                            if (((r * 7 + col * 11) % 5) === 0) continue;
                             this.ctx.fillRect(
-                                bx + padX + col * cellW + cellW * 0.14,
-                                by + padY + r * cellH + cellH * 0.18,
-                                Math.max(1.2, cellW * 0.65),
-                                Math.max(1.2, cellH * 0.45)
+                                fx + padX + col * cellW + cellW * 0.15,
+                                roofFrontY + padY + r * cellH + cellH * 0.2,
+                                Math.max(1.5, cellW * 0.65),
+                                Math.max(1.5, cellH * 0.44)
                             );
                         }
                     }
                 }
 
-                if (s.hasSign && bw > 22) {
-                    const signW = Math.max(4, bw * 0.18);
-                    const signH = bh * 0.34;
-                    const signX = s.side < 0 ? (bx + bw - signW * 0.5) : (bx - signW * 0.5);
-                    const signY = by + bh * 0.22;
+                if (s.hasSign && fw > 24) {
+                    const signW = Math.max(4, fw * 0.12);
+                    const signH = frontH * 0.3;
+                    const signX = innerFrontX - signW * 0.5;
+                    const signY = roofFrontY + frontH * 0.22;
                     this.ctx.fillStyle = s.accent;
                     this.ctx.fillRect(signX, signY, signW, signH);
-                    this.ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-                    this.ctx.fillRect(signX + signW * 0.3, signY + 3, signW * 0.4, signH - 6);
+                    this.ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+                    this.ctx.fillRect(signX + signW * 0.28, signY + 2, signW * 0.44, signH - 4);
                 }
             } else {
-                const poleW = Math.max(1.6, 8 * proj.scale);
-                const poleH = 380 * proj.scale;
-                const px = proj.x;
-                const py = proj.y;
+                // Grounded Curved Highway Streetlamp planted right on the curb!
+                const poleW = Math.max(1.4, 7 * pFront.scale);
+                const poleH = 310 * pFront.scale;
+                const px = pFront.x;
+                const py = pFront.y;
                 const armDir = s.side > 0 ? -1 : 1;
-                const armLen = 78 * proj.scale;
+                const armLen = 74 * pFront.scale;
 
-                this.ctx.strokeStyle = '#475569';
+                this.ctx.strokeStyle = '#64748b';
                 this.ctx.lineWidth = poleW;
                 this.ctx.lineCap = 'round';
                 this.ctx.beginPath();
                 this.ctx.moveTo(px, py);
                 this.ctx.lineTo(px, py - poleH);
-                this.ctx.lineTo(px + armDir * armLen, py - poleH - 12 * proj.scale);
+                this.ctx.lineTo(px + armDir * armLen, py - poleH - 8 * pFront.scale);
                 this.ctx.stroke();
 
                 const lx = px + armDir * armLen;
-                const ly = py - poleH - 12 * proj.scale;
-                this.ctx.fillStyle = s.accent === '#38bdf8' ? 'rgba(186, 230, 253, 0.14)' : 'rgba(253, 230, 138, 0.13)';
+                const ly = py - poleH - 8 * pFront.scale;
+                this.ctx.fillStyle = s.accent === '#38bdf8' ? 'rgba(186, 230, 253, 0.12)' : 'rgba(253, 230, 138, 0.12)';
                 this.ctx.beginPath();
-                this.ctx.moveTo(lx - 4 * proj.scale, ly);
-                this.ctx.lineTo(lx + 4 * proj.scale, ly);
-                this.ctx.lineTo(lx + 58 * proj.scale, py);
-                this.ctx.lineTo(lx - 58 * proj.scale, py);
+                this.ctx.moveTo(lx - 4 * pFront.scale, ly);
+                this.ctx.lineTo(lx + 4 * pFront.scale, ly);
+                this.ctx.lineTo(lx + 54 * pFront.scale, py);
+                this.ctx.lineTo(lx - 54 * pFront.scale, py);
                 this.ctx.closePath();
                 this.ctx.fill();
 
                 this.ctx.fillStyle = '#ffffff';
                 this.ctx.beginPath();
-                this.ctx.arc(lx, ly, Math.max(2, 10 * proj.scale), 0, Math.PI * 2);
+                this.ctx.arc(lx, ly, Math.max(1.8, 7.5 * pFront.scale), 0, Math.PI * 2);
                 this.ctx.fill();
             }
         }
@@ -10966,9 +11380,9 @@ class TypingRacerGame {
                // 8. RENDER REALISTIC 3D REAR-VIEW HYPERCAR (DYNAMIC SUSPENSION, METALLIC PAINT, LED TAIL-LIGHTS & TURBO EXHAUST)
         let targetX = this.laneOffsets[this.playerLane];
         let diffX = targetX - this.playerX;
-        this.playerX += diffX * 0.15;
-        let tiltAngle = Math.max(-0.18, Math.min(0.18, diffX * 0.0011));
-        let steerShift = Math.max(-1, Math.min(1, diffX / 180));
+        this.playerX += diffX * 0.16;
+        let tiltAngle = Math.max(-0.16, Math.min(0.16, (diffX * 0.00075) + ((this.roadCurve || 0) * 0.045)));
+        let steerShift = Math.max(-1, Math.min(1, (diffX / 180) + ((this.roadCurve || 0) * 0.35)));
 
         if (this.isNitroActive) {
             this.visualBoost = Math.min(1, (this.visualBoost || 0) + 0.04);
@@ -10976,20 +11390,30 @@ class TypingRacerGame {
             this.visualBoost = Math.max(0, (this.visualBoost || 0) - 0.04);
         }
 
-        let carZ = 10 + (this.visualBoost * 300);
+        // Car tires grounded directly ON the curved road asphalt surface!
+        let carZ = 155 + (this.visualBoost * 240);
         let carProj = this.project3D(this.playerX, this.cameraY, carZ);
-        let carBounce = Math.sin(timestamp / 42) * (this.currentSpeed / 150) * (1 - this.visualBoost * 0.75);
+        let carBounce = Math.sin(timestamp / 36) * Math.min(2.2, this.currentSpeed / 260) * (1 - this.visualBoost * 0.5);
+        let cw = Math.min(this.canvas.width * 0.24, 175 * carProj.scale);
+        let ch = cw * 0.55;
         let cx = carProj.x;
-        let defaultCy = this.canvas.height - 78;
-        horizonY = this.canvas.height * 0.45;
-        let maxBoostYOffset = (defaultCy - horizonY) * 0.25;
-        let cy = defaultCy - (this.visualBoost * maxBoostYOffset) + carBounce;
-        let cw = 168 * carProj.scale * (1 - this.visualBoost * 0.26);
-        let ch = cw * 0.56;
+        let cy = Math.min(this.canvas.height - 46 - ch * 0.44, carProj.y - ch * 0.43) + carBounce;
 
         this.ctx.save();
         this.ctx.translate(cx, cy);
         this.ctx.rotate(tiltAngle);
+
+        if (this.shieldReady) {
+            this.ctx.save();
+            this.ctx.strokeStyle = 'rgba(0, 255, 204, 0.58)';
+            this.ctx.fillStyle = 'rgba(0, 255, 204, 0.07)';
+            this.ctx.lineWidth = 2;
+            this.ctx.beginPath();
+            this.ctx.ellipse(0, 0, cw * 0.68, ch * 0.68, 0, 0, Math.PI * 2);
+            this.ctx.fill();
+            this.ctx.stroke();
+            this.ctx.restore();
+        }
 
         // 8.1 Realistic Contact Shadow + Neon Asphalt Underglow Reflection
         const ugGrad = this.ctx.createRadialGradient(0, ch * 0.42, cw * 0.08, 0, ch * 0.42, cw * 0.72);
@@ -11803,6 +12227,8 @@ class TypingRacerGame {
                 : (isReady ? "NITRO READY [SPACE]" : "CHARGING NITRO..."));
         this.ctx.fillText(nitroTxt, centerX, barY - 10);
 
+        if (window.drawCanvasPowerBadges) window.drawCanvasPowerBadges(this.ctx, this.canvas.width, this.bossPowers, this.shieldReady);
+
         // Persistent Wave / Boss Pill (Top Center)
         {
             const isBossMode = !!(this.boss || this.bossPending);
@@ -11954,6 +12380,9 @@ class KeyboardNinjaGame {
         this._vigCache = null;
         this._dojoBg = null;
         this._dojoBgLight = false;
+        this.bossPowers = [];
+        this.shieldReady = false;
+        this.overclockStacks = 0;
         this._petals = Array.from({ length: 18 }, () => ({
             x: Math.random() * 1200,
             y: Math.random() * 800,
@@ -12211,7 +12640,40 @@ class KeyboardNinjaGame {
         return pool[Math.floor(Math.random() * pool.length)];
     }
 
+    hasPower(id) {
+        return this.bossPowers.some(p => p.id === id);
+    }
+
+    throwShurikenAt(tx, ty, isSuper = false) {
+        const cx = this.canvas.width / 2;
+        const cy = this.canvas.height / 2;
+        this.ninja.targetAngle = Math.atan2(ty - cy, tx - cx);
+        this.ninja.isAttacking = true;
+        this.ninja.attackProgress = 0;
+        this.ninja.attackType = 'star';
+
+        if (this.hasPower('twin')) {
+            const ang = Math.atan2(ty - cy, tx - cx) + Math.PI / 2;
+            const ox = Math.cos(ang) * 9;
+            const oy = Math.sin(ang) * 9;
+            this.projectiles.push(
+                { x: cx + ox, y: cy + oy, tx, ty, speed: 44, isSuper: true },
+                { x: cx - ox, y: cy - oy, tx, ty, speed: 44, isSuper: isSuper }
+            );
+        } else {
+            this.projectiles.push({ x: cx, y: cy, tx, ty, speed: 44, isSuper });
+        }
+    }
+
     takePlayerDamage(amount) {
+        if (this.shieldReady) {
+            this.shieldReady = false;
+            const cx = this.canvas.width / 2, cy = this.canvas.height / 2;
+            this.createExplosion(cx, cy, '#00ffcc', 20, 10);
+            this.playSound(780, 'triangle', 0.16, 1320);
+            this.greetings.push({ text: 'SHADOW CLONE!', comboVal: 'HIT BLOCKED', y: cy * 0.72, alpha: 0.95, scale: 0.55 });
+            return;
+        }
         this.hp = Math.max(0, this.hp - amount);
         this.lives = this.hp;
         this.combo = 0;
@@ -12332,9 +12794,16 @@ class KeyboardNinjaGame {
             this.createExplosion(b.x, b.y, '#ff003c', 45, 14);
             if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('boom');
             this.screenShake(28);
+            const newPow = window.unlockNextBossPower('keyboardNinja', this.bossPowers);
+            if (newPow) {
+                if (newPow.id === 'shield') this.shieldReady = true;
+                if (newPow.id === 'chakra') this.superMax = 5;
+                if (newPow.id === 'overclock') this.overclockStacks++;
+                if (window.kpShowToast) window.kpShowToast(`NEW POWER: ${newPow.name} — ${newPow.desc}`, 3400);
+            }
             this.greetings.push({
-                text: 'RIVAL DEFEATED!',
-                comboVal: `+${bonus} PTS · +35 HP`,
+                text: newPow ? `POWER: ${newPow.name}` : 'RIVAL DEFEATED!',
+                comboVal: newPow ? newPow.desc.toUpperCase() : `+${bonus} PTS · +35 HP`,
                 y: cy * 0.78,
                 alpha: 1.0,
                 scale: 0.45
@@ -12391,6 +12860,12 @@ class KeyboardNinjaGame {
                 leveledUp = true;
             }
             if (leveledUp) {
+                if (this.hasPower('shield')) this.shieldReady = true;
+                if (this.overclockStacks > 0) {
+                    this.hp = Math.min(this.maxHp, this.hp + 12);
+                    this.lives = this.hp;
+                    this.updateHUD();
+                }
                 this.waveCooldown = 2000;
                 this.spawnTimer = this.config.spawnRate;
                 if (!skipSfx && this.parent && this.parent.playGameSfx) this.parent.playGameSfx('wave');
@@ -12563,13 +13038,13 @@ class KeyboardNinjaGame {
 
             if (this.targetedBossShuriken) {
                 const s = this.targetedBossShuriken;
-                this.ninja.targetAngle = Math.atan2(s.y - cy, s.x - cx);
                 const exp = s.word[this.currentInput.length]?.toLowerCase();
                 if (char === exp) {
                     this.currentInput += s.word[this.currentInput.length];
                     s.typed = this.currentInput;
                     this.correctKeystrokes++;
-                    this.playSound(1600, 'triangle', 0.04);
+                    this.throwShurikenAt(s.x, s.y, false);
+                    this.playSound(1200, 'triangle', 0.05);
                     if (this.currentInput.toLowerCase() === s.word.toLowerCase()) {
                         const idx = this.bossShurikens.indexOf(s);
                         if (idx > -1) this.bossShurikens.splice(idx, 1);
@@ -12593,13 +13068,13 @@ class KeyboardNinjaGame {
             }
 
             if (this.targetingBossMain) {
-                this.ninja.targetAngle = Math.atan2(this.boss.y - cy, this.boss.x - cx);
                 const expectedChar = this.boss.word[this.currentInput.length]?.toLowerCase();
                 if (char === expectedChar) {
                     this.currentInput += this.boss.word[this.currentInput.length];
                     this.boss.typed = this.currentInput;
                     this.correctKeystrokes++;
-                    this.playSound(1500, 'triangle', 0.04);
+                    this.throwShurikenAt(this.boss.x, this.boss.y, true);
+                    this.playSound(1180, 'triangle', 0.05);
                     if (this.currentInput.toLowerCase() === this.boss.word.toLowerCase()) {
                         this.damageBoss(1, false);
                     }
@@ -12629,29 +13104,32 @@ class KeyboardNinjaGame {
                 this.currentInput += char;
                 this.targetedEnemy.typed = this.currentInput;
                 this.correctKeystrokes++;
-                
-                this.playSound(1500, 'triangle', 0.03); 
+
+                // THROW SHURIKEN STAR ON EVERY CORRECT LETTER TYPED!
+                this.throwShurikenAt(this.targetedEnemy.x, this.targetedEnemy.y, false);
+                this.playSound(980, 'triangle', 0.055);
                 
                 if(this.currentInput === this.targetedEnemy.word) {
                     let dist = Math.hypot(cx - this.targetedEnemy.x, cy - this.targetedEnemy.y);
-                    
-                    this.ninja.isAttacking = true;
-                    this.ninja.attackProgress = 0; 
-                    
                     if (dist < 180) {
+                        this.ninja.isAttacking = true;
+                        this.ninja.attackProgress = 0;
                         this.ninja.attackType = 'katana';
                         this.playSound(2000, 'sawtooth', 0.1, 100); 
-                        this.createExplosion(this.targetedEnemy.x, this.targetedEnemy.y, '#00ffcc', 25, 10);
+                        this.createExplosion(this.targetedEnemy.x, this.targetedEnemy.y, '#00ffcc', 22, 10);
                     } else {
-                        this.ninja.attackType = 'star';
-                        this.playSound(800, 'square', 0.08); 
-                        this.projectiles.push({
-                            x: cx, y: cy,
-                            tx: this.targetedEnemy.x, ty: this.targetedEnemy.y,
-                            speed: 40, 
+                        this.playSound(760, 'square', 0.08);
+                    }
+                    if (this.overclockStacks > 0) {
+                        this.enemies.forEach(other => {
+                            if (other !== this.targetedEnemy) {
+                                const dx = other.x - cx, dy = other.y - cy;
+                                const d = Math.max(1, Math.hypot(dx, dy));
+                                other.x += (dx / d) * 34;
+                                other.y += (dy / d) * 34;
+                            }
                         });
                     }
-                    
                     this.destroyEnemy(this.targetedEnemy, true);
                     this.currentInput = "";
                     this.targetedEnemy = null;
@@ -12692,7 +13170,8 @@ class KeyboardNinjaGame {
                 }
 
                 let comboMult = Math.min(5, 1 + Math.floor(this.combo / 5));
-                this.score += Math.round(enemy.word.length * 10 * this.config.multiplier * comboMult);
+                const powMult = (this.hasPower('twin') ? 1.25 : 1) + (this.overclockStacks * 0.15);
+                this.score += Math.round(enemy.word.length * 10 * this.config.multiplier * comboMult * powMult);
                 this.registerWaveKills(1);
                 
             } else {
@@ -13535,7 +14014,8 @@ class KeyboardNinjaGame {
             let dy = cy - en.y;
             let dist = Math.hypot(dx, dy);
 
-            let activeSpeed = isTarget ? (en.speed * 0.25) : en.speed;
+            const frostMult = this.hasPower('frost') ? 0.75 : 1;
+            let activeSpeed = (isTarget ? (en.speed * 0.25) : en.speed) * frostMult;
 
             if (dist > 0) {
                 en.x += (dx / dist) * activeSpeed * (dt/16);
@@ -13586,12 +14066,19 @@ class KeyboardNinjaGame {
             this.ctx.fillStyle = isTarget ? '#ffffff' : '#64748b';
             this.ctx.fillText(en.word.substring(en.typed.length), startX + typedW, 2);
             
+            // Clean Target-Lock Reticle Brackets on the targeted enemy (NO connecting line!)
             if (isTarget) {
-                this.ctx.strokeStyle = 'rgba(0, 255, 204, 0.3)';
-                this.ctx.lineWidth = 1;
+                const pad = 5 + Math.sin(timestamp / 130) * 2.5;
+                const bLen = 9;
+                const hw = boxW / 2 + pad;
+                const hh = boxH / 2 + pad;
+                this.ctx.strokeStyle = '#00ffcc';
+                this.ctx.lineWidth = 2;
                 this.ctx.beginPath();
-                this.ctx.moveTo((cx - renderX), (cy - renderY));
-                this.ctx.lineTo(0, 0);
+                this.ctx.moveTo(-hw, -hh + bLen); this.ctx.lineTo(-hw, -hh); this.ctx.lineTo(-hw + bLen, -hh);
+                this.ctx.moveTo(hw - bLen, -hh); this.ctx.lineTo(hw, -hh); this.ctx.lineTo(hw, -hh + bLen);
+                this.ctx.moveTo(hw, hh - bLen); this.ctx.lineTo(hw, hh); this.ctx.lineTo(hw - bLen, hh);
+                this.ctx.moveTo(-hw + bLen, hh); this.ctx.lineTo(-hw, hh); this.ctx.lineTo(-hw, hh - bLen);
                 this.ctx.stroke();
             }
             
@@ -13670,6 +14157,14 @@ class KeyboardNinjaGame {
             this.ctx.restore();
         }
 
+        if (this.shieldReady) {
+            this.ctx.save();
+            this.ctx.strokeStyle = 'rgba(0, 255, 204, 0.52)';
+            this.ctx.fillStyle = 'rgba(0, 255, 204, 0.06)';
+            this.ctx.lineWidth = 2;
+            this.ctx.beginPath(); this.ctx.arc(cx, cy, 42, 0, Math.PI * 2); this.ctx.fill(); this.ctx.stroke();
+            this.ctx.restore();
+        }
         this.drawNinja(cx, cy, timestamp, rf);
 
         for(let i=this.particles.length-1; i>=0; i--) {
@@ -13738,6 +14233,8 @@ class KeyboardNinjaGame {
         this.ctx.fillStyle = isReady ? (isLight ? '#059669' : '#00ffcc') : '#94a3b8';
         this.ctx.textAlign = 'center';
         this.ctx.fillText(isReady ? "SUPER STRIKE READY [SPACE]" : "CHARGING CHAKRA...", this.canvas.width/2, barY - 10);
+
+        if (window.drawCanvasPowerBadges) window.drawCanvasPowerBadges(this.ctx, this.canvas.width, this.bossPowers, this.shieldReady);
 
         // Persistent Wave / Boss Pill (Top Center)
         {
@@ -13961,6 +14458,7 @@ class TypingSurvivorGame {
             bossPending: false, bossActive: false, bossTier: 0, bossMinionTimer: 0,
             nukeSlowMo: 0, nukeSlowMax: 2.0,
             grenadeCharge: 0, healCounter: 0,
+            bossPowers: [], shieldReady: false, overclockStacks: 0,
             keystrokes: 0, correctKeystrokes: 0, startTime: 0, wpm: 0, maxCombo: 0
         };
 
@@ -14065,11 +14563,14 @@ class TypingSurvivorGame {
                 #ts-crosshair::before { content: ''; position: absolute; top: 10px; left: -8px; width: 35px; height: 1.5px; background: rgba(0, 229, 255, 0.8); box-shadow: 0 0 4px var(--ts-pri); transition: background 0.15s, box-shadow 0.15s; }
                 #ts-crosshair::after { content: ''; position: absolute; top: -5px; left: 9px; width: 1.5px; height: 35px; background: rgba(0, 229, 255, 0.8); box-shadow: 0 0 4px var(--ts-pri); transition: background 0.15s, box-shadow 0.15s; }
                 #ts-crosshair.locked::before, #ts-crosshair.locked::after { background: var(--ts-dan); box-shadow: 0 0 8px var(--ts-dan); }
-                #ts-sky-moon { position: absolute; top: 9%; right: 14%; width: 58px; height: 58px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f8fafc 0%, #cbd5e1 45%, #475569 100%); box-shadow: 0 0 38px rgba(186, 230, 253, 0.35), 0 0 90px rgba(0, 229, 255, 0.16); z-index: 1; pointer-events: none; opacity: 0.88; }
-                #ts-ruins { position: absolute; left: 0; top: calc(50% - 76px); width: 100%; height: 78px; z-index: 2; pointer-events: none; background-repeat: repeat-x; background-position: bottom center; opacity: 0.85; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='78' viewBox='0 0 420 78'%3E%3Cpath fill='%23070d1c' d='M0 78V44h18V22h16v14h10V10h24v28h14V32h22v16h12V16h28v24h10V36h18v12h16V8h26v30h14V26h20v18h14V18h24v26h18V30h22v18h16V14h26v32h14V38h20v40z'/%3E%3Cg fill='%23fef08a' opacity='0.28'%3E%3Crect x='48' y='18' width='3' height='3'/%3E%3Crect x='56' y='24' width='3' height='3'/%3E%3Crect x='122' y='24' width='3' height='3'/%3E%3Crect x='194' y='16' width='3' height='3'/%3E%3Crect x='202' y='26' width='3' height='3'/%3E%3Crect x='272' y='26' width='3' height='3'/%3E%3Crect x='352' y='22' width='3' height='3'/%3E%3C/g%3E%3C/svg%3E"); }
-                #ts-horizon { position: absolute; top: 50%; left: 0; width: 100%; height: 2px; background: linear-gradient(90deg, rgba(0,229,255,0.12), rgba(0,229,255,0.65), rgba(244,63,94,0.35), rgba(0,229,255,0.12)); box-shadow: 0 0 22px 2px rgba(0, 229, 255, 0.35); z-index: 3; }
-                #ts-ground { position: absolute; top: 50%; left: -50%; width: 200%; height: 50%; background: linear-gradient(180deg, rgba(15, 23, 42, 0.92) 0%, rgba(7, 10, 18, 0.98) 100%), repeating-linear-gradient(0deg, transparent, transparent 28px, rgba(56, 189, 248, 0.12) 29px), repeating-linear-gradient(90deg, transparent, transparent 42px, rgba(148, 163, 184, 0.08) 43px); background-blend-mode: screen, normal, normal; transform: perspective(600px) rotateX(75deg); transform-origin: top center; z-index: 2; pointer-events: none; }
-                #ts-fog { position: absolute; top: 0; left: 0; width: 100%; height: 58%; background: radial-gradient(ellipse at 50% 85%, rgba(0, 229, 255, 0.16), transparent 65%), linear-gradient(to bottom, rgba(2, 6, 23, 0.25) 0%, rgba(2, 6, 23, 0.72) 72%, rgba(0, 229, 255, 0.2) 92%, transparent 100%); z-index: 5; pointer-events: none; }
+                #ts-sky-moon { position: absolute; top: 8%; right: 15%; width: 64px; height: 64px; border-radius: 50%; z-index: 1; pointer-events: none; filter: drop-shadow(0 0 18px rgba(224, 242, 254, 0.42)) drop-shadow(0 0 48px rgba(56, 189, 248, 0.22)); }
+                #ts-sky-moon svg { width: 100%; height: 100%; display: block; }
+                #ts-ruins { position: absolute; left: 0; top: calc(50% - 76px); width: 100%; height: 78px; z-index: 2; pointer-events: none; background-repeat: repeat-x; background-position: bottom center; opacity: 0.78; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='78' viewBox='0 0 420 78'%3E%3Cpath fill='%23070d1c' d='M0 78V44h18V22h16v14h10V10h24v28h14V32h22v16h12V16h28v24h10V36h18v12h16V8h26v30h14V26h20v18h14V18h24v26h18V30h22v18h16V14h26v32h14V38h20v40z'/%3E%3Cg fill='%23fef08a' opacity='0.26'%3E%3Crect x='48' y='18' width='3' height='3'/%3E%3Crect x='56' y='24' width='3' height='3'/%3E%3Crect x='122' y='24' width='3' height='3'/%3E%3Crect x='194' y='16' width='3' height='3'/%3E%3Crect x='202' y='26' width='3' height='3'/%3E%3Crect x='272' y='26' width='3' height='3'/%3E%3Crect x='352' y='22' width='3' height='3'/%3E%3C/g%3E%3C/svg%3E"); }
+                #ts-horizon { position: absolute; top: 50%; left: 0; width: 100%; height: 1px; background: linear-gradient(90deg, transparent 0%, rgba(0,229,255,0.28) 30%, rgba(0,229,255,0.45) 50%, rgba(0,229,255,0.28) 70%, transparent 100%); z-index: 3; pointer-events: none; }
+                #ts-ground { position: absolute; top: 50%; left: -50%; width: 200%; height: 50%; background: repeating-linear-gradient(0deg, transparent, transparent 28px, rgba(56, 189, 248, 0.11) 29px), repeating-linear-gradient(90deg, transparent, transparent 42px, rgba(148, 163, 184, 0.08) 43px), linear-gradient(180deg, rgba(12, 22, 38, 0.72) 0%, rgba(5, 9, 18, 0.96) 100%); transform: perspective(600px) rotateX(75deg); transform-origin: top center; -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 14%, #000 38%, #000 100%); mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 14%, #000 38%, #000 100%); z-index: 2; pointer-events: none; }
+                #ts-fog { position: absolute; inset: 0; width: 100%; height: 100%; background: radial-gradient(ellipse 95% 24% at 50% 50%, rgba(0, 229, 255, 0.17) 0%, rgba(15, 34, 58, 0.28) 46%, transparent 100%), linear-gradient(to bottom, transparent 0%, rgba(6, 14, 28, 0.16) 36%, rgba(8, 22, 42, 0.42) 50%, rgba(6, 14, 28, 0.20) 64%, transparent 82%); z-index: 5; pointer-events: none; }
+                #ts-powers-hud { position: absolute; top: 64px; left: 14px; display: flex; flex-wrap: wrap; gap: 6px; z-index: 7000; pointer-events: none; max-width: 60%; }
+                .ts-pow-chip { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: rgba(6, 14, 28, 0.85); border: 1px solid var(--p-col, #00e5ff); color: var(--p-col, #00e5ff); letter-spacing: 0.5px; }
 
                 
                 .ts-zombie { position: absolute; left: 50%; bottom: 50%; width: 0; height: 0; overflow: visible; will-change: transform; z-index: 1000; }
@@ -14218,7 +14719,32 @@ class TypingSurvivorGame {
                 
                              <div id="ts-world">
                     <canvas id="ts-fx-canvas"></canvas>
-                    <div id="ts-sky-moon"></div>
+                    <div id="ts-powers-hud"></div>
+                    <div id="ts-sky-moon">
+                      <svg viewBox="0 0 100 100" aria-hidden="true">
+                        <defs>
+                          <radialGradient id="tsMoonG" cx="34%" cy="32%" r="68%">
+                            <stop offset="0%" stop-color="#ffffff"/>
+                            <stop offset="35%" stop-color="#e2e8f0"/>
+                            <stop offset="76%" stop-color="#94a3b8"/>
+                            <stop offset="100%" stop-color="#475569"/>
+                          </radialGradient>
+                          <clipPath id="tsMoonClip"><circle cx="50" cy="50" r="46"/></clipPath>
+                        </defs>
+                        <circle cx="50" cy="50" r="46" fill="url(#tsMoonG)"/>
+                        <g clip-path="url(#tsMoonClip)" opacity="0.45">
+                          <ellipse cx="36" cy="34" rx="14" ry="11" fill="#64748b"/>
+                          <ellipse cx="64" cy="44" rx="16" ry="13" fill="#475569"/>
+                          <ellipse cx="46" cy="68" rx="18" ry="10" fill="#64748b"/>
+                          <circle cx="28" cy="56" r="6" fill="#475569"/>
+                          <circle cx="62" cy="24" r="5" fill="#64748b"/>
+                          <circle cx="72" cy="68" r="7" fill="#334155"/>
+                          <circle cx="38" cy="44" r="3.5" fill="#94a3b8"/>
+                          <circle cx="55" cy="56" r="4" fill="#334155"/>
+                        </g>
+                        <circle cx="50" cy="50" r="45.5" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+                      </svg>
+                    </div>
                     <div id="ts-ruins"></div>
                     <div id="ts-crosshair"></div>
                     <div id="ts-horizon"></div>
@@ -14250,6 +14776,7 @@ class TypingSurvivorGame {
             wrap: document.getElementById('ts-wrap'),
             world: document.getElementById('ts-world'),
             fxCanvas: document.getElementById('ts-fx-canvas'),
+            powersHud: document.getElementById('ts-powers-hud'),
             weaponWrap: document.getElementById('ts-weapon-wrap'),
             char: document.getElementById('ts-char'),
             weaponStatus: document.getElementById('ts-weapon-status'),
@@ -14641,7 +15168,8 @@ class TypingSurvivorGame {
 
     registerKills(count) {
         if (count <= 0) return;
-        this.STATE.score += count * this.CONFIG.pointsPerKill; 
+        const pMult = (this.hasPower('incendiary') ? 1.3 : 1) + (this.STATE.overclockStacks * 0.2);
+        this.STATE.score += Math.round(count * this.CONFIG.pointsPerKill * pMult); 
         this.STATE.waveKills += count;
         
         if (this.STATE.grenadeCharge < 100) {
@@ -14691,6 +15219,12 @@ class TypingSurvivorGame {
                 }
                 this.updateWavePill();
                 if (waveLeveled) {
+                    if (this.hasPower('shield')) this.STATE.shieldReady = true;
+                    if (this.STATE.overclockStacks > 0) {
+                        this.STATE.hp = Math.min(this.CONFIG.maxHP, this.STATE.hp + 14);
+                        this.updateUI();
+                    }
+                    this.renderPowersHUD();
                     this.STATE.waveCooldown = 2.0;
                     this.STATE.lastSpawnTime = -999;
                     if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('wave');
@@ -14907,11 +15441,19 @@ class TypingSurvivorGame {
             this.STATE.lastSpawnTime = -999;
             if (this.parent && this.parent.playGameSfx) this.parent.playGameSfx('boom');
             this.DOM.overlay.classList.add('ts-flash-green'); setTimeout(() => this.DOM.overlay.classList.remove('ts-flash-green'), 450);
+            const newPow = window.unlockNextBossPower('typingSurvivor', this.STATE.bossPowers);
+            if (newPow) {
+                if (newPow.id === 'shield') this.STATE.shieldReady = true;
+                if (newPow.id === 'nuke') this.CONFIG.killsForGrenade = 5;
+                if (newPow.id === 'overclock') this.STATE.overclockStacks++;
+                this.renderPowersHUD();
+                if (window.kpShowToast) window.kpShowToast(`NEW POWER: ${newPow.name} — ${newPow.desc}`, 3400);
+            }
             const tEl = document.createElement('div');
             tEl.className = 'ts-heal-text';
-            tEl.innerText = `DEVIL BOSS DEFEATED! +${bonus} · +35 HP`;
+            tEl.innerText = newPow ? `POWER UNLOCKED: ${newPow.name}` : `DEVIL BOSS DEFEATED! +${bonus} · +35 HP`;
             this.DOM.world.appendChild(tEl);
-            setTimeout(() => tEl.remove(), 2200);
+            setTimeout(() => tEl.remove(), 2400);
             this.showWaveBanner(this.STATE.wave, false);
         } else {
             boss.word = this.pickBossWord();
@@ -15096,7 +15638,38 @@ class TypingSurvivorGame {
         }
     }
     
+    hasPower(id) {
+        return (this.STATE.bossPowers || []).some(p => p.id === id);
+    }
+
+    renderPowersHUD() {
+        if (!this.DOM || !this.DOM.powersHud) return;
+        const list = this.STATE.bossPowers || [];
+        this.DOM.powersHud.innerHTML = list.map(p => {
+            const isSh = p.id === 'shield';
+            const lbl = p.tier > 1 ? `${p.short} x${p.tier}` : (isSh ? (this.STATE.shieldReady ? `${p.short} ON` : `${p.short} RECH`) : p.short);
+            const col = (isSh && !this.STATE.shieldReady) ? '#64748b' : p.color;
+            return `<span class="ts-pow-chip" style="--p-col:${col}">${lbl}</span>`;
+        }).join('');
+    }
+
     takeDamage(amount = 20, attacker = undefined) {
+        if (this.STATE.shieldReady) {
+            this.STATE.shieldReady = false;
+            this.renderPowersHUD();
+            this.audio.heal();
+            this.DOM.overlay.classList.add('ts-flash-green'); setTimeout(() => this.DOM.overlay.classList.remove('ts-flash-green'), 320);
+            const sEl = document.createElement('div'); sEl.className = 'ts-heal-text';
+            sEl.innerText = 'KEVLAR ARMOR BLOCKED HIT!';
+            this.DOM.world.appendChild(sEl); setTimeout(() => sEl.remove(), 1400);
+            if (attacker && attacker.isBoss) attacker.z = 560;
+            else if (attacker) {
+                this.dieZombie(attacker);
+                this.zombies = this.zombies.filter(z => z !== attacker);
+                if (this.activeZombie === attacker) this.activeZombie = null;
+            }
+            return;
+        }
         this.STATE.hp = Math.max(0, this.STATE.hp - amount);
         this.audio.hit();
         this.DOM.overlay.classList.add('ts-flash-red'); setTimeout(() => this.DOM.overlay.classList.remove('ts-flash-red'), 200);
@@ -15185,7 +15758,8 @@ class TypingSurvivorGame {
         for (let i = this.zombies.length - 1; i >= 0; i--) {
             let z = this.zombies[i];
             if (z.isDead) continue;
-            const zSpd = Math.min(this.CONFIG.baseSpeed * this.STATE.speedMultiplier, this.CONFIG.speedCap) * (z.isBoss ? 0.55 : (z.isMinion ? 0.34 : 1));
+            const cryoM = this.hasPower('cryo') ? 0.75 : 1;
+            const zSpd = Math.min(this.CONFIG.baseSpeed * this.STATE.speedMultiplier, this.CONFIG.speedCap) * (z.isBoss ? 0.55 : (z.isMinion ? 0.34 : 1)) * cryoM;
             z.z -= zSpd * dt;
             
             z.zScale = Math.max(0.1, this.CONFIG.focalLength / (this.CONFIG.focalLength + z.z));
