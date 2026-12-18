@@ -1407,17 +1407,19 @@ canvas#arcadeCanvas { width: 100%; height: 100%; display: block; }
   color: #fde68a;
 }
 
-/* Upgraded Arcade Cards Grid */
+/* Upgraded Flagship Next-Gen Glass Arcade Cards */
 .hub-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(272px, 1fr));
+  gap: 16px;
 }
 
 .hub-game-card {
-  background: linear-gradient(180deg, #0b1220 0%, #070b14 100%);
-  border: 1px solid color-mix(in srgb, var(--card-accent, #00ffcc) 28%, rgba(255,255,255,0.08));
-  border-radius: 17px;
+  background:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--card-accent, #00ffcc) 10%, transparent) 0%, transparent 55%),
+    linear-gradient(168deg, rgba(16, 24, 42, 0.96) 0%, rgba(9, 13, 24, 0.98) 58%, rgba(6, 9, 17, 1) 100%);
+  border: 1px solid color-mix(in srgb, var(--card-accent, #00ffcc) 24%, rgba(255, 255, 255, 0.1));
+  border-radius: 21px;
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -1426,47 +1428,76 @@ canvas#arcadeCanvas { width: 100%; height: 100%; display: block; }
   position: relative;
   overflow: hidden;
   color: #f8fafc;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s ease,
+    box-shadow 0.28s ease;
 }
 .hub-game-card::before {
   content: '';
   position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 3px;
+  top: 0; left: 10%; right: 10%;
+  height: 2px;
+  border-radius: 99px;
   background: linear-gradient(90deg, transparent, var(--card-accent, #00ffcc), transparent);
-  z-index: 4;
+  opacity: 0.9;
+  z-index: 6;
+}
+.hub-game-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(320px circle at var(--spot-x, 50%) var(--spot-y, 0%), color-mix(in srgb, var(--card-accent, #00ffcc) 13%, transparent), transparent 68%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 2;
 }
 .hub-game-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--card-accent, #00ffcc);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 24px color-mix(in srgb, var(--card-accent, #00ffcc) 22%, transparent);
+  transform: translateY(-5px);
+  border-color: color-mix(in srgb, var(--card-accent, #00ffcc) 75%, rgba(255, 255, 255, 0.25));
+  box-shadow:
+    0 22px 48px rgba(0, 0, 0, 0.62),
+    0 0 32px color-mix(in srgb, var(--card-accent, #00ffcc) 22%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.hub-game-card:hover::after {
+  opacity: 1;
 }
 
-/* Custom Illustrated Arcade Card Banner */
+/* Cinematic Illustrated Arcade Card Banner */
 .arcade-art {
   position: relative;
-  height: 108px;
+  height: 126px;
   width: 100%;
   overflow: hidden;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  padding: 10px 13px;
-  background: radial-gradient(circle at 75% 30%, color-mix(in srgb, var(--card-accent) 26%, transparent), #050811 72%);
+  padding: 11px 14px;
+  background:
+    radial-gradient(circle at 76% 32%, color-mix(in srgb, var(--card-accent) 26%, transparent), #050814 76%);
+}
+.arcade-art::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(6, 10, 20, 0.08) 0%, rgba(6, 10, 20, 0.15) 56%, rgba(11, 17, 31, 0.97) 100%);
+  z-index: 2;
+  pointer-events: none;
 }
 .arcade-art::after {
   content: '';
   position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    0deg,
-    rgba(255, 255, 255, 0.025) 0px,
-    rgba(255, 255, 255, 0.025) 1px,
-    transparent 1px,
-    transparent 3px
-  );
+  bottom: 0; left: 14px; right: 14px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--card-accent) 32%, rgba(255,255,255,0.12)), transparent);
+  z-index: 3;
   pointer-events: none;
 }
 .arcade-art-svg {
@@ -1475,159 +1506,225 @@ canvas#arcadeCanvas { width: 100%; height: 100%; display: block; }
   width: 100%;
   height: 100%;
   pointer-events: none;
-  opacity: 0.92;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0.96;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
 }
 .hub-game-card:hover .arcade-art-svg {
-  transform: scale(1.05);
+  transform: scale(1.06);
+  filter: saturate(1.12);
 }
 .art-top-row {
   position: absolute;
-  top: 9px;
-  left: 11px;
-  right: 11px;
+  top: 10px;
+  left: 12px;
+  right: 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  z-index: 3;
+  z-index: 4;
 }
 .arcade-genre-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-family: var(--type-font);
-  font-size: 0.58rem;
+  font-size: 0.57rem;
   font-weight: 800;
-  letter-spacing: 1px;
+  letter-spacing: 0.9px;
   text-transform: uppercase;
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: rgba(2, 6, 23, 0.78);
-  border: 1px solid color-mix(in srgb, var(--card-accent) 55%, transparent);
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(5, 10, 22, 0.72);
+  border: 1px solid color-mix(in srgb, var(--card-accent) 46%, rgba(255,255,255,0.12));
   color: var(--card-accent);
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+.arcade-genre-tag::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--card-accent);
+  box-shadow: 0 0 8px var(--card-accent);
 }
 .arcade-hotkey {
   font-family: var(--type-font);
-  font-size: 0.6rem;
+  font-size: 0.58rem;
   font-weight: 800;
-  color: #cbd5e1;
-  background: rgba(2, 6, 23, 0.78);
+  letter-spacing: 0.6px;
+  color: #e2e8f0;
+  background: rgba(7, 12, 24, 0.76);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  padding: 2px 6px;
-  border-radius: 5px;
+  border-bottom-width: 2px;
+  padding: 3px 7px;
+  border-radius: 7px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 .arcade-power-pill {
   position: relative;
-  z-index: 3;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-family: var(--type-font);
   font-size: 0.58rem;
   font-weight: 700;
-  letter-spacing: 0.4px;
-  color: #e2e8f0;
-  background: rgba(2, 6, 23, 0.8);
+  letter-spacing: 0.5px;
+  color: #f1f5f9;
+  background: rgba(5, 10, 22, 0.74);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  padding: 3px 8px;
+  padding: 4px 10px;
   border-radius: 999px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.arcade-power-pill::before {
+  content: '⚡';
+  font-size: 0.6rem;
+  color: var(--card-accent);
+  display: none;
 }
 
 .arcade-body {
-  padding: 13px 14px 14px;
+  position: relative;
+  z-index: 3;
+  padding: 13px 15px 15px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   flex: 1;
   justify-content: space-between;
 }
 .hub-card-title {
   font-family: 'Sora', var(--ui-font);
-  font-size: 1.08rem;
+  font-size: 1.14rem;
   font-weight: 800;
+  letter-spacing: -0.35px;
   color: #ffffff;
   margin-top: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
+}
+.hub-boss-chip {
+  font-family: var(--type-font);
+  font-size: 0.54rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  padding: 3px 7px;
+  border-radius: 999px;
+  color: color-mix(in srgb, var(--card-accent) 92%, #ffffff);
+  background: color-mix(in srgb, var(--card-accent) 12%, rgba(15, 23, 42, 0.7));
+  border: 1px solid color-mix(in srgb, var(--card-accent) 30%, transparent);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .hub-card-desc {
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   color: #94a3b8;
-  line-height: 1.44;
-  margin-top: 3px;
+  line-height: 1.48;
+  margin-top: 4px;
 }
 
-/* LED Telemetry Tiles */
+/* Frosted Glass Telemetry Pods */
 .arcade-telemetry {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
+  gap: 7px;
 }
 .tele-box {
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 9px;
-  padding: 6px 8px;
+  background: linear-gradient(180deg, rgba(22, 33, 56, 0.66) 0%, rgba(11, 17, 32, 0.85) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 8px 6px;
   text-align: center;
   font-family: var(--type-font);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.hub-game-card:hover .tele-box {
+  border-color: rgba(255, 255, 255, 0.13);
 }
 .tele-box span {
   display: block;
   font-size: 0.54rem;
   text-transform: uppercase;
-  letter-spacing: 0.7px;
+  letter-spacing: 0.75px;
   color: #64748b;
   font-weight: 700;
 }
 .tele-box b {
   display: block;
-  font-size: 0.82rem;
+  font-size: 0.88rem;
+  font-weight: 800;
   color: #f8fafc;
-  margin-top: 2px;
+  margin-top: 3px;
+  letter-spacing: -0.2px;
+}
+.tele-box:first-child b {
+  color: var(--card-accent, #00ffcc);
+}
+.tele-box.world {
+  background: linear-gradient(180deg, rgba(251, 191, 36, 0.09) 0%, rgba(15, 23, 42, 0.85) 100%);
+  border-color: rgba(251, 191, 36, 0.18);
 }
 .tele-box.world b { color: #fbbf24; }
 
-/* Difficulty Pill Selector */
+/* iOS-Smooth Segmented Difficulty Selector */
 .diff-pills {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 4px;
-  background: rgba(2, 6, 23, 0.7);
+  background: rgba(4, 8, 18, 0.85);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 3px;
-  border-radius: 9px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+  padding: 4px;
+  border-radius: 12px;
 }
 .diff-pill {
   border: none;
   background: transparent;
   color: #64748b;
   font-family: var(--type-font);
-  font-size: 0.62rem;
+  font-size: 0.63rem;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.4px;
-  padding: 5px 2px;
-  border-radius: 6px;
+  letter-spacing: 0.55px;
+  padding: 6px 2px;
+  border-radius: 8px;
   cursor: pointer;
-  transition: all 0.14s ease;
+  transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .diff-pill:hover { color: #e2e8f0; }
+.diff-pill:active { transform: scale(0.93); }
 .diff-pill.active {
-  background: color-mix(in srgb, var(--card-accent, #00ffcc) 22%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--card-accent, #00ffcc) 26%, rgba(15,23,42,0.75)), color-mix(in srgb, var(--card-accent, #00ffcc) 14%, rgba(9,13,24,0.9)));
   color: var(--card-accent, #00ffcc);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--card-accent, #00ffcc) 50%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--card-accent, #00ffcc) 56%, transparent),
+    0 3px 10px color-mix(in srgb, var(--card-accent, #00ffcc) 18%, transparent);
 }
 .hub-diff-select { display: none; }
 
+/* Glossy Action CTA Row */
 .arcade-cta-row {
   display: flex;
-  gap: 7px;
+  gap: 8px;
 }
 .hub-play-btn {
   flex: 1;
+  height: 42px;
   position: relative;
   overflow: hidden;
   border: none;
-  border-radius: 10px;
-  padding: 10px 14px;
-  background: linear-gradient(135deg, var(--card-accent, #00ffcc), color-mix(in srgb, var(--card-accent, #00ffcc) 72%, #ffffff));
+  border-radius: 12px;
+  padding: 0 16px;
+  background: linear-gradient(135deg, var(--card-accent, #00ffcc) 0%, color-mix(in srgb, var(--card-accent, #00ffcc) 76%, #ffffff) 100%);
   color: #031116;
   font-family: var(--type-font);
   font-size: 0.78rem;
@@ -1638,38 +1735,58 @@ canvas#arcadeCanvas { width: 100%; height: 100%; display: block; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  box-shadow: 0 4px 16px color-mix(in srgb, var(--card-accent, #00ffcc) 32%, transparent);
-  transition: transform 0.14s ease, filter 0.14s ease;
+  gap: 8px;
+  box-shadow:
+    0 6px 20px color-mix(in srgb, var(--card-accent, #00ffcc) 30%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, filter 0.2s ease;
+}
+.hub-play-btn:hover {
+  transform: translateY(-1.5px);
+  box-shadow:
+    0 10px 26px color-mix(in srgb, var(--card-accent, #00ffcc) 44%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  filter: brightness(1.04);
 }
 .hub-play-btn::after {
   content: '';
   position: absolute;
   top: 0; left: -120%;
-  width: 60%; height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+  width: 55%; height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.5), transparent);
   transform: skewX(-20deg);
-  transition: left 0.45s ease;
+  transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.hub-play-btn:hover::after { left: 150%; }
+.hub-play-btn:hover::after { left: 155%; }
 .hub-play-btn:active { transform: scale(0.96); }
+.hub-play-btn svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
 
 .hub-lb-mini {
-  width: 38px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(15, 23, 42, 0.85);
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid rgba(251, 191, 36, 0.24);
+  background: linear-gradient(180deg, rgba(251, 191, 36, 0.1) 0%, rgba(15, 23, 42, 0.9) 100%);
   color: #fbbf24;
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 .hub-lb-mini:hover {
+  transform: translateY(-1.5px);
   border-color: #fbbf24;
-  background: rgba(251, 191, 36, 0.14);
+  background: rgba(251, 191, 36, 0.18);
+  box-shadow: 0 6px 16px rgba(251, 191, 36, 0.2);
 }
-.hub-lb-mini svg { width: 16px; height: 16px; }
+.hub-lb-mini:active { transform: scale(0.94); }
+.hub-lb-mini svg { width: 17px; height: 17px; }
 
 /* =========================================================
    LONG-PRESS HOLD RING + ANIMATED FEATURE SPOTLIGHT GUIDE
@@ -4220,36 +4337,81 @@ body.focus-on::before {
         </div>
       </div>
 
-      <!-- 5 GAMING CARDS WITH CUSTOM SVG ARTWORK -->
+      <!-- 5 UPGRADED GAMING CARDS WITH CINEMATIC VECTOR ARTWORK -->
       <div class="hub-grid">
         <!-- GAME 1: SPACE TYPER -->
         <div class="hub-game-card" data-game="spaceTyper" data-help="game_space" style="--card-accent:#00ffcc;">
           <div class="arcade-art">
-            <svg class="arcade-art-svg" viewBox="0 0 320 120" preserveAspectRatio="xMidYMid slice">
-              <circle cx="42" cy="24" r="1.5" fill="#fff" opacity="0.7"/>
-              <circle cx="96" cy="18" r="1" fill="#00ffcc" opacity="0.8"/>
-              <circle cx="268" cy="26" r="1.8" fill="#fff" opacity="0.6"/>
-              <circle cx="220" cy="48" r="1.2" fill="#00ffcc" opacity="0.7"/>
-              <circle cx="156" cy="22" r="1.2" fill="#f472b6" opacity="0.7"/>
-              <line x1="215" y1="74" x2="215" y2="18" stroke="#fef08a" stroke-width="2" stroke-dasharray="6 5" opacity="0.85"/>
-              <line x1="245" y1="74" x2="245" y2="18" stroke="#fef08a" stroke-width="2" stroke-dasharray="6 5" opacity="0.85"/>
-              <circle cx="230" cy="36" r="18" fill="none" stroke="#00ffcc" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.5"/>
-              <polygon points="230,44 238,68 264,88 242,88 230,82 218,88 196,88 222,68" fill="#0f172a" stroke="#00ffcc" stroke-width="2"/>
-              <polygon points="230,54 234,68 230,74 226,68" fill="#00ffcc"/>
-              <polygon points="224,86 230,106 236,86" fill="#00ffcc" opacity="0.85"/>
-              <rect x="26" y="48" width="66" height="20" rx="5" fill="rgba(0,255,204,0.12)" stroke="#00ffcc" stroke-width="1.2"/>
-              <text x="59" y="62" text-anchor="middle" fill="#00ffcc" font-family="JetBrains Mono" font-size="10" font-weight="700">LASER</text>
+            <svg class="arcade-art-svg" viewBox="0 0 320 130" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="stSky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#030816"/>
+                  <stop offset="100%" stop-color="#081428"/>
+                </linearGradient>
+                <radialGradient id="stNeb" cx="72%" cy="42%" r="55%">
+                  <stop offset="0%" stop-color="#00ffcc" stop-opacity="0.24"/>
+                  <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.09"/>
+                  <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="stJetHull" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#1e293b"/>
+                  <stop offset="50%" stop-color="#64748b"/>
+                  <stop offset="100%" stop-color="#1e293b"/>
+                </linearGradient>
+                <linearGradient id="stStarTail" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+                  <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <rect width="320" height="130" fill="url(#stSky)"/>
+              <rect width="320" height="130" fill="url(#stNeb)"/>
+              <!-- Crisp Starfield & Small Shooting Star -->
+              <circle cx="28" cy="30" r="1.1" fill="#fff" opacity="0.65"/>
+              <circle cx="88" cy="22" r="1.4" fill="#7dd3fc" opacity="0.75"/>
+              <circle cx="145" cy="38" r="1" fill="#fff" opacity="0.55"/>
+              <circle cx="288" cy="28" r="1.3" fill="#00ffcc" opacity="0.8"/>
+              <circle cx="302" cy="74" r="1" fill="#fff" opacity="0.5"/>
+              <line x1="108" y1="36" x2="144" y2="18" stroke="url(#stStarTail)" stroke-width="1.6" stroke-linecap="round"/>
+              <circle cx="108" cy="36" r="1.6" fill="#fff"/>
+
+              <!-- Twin Plasma Lasers Firing Upward -->
+              <line x1="205" y1="74" x2="205" y2="12" stroke="#fde047" stroke-width="2.2" stroke-dasharray="9 6" stroke-linecap="round" opacity="0.9"/>
+              <line x1="239" y1="74" x2="239" y2="12" stroke="#fde047" stroke-width="2.2" stroke-dasharray="9 6" stroke-linecap="round" opacity="0.9"/>
+              <line x1="222" y1="48" x2="222" y2="10" stroke="#00ffcc" stroke-width="1.4" stroke-dasharray="6 7" opacity="0.65"/>
+
+              <!-- Incoming Target Chip -->
+              <rect x="26" y="48" width="76" height="24" rx="7" fill="rgba(6,16,32,0.88)" stroke="#00ffcc" stroke-width="1.2"/>
+              <text x="40" y="64" fill="#00ffcc" font-family="JetBrains Mono" font-size="10.5" font-weight="800">STR</text>
+              <text x="61" y="64" fill="#e2e8f0" font-family="JetBrains Mono" font-size="10.5" font-weight="700">IKE</text>
+
+              <!-- 5th-Gen Stealth Fighter Jet Silhouette -->
+              <g transform="translate(222, 82)">
+                <!-- Twin Cyan Afterburner Plumes -->
+                <polygon points="-11,16 -5,16 -8,38" fill="#00ffcc" opacity="0.72"/>
+                <polygon points="-9.5,16 -6.5,16 -8,28" fill="#ffffff"/>
+                <polygon points="5,16 11,16 8,38" fill="#00ffcc" opacity="0.72"/>
+                <polygon points="6.5,16 9.5,16 8,28" fill="#ffffff"/>
+                <!-- Swept Stealth Wings -->
+                <polygon points="0,-24 10,-6 38,12 36,18 11,14 8,18 -8,18 -11,14 -36,18 -38,12 -10,-6" fill="url(#stJetHull)" stroke="#94a3b8" stroke-width="1.1"/>
+                <!-- Tactical Cyan Wing Chevrons -->
+                <polyline points="-27,10 -22,6 -17,10" fill="none" stroke="#00ffcc" stroke-width="1.3"/>
+                <polyline points="17,10 22,6 27,10" fill="none" stroke="#00ffcc" stroke-width="1.3"/>
+                <!-- Central Fuselage & Gold-Cyan Canopy -->
+                <path d="M0,-36 Q6,-22 8,-8 L11,17 L-11,17 L-8,-8 Q-6,-22 0,-36 Z" fill="#334155" stroke="#cbd5e1" stroke-width="1"/>
+                <path d="M0,-23 Q4,-14 3.2,-4 Q0,-1 -3.2,-4 Q-4,-14 0,-23 Z" fill="#0ea5e9" stroke="#7dd3fc" stroke-width="0.9"/>
+                <line x1="-1.4" y1="-19" x2="-1.8" y2="-8" stroke="#ffffff" stroke-width="1" opacity="0.8"/>
+              </g>
             </svg>
             <div class="art-top-row">
               <span class="arcade-genre-tag">01 · SPACE SHOOTER</span>
               <span class="arcade-hotkey">KEY 1</span>
             </div>
-            <span class="arcade-power-pill">SPACE = SONIC BOOM</span>
+            <span class="arcade-power-pill">SPACE · SONIC NOVA</span>
           </div>
           <div class="arcade-body">
             <div>
-              <div class="hub-card-title">Space Typer</div>
-              <div class="hub-card-desc">Twin-laser starfighter defence against falling word fleets. Charge &amp; blast Sonic Boom.</div>
+              <div class="hub-card-title"><span>Space Typer</span><span class="hub-boss-chip">5 POWERS</span></div>
+              <div class="hub-card-desc">Stealth starfighter defence against falling word fleets. Charge Sonic Nova &amp; unlock boss upgrades.</div>
             </div>
             <div class="arcade-telemetry">
               <div class="tele-box"><span>Best</span><b class="hub-best-score">0</b></div>
@@ -4264,7 +4426,7 @@ body.focus-on::before {
             </div>
             <select class="hub-diff-select"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option><option value="extreme">Extreme</option></select>
             <div class="arcade-cta-row">
-              <button class="hub-play-btn"><span>▶ PLAY MISSION</span></button>
+              <button class="hub-play-btn"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg><span>PLAY MISSION</span></button>
               <button class="hub-lb-mini" data-lb-game="spaceTyper" title="Space Typer Leaderboard">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
               </button>
@@ -4275,24 +4437,42 @@ body.focus-on::before {
         <!-- GAME 2: WORD RUSH -->
         <div class="hub-game-card" data-game="wordRush" data-help="game_rush" style="--card-accent:#eab308;">
           <div class="arcade-art">
-            <svg class="arcade-art-svg" viewBox="0 0 320 120" preserveAspectRatio="xMidYMid slice">
-              <path d="M0 30 H320 M0 60 H320 M0 90 H320 M60 0 V120 M140 0 V120 M220 0 V120" stroke="rgba(234,179,8,0.12)" stroke-width="1"/>
-              <polygon points="246,16 218,62 238,62 224,104 268,50 245,50" fill="rgba(234,179,8,0.22)" stroke="#eab308" stroke-width="2.2"/>
-              <rect x="28" y="42" width="116" height="32" rx="6" fill="rgba(2,6,23,0.85)" stroke="#00e5ff" stroke-width="1.6"/>
-              <text x="42" y="61" fill="#00e5ff" font-family="JetBrains Mono" font-size="12" font-weight="800">CYB</text>
-              <text x="68" y="61" fill="#fff" font-family="JetBrains Mono" font-size="12" font-weight="800">ER</text>
-              <rect x="34" y="67" width="76" height="3.5" rx="2" fill="#eab308"/>
+            <svg class="arcade-art-svg" viewBox="0 0 320 130" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <radialGradient id="wrCore" cx="76%" cy="52%" r="48%">
+                  <stop offset="0%" stop-color="#eab308" stop-opacity="0.34"/>
+                  <stop offset="55%" stop-color="#00e5ff" stop-opacity="0.1"/>
+                  <stop offset="100%" stop-color="#050914" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <rect width="320" height="130" fill="#060b18"/>
+              <rect width="320" height="130" fill="url(#wrCore)"/>
+              <path d="M0 32 H320 M0 64 H320 M0 96 H320 M54 0 V130 M118 0 V130 M182 0 V130 M246 0 V130" stroke="rgba(234,179,8,0.08)" stroke-width="1"/>
+              <!-- Concentric Plasma Reactor Core -->
+              <g transform="translate(238, 66)">
+                <circle cx="0" cy="0" r="38" fill="none" stroke="rgba(234,179,8,0.22)" stroke-width="1.2" stroke-dasharray="7 5"/>
+                <polygon points="0,-28 24,-14 24,14 0,28 -24,14 -24,-14" fill="rgba(234,179,8,0.09)" stroke="#eab308" stroke-width="1.5"/>
+                <polygon points="4,-24 -12,4 2,4 -7,25 16,-4 2,-4" fill="#fde047" stroke="#ffffff" stroke-width="0.8"/>
+              </g>
+              <!-- Electric Arc connecting Core to Word Box -->
+              <polyline points="146,64 166,58 178,69 198,60 212,65" fill="none" stroke="#00e5ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+              <!-- High-Voltage Word Card -->
+              <rect x="26" y="45" width="122" height="38" rx="8" fill="rgba(4,12,28,0.9)" stroke="#00e5ff" stroke-width="1.5"/>
+              <text x="42" y="65" fill="#00e5ff" font-family="JetBrains Mono" font-size="13" font-weight="800">VOLT</text>
+              <text x="76" y="65" fill="#ffffff" font-family="JetBrains Mono" font-size="13" font-weight="800">AGE</text>
+              <rect x="36" y="73" width="102" height="4" rx="2" fill="rgba(255,255,255,0.1)"/>
+              <rect x="36" y="73" width="76" height="4" rx="2" fill="#eab308"/>
             </svg>
             <div class="art-top-row">
               <span class="arcade-genre-tag">02 · REFLEX BLITZ</span>
               <span class="arcade-hotkey">KEY 2</span>
             </div>
-            <span class="arcade-power-pill">2X SPEED BONUS</span>
+            <span class="arcade-power-pill">SPACE · SUPER STRIKE</span>
           </div>
           <div class="arcade-body">
             <div>
-              <div class="hub-card-title">Word Rush</div>
-              <div class="hub-card-desc">Eliminate high-voltage target words before their energy bar drains to chain electric combos.</div>
+              <div class="hub-card-title"><span>Word Rush</span><span class="hub-boss-chip">5 POWERS</span></div>
+              <div class="hub-card-desc">Eliminate high-voltage target words before timers drain &amp; unleash slow-mo lightning storms.</div>
             </div>
             <div class="arcade-telemetry">
               <div class="tele-box"><span>Best</span><b class="hub-best-score">0</b></div>
@@ -4307,7 +4487,7 @@ body.focus-on::before {
             </div>
             <select class="hub-diff-select"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option><option value="extreme">Extreme</option></select>
             <div class="arcade-cta-row">
-              <button class="hub-play-btn"><span>▶ PLAY BLITZ</span></button>
+              <button class="hub-play-btn"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg><span>PLAY BLITZ</span></button>
               <button class="hub-lb-mini" data-lb-game="wordRush" title="Word Rush Leaderboard">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
               </button>
@@ -4318,7 +4498,7 @@ body.focus-on::before {
         <!-- GAME 3: TYPING RACER -->
         <div class="hub-game-card" data-game="typingRacer" data-help="game_racer" style="--card-accent:#ec4899;">
           <div class="arcade-art">
-            <svg class="arcade-art-svg" viewBox="0 0 320 120" preserveAspectRatio="xMidYMid slice">
+            <svg class="arcade-art-svg" viewBox="0 0 320 130" preserveAspectRatio="xMidYMid slice">
               <defs>
                 <linearGradient id="sunG" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stop-color="#fde047"/>
@@ -4327,7 +4507,7 @@ body.focus-on::before {
                 </linearGradient>
                 <linearGradient id="skyRacer" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stop-color="#050414"/>
-                  <stop offset="100%" stop-color="#1e0a36"/>
+                  <stop offset="100%" stop-color="#220b3d"/>
                 </linearGradient>
                 <linearGradient id="carBody" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stop-color="#27324d"/>
@@ -4335,7 +4515,7 @@ body.focus-on::before {
                   <stop offset="100%" stop-color="#060912"/>
                 </linearGradient>
                 <linearGradient id="carGlass" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55"/>
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.58"/>
                   <stop offset="100%" stop-color="#090d1a" stop-opacity="0.95"/>
                 </linearGradient>
                 <radialGradient id="underGlow" cx="50%" cy="50%" r="50%">
@@ -4344,7 +4524,7 @@ body.focus-on::before {
                   <stop offset="100%" stop-color="#ec4899" stop-opacity="0"/>
                 </radialGradient>
                 <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
-                  <feGaussianBlur stdDeviation="2.2" result="blur"/>
+                  <feGaussianBlur stdDeviation="2" result="blur"/>
                   <feMerge>
                     <feMergeNode in="blur"/>
                     <feMergeNode in="SourceGraphic"/>
@@ -4352,109 +4532,69 @@ body.focus-on::before {
                 </filter>
               </defs>
 
-              <!-- Synthwave Sky & Stars -->
-              <rect x="0" y="0" width="320" height="54" fill="url(#skyRacer)"/>
+              <!-- Dusk Sky & Distant Horizon City Skyline -->
+              <rect x="0" y="0" width="320" height="58" fill="url(#skyRacer)"/>
               <circle cx="38" cy="18" r="1" fill="#fff" opacity="0.6"/>
               <circle cx="118" cy="14" r="1.2" fill="#00ffcc" opacity="0.75"/>
-              <circle cx="152" cy="28" r="0.9" fill="#fff" opacity="0.5"/>
               <circle cx="282" cy="19" r="1.2" fill="#fde047" opacity="0.7"/>
-              <circle cx="298" cy="34" r="1" fill="#fff" opacity="0.55"/>
+              <circle cx="215" cy="56" r="29" fill="url(#sunG)" opacity="0.92"/>
+              <path d="M0,58 L0,40 L18,40 L18,46 L34,46 L34,32 L54,32 L54,48 L74,48 L74,36 L96,36 L96,50 L132,50 L132,42 L154,42 L154,58 Z" fill="#0c0a21"/>
+              <path d="M262,58 L262,42 L280,42 L280,34 L298,34 L298,46 L320,46 L320,58 Z" fill="#0c0a21"/>
 
-              <!-- Retro Sun with Horizon Slices -->
-              <circle cx="215" cy="52" r="30" fill="url(#sunG)" opacity="0.92"/>
-              <rect x="180" y="37" width="70" height="2" fill="#17082b"/>
-              <rect x="180" y="43" width="70" height="2.6" fill="#19092f"/>
-              <rect x="180" y="49" width="70" height="3.2" fill="#1b0a33"/>
+              <!-- Straight Wet-Asphalt Expressway -->
+              <rect x="0" y="58" width="320" height="72" fill="#080a17"/>
+              <polygon points="198,58 232,58 320,130 92,130" fill="#0f1424"/>
+              <line x1="198" y1="58" x2="92" y2="130" stroke="#f472b6" stroke-width="2.2"/>
+              <line x1="232" y1="58" x2="320" y2="130" stroke="#00ffcc" stroke-width="2.2"/>
+              <line x1="215" y1="58" x2="215" y2="130" stroke="#e2e8f0" stroke-width="1.3" stroke-dasharray="5 6" opacity="0.65"/>
 
-              <!-- Distant Cyber Mountains -->
-              <polygon points="0,54 34,36 68,54 106,30 144,54" fill="#0d0821" stroke="rgba(236,72,153,0.45)" stroke-width="0.9"/>
-              <polygon points="248,54 276,34 302,46 320,38 320,54" fill="#0d0821" stroke="rgba(0,255,204,0.35)" stroke-width="0.9"/>
+              <!-- Glowing Roadside Highway Lights (Both Sides!) -->
+              <g stroke="#64748b" stroke-width="1.6" stroke-linecap="round">
+                <line x1="176" y1="73" x2="176" y2="54"/><line x1="176" y1="54" x2="184" y2="53"/>
+                <line x1="146" y1="93" x2="146" y2="62"/><line x1="146" y1="62" x2="158" y2="61"/>
+                <line x1="112" y1="116" x2="112" y2="72"/><line x1="112" y1="72" x2="128" y2="71"/>
+                <line x1="254" y1="73" x2="254" y2="54"/><line x1="254" y1="54" x2="246" y2="53"/>
+                <line x1="286" y1="98" x2="286" y2="64"/><line x1="286" y1="64" x2="274" y2="63"/>
+              </g>
+              <g>
+                <circle cx="184" cy="53" r="3" fill="#fde047" opacity="0.45"/><circle cx="184" cy="53" r="1.4" fill="#fff"/>
+                <circle cx="158" cy="61" r="4.5" fill="#fde047" opacity="0.42"/><circle cx="158" cy="61" r="2" fill="#fff"/>
+                <circle cx="128" cy="71" r="6" fill="#fde047" opacity="0.4"/><circle cx="128" cy="71" r="2.4" fill="#fff"/>
+                <circle cx="246" cy="53" r="3" fill="#38bdf8" opacity="0.45"/><circle cx="246" cy="53" r="1.4" fill="#fff"/>
+                <circle cx="274" cy="63" r="5" fill="#38bdf8" opacity="0.42"/><circle cx="274" cy="63" r="2.1" fill="#fff"/>
+              </g>
 
-              <!-- 3D Perspective Highway & Grid -->
-              <rect x="0" y="54" width="320" height="66" fill="#080716"/>
-              <line x1="0" y1="54" x2="320" y2="54" stroke="#ec4899" stroke-width="1.3" opacity="0.85"/>
-              <line x1="0" y1="64" x2="320" y2="64" stroke="rgba(236,72,153,0.22)" stroke-width="1"/>
-              <line x1="0" y1="78" x2="320" y2="78" stroke="rgba(236,72,153,0.26)" stroke-width="1"/>
-              <line x1="0" y1="96" x2="320" y2="96" stroke="rgba(236,72,153,0.3)" stroke-width="1"/>
-
-              <!-- Road Surface Polygon -->
-              <polygon points="198,54 232,54 316,120 98,120" fill="#0c0b1e"/>
-              <line x1="198" y1="54" x2="98" y2="120" stroke="#ec4899" stroke-width="2.2"/>
-              <line x1="232" y1="54" x2="316" y2="120" stroke="#ec4899" stroke-width="2.2"/>
-              <line x1="215" y1="54" x2="215" y2="120" stroke="#00ffcc" stroke-width="1.5" stroke-dasharray="5 6" opacity="0.7"/>
-
-              <!-- SLEEK REAR-VIEW CYBERPUNK SUPERCAR (Centered at x=215) -->
-              <g transform="translate(215, 86)">
-                <!-- Underglow & Ground Shadow -->
+              <!-- SLEEK REAR-VIEW CYBERPUNK SUPERCAR -->
+              <g transform="translate(215, 92)">
                 <ellipse cx="0" cy="21" rx="54" ry="9" fill="url(#underGlow)"/>
                 <ellipse cx="0" cy="19" rx="44" ry="5" fill="#020308" opacity="0.85"/>
-
-                <!-- Wide Rear Tires -->
                 <rect x="-43" y="4" width="14" height="17" rx="3" fill="#07090f" stroke="#1e293b" stroke-width="1"/>
                 <rect x="29" y="4" width="14" height="17" rx="3" fill="#07090f" stroke="#1e293b" stroke-width="1"/>
-                <line x1="-40" y1="10" x2="-32" y2="10" stroke="#334155" stroke-width="1"/>
-                <line x1="-40" y1="14" x2="-32" y2="14" stroke="#334155" stroke-width="1"/>
-                <line x1="32" y1="10" x2="40" y2="10" stroke="#334155" stroke-width="1"/>
-                <line x1="32" y1="14" x2="40" y2="14" stroke="#334155" stroke-width="1"/>
-
-                <!-- Side Mirrors -->
-                <polygon points="-32,-12 -39,-14 -37,-10 -30,-9" fill="#1e293b" stroke="#00ffcc" stroke-width="0.8"/>
-                <polygon points="32,-12 39,-14 37,-10 30,-9" fill="#1e293b" stroke="#00ffcc" stroke-width="0.8"/>
-
-                <!-- Sculpted Widebody Rear Chassis -->
-                <path d="M-44,12 L-45,2 L-38,-7 L-28,-12 L28,-12 L38,-7 L45,2 L44,12 L36,16 L-36,16 Z"
-                      fill="url(#carBody)" stroke="#38bdf8" stroke-width="1.2" stroke-linejoin="round"/>
-
-                <!-- Tapered Fastback Roof & Rear Windshield -->
+                <path d="M-44,12 L-45,2 L-38,-7 L-28,-12 L28,-12 L38,-7 L45,2 L44,12 L36,16 L-36,16 Z" fill="url(#carBody)" stroke="#38bdf8" stroke-width="1.2" stroke-linejoin="round"/>
                 <path d="M-27,-11 L-19,-22 L19,-22 L27,-11 Z" fill="#0e172a" stroke="#64748b" stroke-width="1"/>
                 <polygon points="-22,-12 -16,-20 16,-20 22,-12" fill="url(#carGlass)"/>
-                <!-- Rear Engine Louvers -->
-                <line x1="-14" y1="-17.5" x2="14" y2="-17.5" stroke="#0b1120" stroke-width="1.2"/>
-                <line x1="-16" y1="-14.5" x2="16" y2="-14.5" stroke="#0b1120" stroke-width="1.2"/>
-
-                <!-- Aggressive GT Rear Spoiler + Twin Struts -->
                 <rect x="-18" y="-16" width="2.5" height="7" fill="#0f172a"/>
                 <rect x="15.5" y="-16" width="2.5" height="7" fill="#0f172a"/>
                 <path d="M-40,-18 L40,-18 L37,-14.5 L-37,-14.5 Z" fill="#090d16" stroke="#ec4899" stroke-width="1.1"/>
-                <polygon points="-42,-20 -39,-20 -38,-13 -41,-13" fill="#ec4899"/>
-                <polygon points="42,-20 39,-20 38,-13 41,-13" fill="#ec4899"/>
-
-                <!-- Rear Diffuser & Aero Fins -->
                 <path d="M-31,16 L-27,9 L27,9 L31,16 Z" fill="#05070e" stroke="#1e293b" stroke-width="1"/>
-                <line x1="-8" y1="10" x2="-9" y2="16" stroke="#334155" stroke-width="1.3"/>
-                <line x1="0" y1="10" x2="0" y2="16" stroke="#334155" stroke-width="1.3"/>
-                <line x1="8" y1="10" x2="9" y2="16" stroke="#334155" stroke-width="1.3"/>
-
-                <!-- Twin Nitro Exhaust Pipes + Cyan Flame Burst -->
-                <circle cx="-20" cy="13.5" r="3" fill="#0b1120" stroke="#94a3b8" stroke-width="1"/>
-                <circle cx="20" cy="13.5" r="3" fill="#0b1120" stroke="#94a3b8" stroke-width="1"/>
                 <polygon points="-22.5,14 -17.5,14 -20,25" fill="#00ffcc" opacity="0.9" filter="url(#neonGlow)"/>
-                <polygon points="-21.2,14 -18.8,14 -20,20.5" fill="#ffffff"/>
                 <polygon points="17.5,14 22.5,14 20,25" fill="#00ffcc" opacity="0.9" filter="url(#neonGlow)"/>
-                <polygon points="18.8,14 21.2,14 20,20.5" fill="#ffffff"/>
-
-                <!-- Signature Neon LED Tail-Light Bar & Angular Brake Clusters -->
                 <rect x="-38" y="-1" width="76" height="2.4" rx="1.2" fill="#ff0055" filter="url(#neonGlow)"/>
                 <polygon points="-40,-3 -22,-3 -19,3 -38,3" fill="#ff1744" filter="url(#neonGlow)"/>
                 <polygon points="40,-3 22,-3 19,3 38,3" fill="#ff1744" filter="url(#neonGlow)"/>
-                <line x1="-36" y1="0" x2="-23" y2="0" stroke="#ffe4e6" stroke-width="1.2" stroke-linecap="round"/>
-                <line x1="23" y1="0" x2="36" y2="0" stroke="#ffe4e6" stroke-width="1.2" stroke-linecap="round"/>
-
-                <!-- Center License Plate Badge -->
                 <rect x="-11" y="3.5" width="22" height="5" rx="1.2" fill="#020617" stroke="#00ffcc" stroke-width="0.7"/>
-                <line x1="-7" y1="6" x2="7" y2="6" stroke="#00ffcc" stroke-width="1" stroke-dasharray="3 2"/>
               </g>
             </svg>
             <div class="art-top-row">
-              <span class="arcade-genre-tag">03 · 3D SYNTHWAVE</span>
+              <span class="arcade-genre-tag">03 · 3D HIGHWAY</span>
               <span class="arcade-hotkey">KEY 3</span>
             </div>
-            <span class="arcade-power-pill">SPACE = NITRO BOOST</span>
+            <span class="arcade-power-pill">SPACE · NITRO BOOST</span>
           </div>
           <div class="arcade-body">
             <div>
-              <div class="hub-card-title">Typing Racer</div>
-              <div class="hub-card-desc">Tear down a 3D synthwave highway, blast lane barriers, and unleash Nitro Boost.</div>
+              <div class="hub-card-title"><span>Typing Racer</span><span class="hub-boss-chip">5 POWERS</span></div>
+              <div class="hub-card-desc">Tear down a neon-lit expressway, shred lane barriers with hyper lasers &amp; fire Nitro Rockets.</div>
             </div>
             <div class="arcade-telemetry">
               <div class="tele-box"><span>Best Dist</span><b class="hub-best-score">0m</b></div>
@@ -4469,7 +4609,7 @@ body.focus-on::before {
             </div>
             <select class="hub-diff-select"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option><option value="extreme">Extreme</option></select>
             <div class="arcade-cta-row">
-              <button class="hub-play-btn"><span>▶ START RACE</span></button>
+              <button class="hub-play-btn"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg><span>START RACE</span></button>
               <button class="hub-lb-mini" data-lb-game="typingRacer" title="Typing Racer Leaderboard">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
               </button>
@@ -4480,28 +4620,50 @@ body.focus-on::before {
         <!-- GAME 4: KEYBOARD NINJA -->
         <div class="hub-game-card" data-game="keyboardNinja" data-help="game_ninja" style="--card-accent:#10b981;">
           <div class="arcade-art">
-            <svg class="arcade-art-svg" viewBox="0 0 320 120" preserveAspectRatio="xMidYMid slice">
-              <circle cx="228" cy="60" r="38" fill="none" stroke="rgba(16,185,129,0.22)" stroke-width="1.5"/>
-              <circle cx="228" cy="60" r="24" fill="none" stroke="rgba(255,0,60,0.32)" stroke-width="1.5"/>
-              <path d="M178 96 Q224 44 282 22" fill="none" stroke="#10b981" stroke-width="3.5" stroke-linecap="round"/>
-              <path d="M188 92 Q226 52 276 30" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/>
-              <g transform="translate(84,60) rotate(22)">
-                <polygon points="0,-16 4,-4 16,0 4,4 0,16 -4,4 -16,0 -4,-4" fill="#f59e0b" stroke="#fff" stroke-width="0.9"/>
-                <circle cx="0" cy="0" r="3" fill="#070b14"/>
+            <svg class="arcade-art-svg" viewBox="0 0 320 130" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <radialGradient id="knAura" cx="72%" cy="54%" r="50%">
+                  <stop offset="0%" stop-color="#10b981" stop-opacity="0.28"/>
+                  <stop offset="60%" stop-color="#042f2e" stop-opacity="0.12"/>
+                  <stop offset="100%" stop-color="#050812" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <rect width="320" height="130" fill="#050914"/>
+              <rect width="320" height="130" fill="url(#knAura)"/>
+              <!-- Dojo Concentric Arena Rings -->
+              <circle cx="228" cy="66" r="46" fill="none" stroke="rgba(16,185,129,0.18)" stroke-width="1.2"/>
+              <circle cx="228" cy="66" r="28" fill="none" stroke="rgba(255,0,60,0.34)" stroke-width="1.4" stroke-dasharray="6 4"/>
+              <!-- Razor Katana Energy Crescent Slash -->
+              <path d="M168 104 Q220 44 290 22" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="round" opacity="0.45"/>
+              <path d="M174 100 Q222 48 286 26" fill="none" stroke="#34d399" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M184 96 Q224 54 280 32" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round"/>
+              <!-- Compact Metallic Flying Shurikens -->
+              <g transform="translate(88, 62) rotate(20)">
+                <circle cx="0" cy="0" r="11" fill="#f59e0b" opacity="0.18"/>
+                <polygon points="0,-11 2.6,-2.6 11,0 2.6,2.6 0,11 -2.6,2.6 -11,0 -2.6,-2.6" fill="#fbbf24" stroke="#ffffff" stroke-width="0.7"/>
+                <circle cx="0" cy="0" r="2" fill="#050914"/>
               </g>
-              <circle cx="228" cy="60" r="10" fill="#0b1120" stroke="#10b981" stroke-width="2"/>
-              <path d="M222 68 Q210 86 218 98" fill="none" stroke="#ff003c" stroke-width="3" stroke-linecap="round"/>
+              <g transform="translate(132, 46) rotate(48)">
+                <polygon points="0,-7.5 1.8,-1.8 7.5,0 1.8,1.8 0,7.5 -1.8,1.8 -7.5,0 -1.8,-1.8" fill="#34d399" stroke="#ffffff" stroke-width="0.6"/>
+                <circle cx="0" cy="0" r="1.4" fill="#050914"/>
+              </g>
+              <!-- Shadow Ninja Center Figure & Flowing Crimson Scarf -->
+              <path d="M222 72 Q204 86 212 104" fill="none" stroke="#ff003c" stroke-width="3.2" stroke-linecap="round"/>
+              <circle cx="228" cy="64" r="10.5" fill="#0b1120" stroke="#10b981" stroke-width="2"/>
+              <rect x="220" y="61" width="16" height="3.5" rx="1.5" fill="#ff003c"/>
+              <circle cx="225" cy="62.8" r="1.2" fill="#fff"/>
+              <circle cx="231" cy="62.8" r="1.2" fill="#fff"/>
             </svg>
             <div class="art-top-row">
               <span class="arcade-genre-tag">04 · DOJO DEFENCE</span>
               <span class="arcade-hotkey">KEY 4</span>
             </div>
-            <span class="arcade-power-pill">SPACE = SUPER STRIKE</span>
+            <span class="arcade-power-pill">SPACE · SUPER STRIKE</span>
           </div>
           <div class="arcade-body">
             <div>
-              <div class="hub-card-title">Keyboard Ninja</div>
-              <div class="hub-card-desc">Slice 4-corner ambushes with katana &amp; shurikens. Charge Chakra to trigger Super Strike.</div>
+              <div class="hub-card-title"><span>Keyboard Ninja</span><span class="hub-boss-chip">5 POWERS</span></div>
+              <div class="hub-card-desc">Throw shurikens on every keystroke, slice 4-corner ambushes &amp; unleash Chakra Super Strike.</div>
             </div>
             <div class="arcade-telemetry">
               <div class="tele-box"><span>Best</span><b class="hub-best-score">0</b></div>
@@ -4516,7 +4678,7 @@ body.focus-on::before {
             </div>
             <select class="hub-diff-select"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option><option value="extreme">Extreme</option></select>
             <div class="arcade-cta-row">
-              <button class="hub-play-btn"><span>▶ ENTER DOJO</span></button>
+              <button class="hub-play-btn"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg><span>ENTER DOJO</span></button>
               <button class="hub-lb-mini" data-lb-game="keyboardNinja" title="Keyboard Ninja Leaderboard">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
               </button>
@@ -4527,27 +4689,51 @@ body.focus-on::before {
         <!-- GAME 5: TYPING SURVIVOR -->
         <div class="hub-game-card" data-game="typingSurvivor" data-help="game_survivor" style="--card-accent:#00e5ff;">
           <div class="arcade-art">
-            <svg class="arcade-art-svg" viewBox="0 0 320 120" preserveAspectRatio="xMidYMid slice">
-              <circle cx="224" cy="58" r="34" fill="none" stroke="rgba(0,229,255,0.22)" stroke-width="1.2"/>
-              <circle cx="224" cy="58" r="20" fill="none" stroke="#ff1744" stroke-width="1.8" stroke-dasharray="6 4"/>
-              <line x1="184" y1="58" x2="264" y2="58" stroke="#ff1744" stroke-width="1.2" opacity="0.8"/>
-              <line x1="224" y1="18" x2="224" y2="98" stroke="#ff1744" stroke-width="1.2" opacity="0.8"/>
-              <circle cx="224" cy="58" r="3" fill="#ff1744"/>
-              <circle cx="76" cy="52" r="11" fill="#4ade80" stroke="#14532d" stroke-width="1.5"/>
-              <circle cx="72" cy="50" r="2" fill="#ff1744"/>
-              <circle cx="80" cy="50" r="2" fill="#ff1744"/>
-              <rect x="64" y="65" width="24" height="32" rx="4" fill="#475569" stroke="#1e293b" stroke-width="1.5"/>
+            <svg class="arcade-art-svg" viewBox="0 0 320 130" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="tsArtBg" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#030812"/>
+                  <stop offset="65%" stop-color="#0b1a2a"/>
+                  <stop offset="100%" stop-color="#050b14"/>
+                </linearGradient>
+                <radialGradient id="tsScope" cx="72%" cy="50%" r="42%">
+                  <stop offset="0%" stop-color="#ff1744" stop-opacity="0.22"/>
+                  <stop offset="65%" stop-color="#00e5ff" stop-opacity="0.08"/>
+                  <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <rect width="320" height="130" fill="url(#tsArtBg)"/>
+              <rect width="320" height="130" fill="url(#tsScope)"/>
+              <!-- Dark Ruined Horizon Silhouette + Soft Ground Mist -->
+              <path d="M0 96 L28 80 L46 86 L68 72 L96 90 L132 84 L168 94 L214 78 L256 88 L294 74 L320 86 L320 130 L0 130 Z" fill="#060f1c"/>
+              <!-- Holographic Tactical FPS Reticle -->
+              <g transform="translate(226, 62)">
+                <circle cx="0" cy="0" r="36" fill="none" stroke="rgba(0,229,255,0.24)" stroke-width="1.2"/>
+                <circle cx="0" cy="0" r="22" fill="none" stroke="#ff1744" stroke-width="1.7" stroke-dasharray="7 4"/>
+                <line x1="-42" y1="0" x2="-12" y2="0" stroke="#00e5ff" stroke-width="1.3"/>
+                <line x1="12" y1="0" x2="42" y2="0" stroke="#00e5ff" stroke-width="1.3"/>
+                <line x1="0" y1="-42" x2="0" y2="-12" stroke="#00e5ff" stroke-width="1.3"/>
+                <line x1="0" y1="12" x2="0" y2="42" stroke="#00e5ff" stroke-width="1.3"/>
+                <circle cx="0" cy="0" r="3.2" fill="#ff1744"/>
+              </g>
+              <!-- Approaching Infected Silhouette with Glowing Eyes -->
+              <g transform="translate(82, 58)">
+                <circle cx="0" cy="0" r="11" fill="#1e3a2f" stroke="#4ade80" stroke-width="1.3"/>
+                <circle cx="-4" cy="-1.5" r="1.8" fill="#ff1744"/>
+                <circle cx="4" cy="-1.5" r="1.8" fill="#ff1744"/>
+                <path d="M-13,14 Q0,11 13,14 L15,44 L-15,44 Z" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+              </g>
             </svg>
             <div class="art-top-row">
               <span class="arcade-genre-tag">05 · 3D FPS SURVIVAL</span>
               <span class="arcade-hotkey">KEY 5</span>
             </div>
-            <span class="arcade-power-pill">SPACE = NUKE GRENADE</span>
+            <span class="arcade-power-pill">SPACE · NUKE GRENADE</span>
           </div>
           <div class="arcade-body">
             <div>
-              <div class="hub-card-title">Typing Survivor</div>
-              <div class="hub-card-desc">Hold the line in 3D waves with Assault Rifle, Tactical Knife, Max Heal, and Nuke Grenade.</div>
+              <div class="hub-card-title"><span>Typing Survivor</span><span class="hub-boss-chip">5 POWERS</span></div>
+              <div class="hub-card-desc">Hold the line in misty 3D waves with Assault Rifle, Knife Slash, Medkit &amp; Nuke Grenade.</div>
             </div>
             <div class="arcade-telemetry">
               <div class="tele-box"><span>Best</span><b class="hub-best-score">0</b></div>
@@ -4562,7 +4748,7 @@ body.focus-on::before {
             </div>
             <select class="hub-diff-select"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option><option value="extreme">Extreme</option></select>
             <div class="arcade-cta-row">
-              <button class="hub-play-btn"><span>▶ DEPLOY NOW</span></button>
+              <button class="hub-play-btn"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg><span>DEPLOY NOW</span></button>
               <button class="hub-lb-mini" data-lb-game="typingSurvivor" title="Typing Survivor Leaderboard">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
               </button>
@@ -9979,6 +10165,10 @@ class TypingRacerGame {
         this.lastFrameTime = performance.now();
         this.waveCooldown = 2000;
         this.spawnTimer = this.config.spawnRate;
+        this.scenery = [];
+        for (let z = 360; z <= this.maxZ; z += 400) {
+            this.spawnScenery(z);
+        }
         this.triggerWaveBanner(this.wave, true);
         this.loopReq = requestAnimationFrame(this.loopBind);
     }
@@ -10024,31 +10214,15 @@ class TypingRacerGame {
     }
 
 
-    spawnScenery() {
-        const accentPool = ['#00ffcc', '#38bdf8', '#f472b6', '#fbbf24'];
+    spawnScenery(zPos = null) {
+        const z = zPos !== null ? zPos : this.maxZ;
         [-1, 1].forEach((side) => {
-            if (Math.random() > 0.35) {
-                this.scenery.push({
-                    x: side * (this.roadHalfW + 32),
-                    z: this.maxZ,
-                    side,
-                    type: 'lamp',
-                    accent: side > 0 ? '#38bdf8' : '#fde047'
-                });
-            }
             this.scenery.push({
-                x: side * (this.roadHalfW + 105),
-                z: this.maxZ + (side > 0 ? 120 : 0),
+                x: side * (this.roadHalfW + 34),
+                z,
                 side,
-                type: 'building',
-                w: 260 + Math.random() * 130,
-                depth: 240 + Math.random() * 160,
-                h: 360 + Math.random() * 420,
-                winRows: 5 + Math.floor(Math.random() * 5),
-                winCols: 3 + Math.floor(Math.random() * 2),
-                accent: accentPool[Math.floor(Math.random() * accentPool.length)],
-                wallTint: Math.random() > 0.5 ? '#10182b' : '#151c33',
-                hasSign: Math.random() > 0.58
+                type: 'lamp',
+                accent: side > 0 ? '#38bdf8' : '#fde047'
             });
         });
     }
@@ -10748,152 +10922,111 @@ class TypingRacerGame {
         drawTaperedEdge(curbOuter, 2.2, '#475569', 'rgba(15, 23, 42, 0.2)');
 
         // ==========================================
-        // 5. REALISTIC GROUNDED 2-FACE 3D ROADSIDE BUILDINGS & CURB STREETLAMPS
+        // 5. REALISTIC GLOWING HIGHWAY ROAD LIGHTS (BOTH SIDES — NO ROADSIDE BUILDINGS!)
         // ==========================================
         this.sceneryTimer += speedMuliplier;
-        if (this.sceneryTimer > 310) {
-            this.spawnScenery(); this.sceneryTimer = 0;
+        if (this.sceneryTimer >= 400) {
+            this.spawnScenery();
+            this.sceneryTimer -= 400;
         }
 
         this.scenery.sort((a, b) => b.z - a.z);
         for (let i = this.scenery.length - 1; i >= 0; i--) {
             let s = this.scenery[i];
             s.z -= speedMuliplier;
-            if (s.z < -260) { this.scenery.splice(i, 1); continue; }
+            if (s.z < -220) { this.scenery.splice(i, 1); continue; }
 
-            const zFront = Math.max(25, s.z);
+            const zFront = Math.max(20, s.z);
             const pFront = this.project3D(s.x, this.cameraY, zFront);
             if (pFront.y < horizonY) continue;
-            const depthAlpha = Math.min(1, Math.max(0.06, 1 - (s.z / (this.maxZ * 1.02))));
+            const depthAlpha = Math.min(1, Math.max(0.08, 1 - (s.z / (this.maxZ * 1.02))));
             this.ctx.globalAlpha = depthAlpha;
 
-            if (s.type === 'building') {
-                // Grounded True 2-Face 3D Building (Inner Wall facing road + Front Facade facing player!)
-                const zBack = zFront + (s.depth || 260);
-                const pBack = this.project3D(s.x, this.cameraY, zBack);
-                const frontW = (s.w || 280) * pFront.scale;
-                const frontH = (s.h || 480) * pFront.scale;
-                const backH = (s.h || 480) * pBack.scale;
+            const sc = pFront.scale;
+            const px = pFront.x;
+            const py = pFront.y;
+            const armDir = s.side > 0 ? -1 : 1;
+            const poleW = Math.max(1.3, 8.2 * sc);
+            const poleH = 335 * sc;
+            const armLen = 92 * sc;
+            const topY = py - poleH;
+            const lx = px + armDir * armLen;
+            const ly = topY - 12 * sc;
+            const isCyan = s.accent === '#38bdf8';
 
-                const innerFrontX = pFront.x;
-                const outerFrontX = s.side < 0 ? (innerFrontX - frontW) : (innerFrontX + frontW);
-                const innerBackX = pBack.x;
+            // 1. Soft Wet-Asphalt Light Pool Reflection directly beneath lamp
+            const poolRx = Math.max(6, 78 * sc);
+            const poolRy = Math.max(2, 16 * sc);
+            this.ctx.fillStyle = isCyan ? 'rgba(56, 189, 248, 0.16)' : 'rgba(253, 224, 71, 0.15)';
+            this.ctx.beginPath();
+            this.ctx.ellipse(lx, py + 2 * sc, poolRx, poolRy, 0, 0, Math.PI * 2);
+            this.ctx.fill();
 
-                const groundFrontY = pFront.y;
-                const groundBackY = pBack.y;
-                const roofFrontY = groundFrontY - frontH;
-                const roofBackY = groundBackY - backH;
+            // 2. Soft Downward Volumetric Light Cone illuminating the road edge
+            const coneG = this.ctx.createLinearGradient(lx, ly, lx, py);
+            coneG.addColorStop(0, isCyan ? 'rgba(186, 230, 253, 0.24)' : 'rgba(254, 240, 138, 0.24)');
+            coneG.addColorStop(0.55, isCyan ? 'rgba(56, 189, 248, 0.08)' : 'rgba(251, 191, 36, 0.08)');
+            coneG.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            this.ctx.fillStyle = coneG;
+            this.ctx.beginPath();
+            this.ctx.moveTo(lx - 7 * sc, ly + 2 * sc);
+            this.ctx.lineTo(lx + 7 * sc, ly + 2 * sc);
+            this.ctx.lineTo(lx + 72 * sc, py + 2 * sc);
+            this.ctx.lineTo(lx - 72 * sc, py + 2 * sc);
+            this.ctx.closePath();
+            this.ctx.fill();
 
-                // 1. Side Perspective Wall (Facing Highway — Trapezoid receding cleanly into road curve!)
-                this.ctx.fillStyle = '#182442';
+            // 3. Heavy Pedestal Base planted cleanly on the highway curb
+            const baseW = Math.max(3, 18 * sc);
+            const baseH = Math.max(2.5, 22 * sc);
+            this.ctx.fillStyle = '#334155';
+            this.ctx.fillRect(px - baseW * 0.5, py - baseH, baseW, baseH);
+            this.ctx.fillStyle = isCyan ? '#00ffcc' : '#f472b6';
+            this.ctx.fillRect(px - baseW * 0.5, py - baseH * 0.55, baseW, Math.max(1, 2.5 * sc));
+
+            // 4. Sleek Tapered Metallic Curved Cobra-Head Highway Pole
+            this.ctx.strokeStyle = '#64748b';
+            this.ctx.lineWidth = poleW;
+            this.ctx.lineCap = 'round';
+            this.ctx.beginPath();
+            this.ctx.moveTo(px, py - baseH + 1);
+            this.ctx.lineTo(px, topY + 26 * sc);
+            this.ctx.quadraticCurveTo(px, topY - 12 * sc, lx, ly);
+            this.ctx.stroke();
+
+            // Subtle specular highlight strip on inner pole face
+            if (poleW > 2.2) {
+                this.ctx.strokeStyle = 'rgba(226, 232, 240, 0.42)';
+                this.ctx.lineWidth = Math.max(0.8, poleW * 0.28);
                 this.ctx.beginPath();
-                this.ctx.moveTo(innerFrontX, groundFrontY);
-                this.ctx.lineTo(innerBackX, groundBackY);
-                this.ctx.lineTo(innerBackX, roofBackY);
-                this.ctx.lineTo(innerFrontX, roofFrontY);
-                this.ctx.closePath();
-                this.ctx.fill();
-
-                if (frontH > 32) {
-                    const rows = s.winRows || 6;
-                    this.ctx.strokeStyle = 'rgba(254, 243, 199, 0.42)';
-                    this.ctx.lineWidth = Math.max(1, 3.2 * pFront.scale);
-                    this.ctx.beginPath();
-                    for (let r = 1; r < rows; r++) {
-                        const frac = r / rows;
-                        const y1 = roofFrontY + frontH * frac;
-                        const y2 = roofBackY + backH * frac;
-                        this.ctx.moveTo(innerFrontX + (innerBackX - innerFrontX) * 0.1, y1 + (y2 - y1) * 0.1);
-                        this.ctx.lineTo(innerFrontX + (innerBackX - innerFrontX) * 0.9, y1 + (y2 - y1) * 0.9);
-                    }
-                    this.ctx.stroke();
-                }
-
-                // 2. Front Architectural Facade (Grounded solidly at groundFrontY!)
-                const fx = Math.min(innerFrontX, outerFrontX);
-                const fw = Math.abs(outerFrontX - innerFrontX);
-                this.ctx.fillStyle = s.wallTint || '#10182b';
-                this.ctx.fillRect(fx, roofFrontY, fw, frontH);
-
-                this.ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
-                this.ctx.lineWidth = Math.max(0.8, 1.5 * pFront.scale);
-                this.ctx.beginPath();
-                this.ctx.moveTo(innerFrontX, roofFrontY);
-                this.ctx.lineTo(innerFrontX, groundFrontY);
+                this.ctx.moveTo(px + armDir * poleW * 0.22, py - baseH);
+                this.ctx.lineTo(px + armDir * poleW * 0.22, topY + 26 * sc);
                 this.ctx.stroke();
-
-                this.ctx.fillStyle = s.accent || '#00ffcc';
-                this.ctx.fillRect(fx, roofFrontY, fw, Math.max(1.5, 4.5 * pFront.scale));
-
-                this.ctx.fillStyle = '#070b14';
-                this.ctx.fillRect(fx, groundFrontY - frontH * 0.12, fw, frontH * 0.12);
-
-                if (fw > 16) {
-                    const cols = s.winCols || 4;
-                    const rows = s.winRows || 6;
-                    const padX = fw * 0.1;
-                    const padY = frontH * 0.08;
-                    const usableH = frontH * 0.78;
-                    const cellW = (fw - padX * 2) / cols;
-                    const cellH = usableH / rows;
-                    this.ctx.fillStyle = 'rgba(254, 243, 199, 0.56)';
-                    for (let r = 0; r < rows; r++) {
-                        for (let col = 0; col < cols; col++) {
-                            if (((r * 7 + col * 11) % 5) === 0) continue;
-                            this.ctx.fillRect(
-                                fx + padX + col * cellW + cellW * 0.15,
-                                roofFrontY + padY + r * cellH + cellH * 0.2,
-                                Math.max(1.5, cellW * 0.65),
-                                Math.max(1.5, cellH * 0.44)
-                            );
-                        }
-                    }
-                }
-
-                if (s.hasSign && fw > 24) {
-                    const signW = Math.max(4, fw * 0.12);
-                    const signH = frontH * 0.3;
-                    const signX = innerFrontX - signW * 0.5;
-                    const signY = roofFrontY + frontH * 0.22;
-                    this.ctx.fillStyle = s.accent;
-                    this.ctx.fillRect(signX, signY, signW, signH);
-                    this.ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
-                    this.ctx.fillRect(signX + signW * 0.28, signY + 2, signW * 0.44, signH - 4);
-                }
-            } else {
-                // Grounded Curved Highway Streetlamp planted right on the curb!
-                const poleW = Math.max(1.4, 7 * pFront.scale);
-                const poleH = 310 * pFront.scale;
-                const px = pFront.x;
-                const py = pFront.y;
-                const armDir = s.side > 0 ? -1 : 1;
-                const armLen = 74 * pFront.scale;
-
-                this.ctx.strokeStyle = '#64748b';
-                this.ctx.lineWidth = poleW;
-                this.ctx.lineCap = 'round';
-                this.ctx.beginPath();
-                this.ctx.moveTo(px, py);
-                this.ctx.lineTo(px, py - poleH);
-                this.ctx.lineTo(px + armDir * armLen, py - poleH - 8 * pFront.scale);
-                this.ctx.stroke();
-
-                const lx = px + armDir * armLen;
-                const ly = py - poleH - 8 * pFront.scale;
-                this.ctx.fillStyle = s.accent === '#38bdf8' ? 'rgba(186, 230, 253, 0.12)' : 'rgba(253, 230, 138, 0.12)';
-                this.ctx.beginPath();
-                this.ctx.moveTo(lx - 4 * pFront.scale, ly);
-                this.ctx.lineTo(lx + 4 * pFront.scale, ly);
-                this.ctx.lineTo(lx + 54 * pFront.scale, py);
-                this.ctx.lineTo(lx - 54 * pFront.scale, py);
-                this.ctx.closePath();
-                this.ctx.fill();
-
-                this.ctx.fillStyle = '#ffffff';
-                this.ctx.beginPath();
-                this.ctx.arc(lx, ly, Math.max(1.8, 7.5 * pFront.scale), 0, Math.PI * 2);
-                this.ctx.fill();
             }
+
+            // 5. Metallic Cobra-Head LED Housing & Layered Zero-Blur Glow Halo
+            const headW = Math.max(4, 24 * sc);
+            const headH = Math.max(2, 7 * sc);
+            this.ctx.fillStyle = '#1e293b';
+            this.ctx.beginPath();
+            this.ctx.roundRect(lx - headW * 0.5, ly - headH * 0.65, headW, headH, Math.max(1, 3 * sc));
+            this.ctx.fill();
+
+            // Layered soft outer bloom + bright inner LED bar (zero shadowBlur = 120 FPS!)
+            const haloR = Math.max(4, 34 * sc);
+            const haloG = this.ctx.createRadialGradient(lx, ly + 2 * sc, 1, lx, ly + 2 * sc, haloR);
+            haloG.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+            haloG.addColorStop(0.28, isCyan ? 'rgba(56, 189, 248, 0.55)' : 'rgba(253, 224, 71, 0.55)');
+            haloG.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            this.ctx.fillStyle = haloG;
+            this.ctx.beginPath();
+            this.ctx.arc(lx, ly + 2 * sc, haloR, 0, Math.PI * 2);
+            this.ctx.fill();
+
+            this.ctx.fillStyle = '#ffffff';
+            this.ctx.beginPath();
+            this.ctx.ellipse(lx, ly + 2.2 * sc, Math.max(2, 9.5 * sc), Math.max(1.2, 3.6 * sc), 0, 0, Math.PI * 2);
+            this.ctx.fill();
         }
         this.ctx.globalAlpha = 1.0;
 
