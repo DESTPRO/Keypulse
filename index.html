@@ -4541,27 +4541,29 @@ body.focus-on::before {
               <path d="M0,58 L0,40 L18,40 L18,46 L34,46 L34,32 L54,32 L54,48 L74,48 L74,36 L96,36 L96,50 L132,50 L132,42 L154,42 L154,58 Z" fill="#0c0a21"/>
               <path d="M262,58 L262,42 L280,42 L280,34 L298,34 L298,46 L320,46 L320,58 Z" fill="#0c0a21"/>
 
-              <!-- Straight Wet-Asphalt Expressway -->
-              <rect x="0" y="58" width="320" height="72" fill="#080a17"/>
-              <polygon points="198,58 232,58 320,130 92,130" fill="#0f1424"/>
-              <line x1="198" y1="58" x2="92" y2="130" stroke="#f472b6" stroke-width="2.2"/>
-              <line x1="232" y1="58" x2="320" y2="130" stroke="#00ffcc" stroke-width="2.2"/>
-              <line x1="215" y1="58" x2="215" y2="130" stroke="#e2e8f0" stroke-width="1.3" stroke-dasharray="5 6" opacity="0.65"/>
+              <!-- Full-Width Wet-Asphalt 3-Lane Expressway -->
+              <rect x="0" y="58" width="320" height="72" fill="#070a15"/>
+              <polygon points="184,58 246,58 340,130 56,130" fill="#1b2236"/>
+              <polygon points="196,58 234,58 308,130 96,130" fill="#232b42" opacity="0.55"/>
+              <line x1="184" y1="58" x2="56" y2="130" stroke="#f472b6" stroke-width="2.4"/>
+              <line x1="246" y1="58" x2="340" y2="130" stroke="#00ffcc" stroke-width="2.4"/>
+              <line x1="204" y1="58" x2="146" y2="130" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="6 5" opacity="0.82"/>
+              <line x1="226" y1="58" x2="278" y2="130" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="6 5" opacity="0.82"/>
 
               <!-- Glowing Roadside Highway Lights (Both Sides!) -->
-              <g stroke="#64748b" stroke-width="1.6" stroke-linecap="round">
-                <line x1="176" y1="73" x2="176" y2="54"/><line x1="176" y1="54" x2="184" y2="53"/>
-                <line x1="146" y1="93" x2="146" y2="62"/><line x1="146" y1="62" x2="158" y2="61"/>
-                <line x1="112" y1="116" x2="112" y2="72"/><line x1="112" y1="72" x2="128" y2="71"/>
-                <line x1="254" y1="73" x2="254" y2="54"/><line x1="254" y1="54" x2="246" y2="53"/>
-                <line x1="286" y1="98" x2="286" y2="64"/><line x1="286" y1="64" x2="274" y2="63"/>
+              <g stroke="#64748b" stroke-width="1.7" stroke-linecap="round">
+                <line x1="164" y1="69" x2="164" y2="50"/><line x1="164" y1="50" x2="174" y2="49"/>
+                <line x1="126" y1="91" x2="126" y2="58"/><line x1="126" y1="58" x2="140" y2="57"/>
+                <line x1="80" y1="117" x2="80" y2="68"/><line x1="80" y1="68" x2="98" y2="67"/>
+                <line x1="264" y1="71" x2="264" y2="52"/><line x1="264" y1="52" x2="254" y2="51"/>
+                <line x1="298" y1="97" x2="298" y2="62"/><line x1="298" y1="62" x2="284" y2="61"/>
               </g>
               <g>
-                <circle cx="184" cy="53" r="3" fill="#fde047" opacity="0.45"/><circle cx="184" cy="53" r="1.4" fill="#fff"/>
-                <circle cx="158" cy="61" r="4.5" fill="#fde047" opacity="0.42"/><circle cx="158" cy="61" r="2" fill="#fff"/>
-                <circle cx="128" cy="71" r="6" fill="#fde047" opacity="0.4"/><circle cx="128" cy="71" r="2.4" fill="#fff"/>
-                <circle cx="246" cy="53" r="3" fill="#38bdf8" opacity="0.45"/><circle cx="246" cy="53" r="1.4" fill="#fff"/>
-                <circle cx="274" cy="63" r="5" fill="#38bdf8" opacity="0.42"/><circle cx="274" cy="63" r="2.1" fill="#fff"/>
+                <circle cx="174" cy="49" r="3.4" fill="#fde047" opacity="0.48"/><circle cx="174" cy="49" r="1.4" fill="#fff"/>
+                <circle cx="140" cy="57" r="5" fill="#fde047" opacity="0.44"/><circle cx="140" cy="57" r="2" fill="#fff"/>
+                <circle cx="98" cy="67" r="6.5" fill="#fde047" opacity="0.42"/><circle cx="98" cy="67" r="2.5" fill="#fff"/>
+                <circle cx="254" cy="51" r="3.4" fill="#38bdf8" opacity="0.48"/><circle cx="254" cy="51" r="1.4" fill="#fff"/>
+                <circle cx="284" cy="61" r="5.5" fill="#38bdf8" opacity="0.44"/><circle cx="284" cy="61" r="2.2" fill="#fff"/>
               </g>
 
               <!-- SLEEK REAR-VIEW CYBERPUNK SUPERCAR -->
@@ -4622,37 +4624,111 @@ body.focus-on::before {
           <div class="arcade-art">
             <svg class="arcade-art-svg" viewBox="0 0 320 130" preserveAspectRatio="xMidYMid slice">
               <defs>
-                <radialGradient id="knAura" cx="72%" cy="54%" r="50%">
-                  <stop offset="0%" stop-color="#10b981" stop-opacity="0.28"/>
-                  <stop offset="60%" stop-color="#042f2e" stop-opacity="0.12"/>
-                  <stop offset="100%" stop-color="#050812" stop-opacity="0"/>
+                <linearGradient id="knSky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#030812"/>
+                  <stop offset="100%" stop-color="#081a1c"/>
+                </linearGradient>
+                <radialGradient id="knMoonGlow" cx="68%" cy="48%" r="44%">
+                  <stop offset="0%" stop-color="#34d399" stop-opacity="0.34"/>
+                  <stop offset="48%" stop-color="#10b981" stop-opacity="0.14"/>
+                  <stop offset="100%" stop-color="#030812" stop-opacity="0"/>
                 </radialGradient>
+                <radialGradient id="knMoonDisc" cx="45%" cy="40%" r="55%">
+                  <stop offset="0%" stop-color="#ecfdf5" stop-opacity="0.95"/>
+                  <stop offset="62%" stop-color="#6ee7b7" stop-opacity="0.65"/>
+                  <stop offset="100%" stop-color="#059669" stop-opacity="0.18"/>
+                </radialGradient>
+                <linearGradient id="knBlade" x1="0" y1="1" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#64748b"/>
+                  <stop offset="45%" stop-color="#e2e8f0"/>
+                  <stop offset="100%" stop-color="#ffffff"/>
+                </linearGradient>
+                <linearGradient id="knSlash" x1="0" y1="1" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#10b981" stop-opacity="0"/>
+                  <stop offset="40%" stop-color="#34d399" stop-opacity="0.88"/>
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0.98"/>
+                </linearGradient>
+                <linearGradient id="knSuit" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#1e293b"/>
+                  <stop offset="55%" stop-color="#0f172a"/>
+                  <stop offset="100%" stop-color="#04070f"/>
+                </linearGradient>
               </defs>
-              <rect width="320" height="130" fill="#050914"/>
-              <rect width="320" height="130" fill="url(#knAura)"/>
-              <!-- Dojo Concentric Arena Rings -->
-              <circle cx="228" cy="66" r="46" fill="none" stroke="rgba(16,185,129,0.18)" stroke-width="1.2"/>
-              <circle cx="228" cy="66" r="28" fill="none" stroke="rgba(255,0,60,0.34)" stroke-width="1.4" stroke-dasharray="6 4"/>
-              <!-- Razor Katana Energy Crescent Slash -->
-              <path d="M168 104 Q220 44 290 22" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="round" opacity="0.45"/>
-              <path d="M174 100 Q222 48 286 26" fill="none" stroke="#34d399" stroke-width="2.6" stroke-linecap="round"/>
-              <path d="M184 96 Q224 54 280 32" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round"/>
-              <!-- Compact Metallic Flying Shurikens -->
-              <g transform="translate(88, 62) rotate(20)">
-                <circle cx="0" cy="0" r="11" fill="#f59e0b" opacity="0.18"/>
-                <polygon points="0,-11 2.6,-2.6 11,0 2.6,2.6 0,11 -2.6,2.6 -11,0 -2.6,-2.6" fill="#fbbf24" stroke="#ffffff" stroke-width="0.7"/>
-                <circle cx="0" cy="0" r="2" fill="#050914"/>
+
+              <!-- Night Dojo Sky & Emerald Moonlit Backdrop -->
+              <rect width="320" height="130" fill="url(#knSky)"/>
+              <rect width="320" height="130" fill="url(#knMoonGlow)"/>
+              <circle cx="218" cy="64" r="39" fill="url(#knMoonDisc)" opacity="0.35"/>
+              <circle cx="218" cy="64" r="46" fill="none" stroke="rgba(52,211,153,0.22)" stroke-width="1" stroke-dasharray="5 5"/>
+              <!-- Distant Pagoda Roof Silhouette on Left -->
+              <path d="M0,130 L0,104 L18,104 L26,95 L56,95 L64,104 L82,104 L82,130 Z" fill="#040a14" opacity="0.85"/>
+              <path d="M12,96 Q41,90 70,96" fill="none" stroke="rgba(16,185,129,0.28)" stroke-width="1.2"/>
+
+              <!-- Sweeping Emerald Katana Energy Crescent Arc -->
+              <path d="M138,116 Q204,102 288,18 Q232,88 158,120 Z" fill="url(#knSlash)" opacity="0.38"/>
+              <path d="M150,112 Q218,86 292,16" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M168,106 Q226,80 288,20" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round" opacity="0.9"/>
+
+              <!-- Flying Metallic Shurikens with Speed Streaks -->
+              <line x1="28" y1="68" x2="72" y2="62" stroke="#fbbf24" stroke-width="1.2" stroke-linecap="round" opacity="0.45"/>
+              <line x1="40" y1="74" x2="74" y2="69" stroke="#34d399" stroke-width="1" stroke-linecap="round" opacity="0.35"/>
+              <g transform="translate(86, 61) rotate(18)">
+                <circle cx="0" cy="0" r="12" fill="#fbbf24" opacity="0.16"/>
+                <polygon points="0,-12 2.8,-2.8 12,0 2.8,2.8 0,12 -2.8,2.8 -12,0 -2.8,-2.8" fill="#fbbf24" stroke="#ffffff" stroke-width="0.7"/>
+                <circle cx="0" cy="0" r="2.2" fill="#050914"/>
               </g>
-              <g transform="translate(132, 46) rotate(48)">
-                <polygon points="0,-7.5 1.8,-1.8 7.5,0 1.8,1.8 0,7.5 -1.8,1.8 -7.5,0 -1.8,-1.8" fill="#34d399" stroke="#ffffff" stroke-width="0.6"/>
-                <circle cx="0" cy="0" r="1.4" fill="#050914"/>
+              <g transform="translate(128, 46) rotate(44)">
+                <polygon points="0,-8 2,-2 8,0 2,2 0,8 -2,2 -8,0 -2,-2" fill="#e2e8f0" stroke="#34d399" stroke-width="0.7"/>
+                <circle cx="0" cy="0" r="1.5" fill="#050914"/>
               </g>
-              <!-- Shadow Ninja Center Figure & Flowing Crimson Scarf -->
-              <path d="M222 72 Q204 86 212 104" fill="none" stroke="#ff003c" stroke-width="3.2" stroke-linecap="round"/>
-              <circle cx="228" cy="64" r="10.5" fill="#0b1120" stroke="#10b981" stroke-width="2"/>
-              <rect x="220" y="61" width="16" height="3.5" rx="1.5" fill="#ff003c"/>
-              <circle cx="225" cy="62.8" r="1.2" fill="#fff"/>
-              <circle cx="231" cy="62.8" r="1.2" fill="#fff"/>
+
+              <!-- SHADOW SHINOBI WARRIOR (HERO POSE WITH KATANA & FLOWING CRIMSON HEADBAND) -->
+              <g transform="translate(214, 70)">
+                <!-- Flowing Twin Crimson Headband Tails Whipping Left -->
+                <path d="M-12,-22 Q-30,-27 -48,-17 Q-34,-14 -14,-16 Z" fill="#e11d48"/>
+                <path d="M-11,-19 Q-28,-17 -44,-7 Q-31,-6 -13,-13 Z" fill="#ff003c" opacity="0.92"/>
+
+                <!-- Sheathed Scabbard (Saya) Angled Across Back -->
+                <line x1="-26" y1="-20" x2="18" y2="28" stroke="#0b1324" stroke-width="4.5" stroke-linecap="round"/>
+                <line x1="-26" y1="-20" x2="18" y2="28" stroke="#10b981" stroke-width="0.9" stroke-dasharray="3 4"/>
+
+                <!-- Sculpted Armored Shinobi Torso & Shoulders -->
+                <path d="M-28,48 L-24,14 Q-22,2 -10,-2 L10,-2 Q22,2 26,16 L30,48 Z" fill="url(#knSuit)" stroke="#334155" stroke-width="1.2"/>
+                <!-- Layered Shoulder Pauldrons (Emerald Trim) -->
+                <path d="M-25,14 Q-19,2 -9,0 L-12,13 Z" fill="#1e293b" stroke="#10b981" stroke-width="1"/>
+                <path d="M25,14 Q19,2 9,0 L12,13 Z" fill="#1e293b" stroke="#10b981" stroke-width="1"/>
+                <!-- Crossed Tactical Chest Straps & Crimson Obi Belt -->
+                <path d="M-13,2 L15,34 M13,2 L-15,34" stroke="#10b981" stroke-width="1.6" opacity="0.78"/>
+                <rect x="-21" y="31" width="42" height="6.5" rx="2" fill="#e11d48"/>
+                <rect x="-5" y="30" width="10" height="8.5" rx="1.8" fill="#0f172a" stroke="#fbbf24" stroke-width="1"/>
+
+                <!-- Hooded Ninja Cowl & Sculpted Face Mask -->
+                <path d="M-14,-15 Q-15,-34 0,-36 Q15,-34 14,-15 L12,-2 Q0,4 -12,-2 Z" fill="url(#knSuit)" stroke="#475569" stroke-width="1.2"/>
+                <!-- Crimson Headband & Steel Forehead Plate -->
+                <path d="M-14,-23 Q0,-26 14,-23 L14,-18 Q0,-21 -14,-18 Z" fill="#ff003c"/>
+                <rect x="-6.5" y="-24.2" width="13" height="5" rx="1.4" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.8"/>
+                <line x1="-3.5" y1="-21.7" x2="3.5" y2="-21.7" stroke="#0f172a" stroke-width="1"/>
+                <!-- Exposed Narrow Eye-Slit & Fierce Glowing Warrior Eyes -->
+                <path d="M-10,-16 Q0,-18 10,-16 L9,-10 Q0,-11 -9,-10 Z" fill="#090d16"/>
+                <polygon points="-8,-14 -2,-12.5 -3.5,-11 -7.5,-12" fill="#34d399"/>
+                <polygon points="8,-14 2,-12.5 3.5,-11 7.5,-12" fill="#34d399"/>
+                <circle cx="-4.8" cy="-12.6" r="0.9" fill="#ffffff"/>
+                <circle cx="4.8" cy="-12.6" r="0.9" fill="#ffffff"/>
+                <!-- Draped Neck Scarf Wrap -->
+                <path d="M-13,-3 Q0,3 13,-3 L15,4 Q0,10 -15,4 Z" fill="#be123c"/>
+
+                <!-- Action Arm & Drawn Gleaming Katana Sword -->
+                <path d="M14,10 Q24,18 16,28 L6,24" fill="none" stroke="#1e293b" stroke-width="7.5" stroke-linecap="round"/>
+                <!-- Katana Blade Slicing Upward-Right -->
+                <polygon points="18,20 74,-44 76,-40 22,23" fill="url(#knBlade)"/>
+                <line x1="20" y1="21" x2="75" y2="-43" stroke="#ffffff" stroke-width="1.1"/>
+                <!-- Golden Tsuba (Handguard) & Wrapped Hilt -->
+                <line x1="12" y1="16" x2="23" y2="25" stroke="#fbbf24" stroke-width="2.6" stroke-linecap="round"/>
+                <line x1="16" y1="22" x2="3" y2="35" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+                <line x1="15" y1="23" x2="4" y2="34" stroke="#10b981" stroke-width="1.2" stroke-dasharray="2 2"/>
+                <!-- Gloved Hand Gripping Katana -->
+                <circle cx="13" cy="24" r="4.5" fill="#0f172a" stroke="#10b981" stroke-width="1.1"/>
+              </g>
             </svg>
             <div class="art-top-row">
               <span class="arcade-genre-tag">04 · DOJO DEFENCE</span>
@@ -9900,6 +9976,9 @@ class TypingRacerGame {
             this.canvas.height = this.canvas.parentElement.clientHeight;
             this.focalLength = Math.max(260, this.canvas.width * 0.56);
             this.cameraY = this.canvas.height * 0.57;
+            this.roadHalfW = Math.round(Math.max(465, Math.min(760, this.canvas.width * 0.64)));
+            const laneStep = Math.round(this.roadHalfW * 0.57);
+            this.laneOffsets = [-laneStep, 0, laneStep];
             this._skyCache = null;
             this._floorCache = null;
             this._vigCache = null;
@@ -10774,25 +10853,24 @@ class TypingRacerGame {
         }
 
         // ==========================================
-        // 3. REALISTIC STRAIGHT WET-ASPHALT EXPRESSWAY & CRISP CONTINUOUS SIDE LINES
+        // 3. FULL-WIDTH REALISTIC 3-LANE ASPHALT EXPRESSWAY (VISIBLE ACROSS ALL LANES!)
         // ==========================================
         if (!this._floorCache) {
             const fg = this.ctx.createLinearGradient(0, horizonY, 0, this.canvas.height);
-            fg.addColorStop(0, '#141129');
-            fg.addColorStop(0.22, '#0a0e1b');
-            fg.addColorStop(1, '#050810');
+            fg.addColorStop(0, '#0f0c20');
+            fg.addColorStop(0.28, '#080b15');
+            fg.addColorStop(1, '#04060c');
             this._floorCache = fg;
         }
         this.ctx.fillStyle = this._floorCache;
         this.ctx.fillRect(0, horizonY, this.canvas.width, this.canvas.height - horizonY);
 
-        const rHalf = this.roadHalfW || 415;
-        const curbOuter = rHalf + 38;
-        const sidewalkOuter = rHalf + 480;
+        const rHalf = this.roadHalfW || 520;
+        const curbOuter = rHalf + 48;
+        const sidewalkOuter = rHalf + 680;
         const bottomY = this.canvas.height + 6;
         const bottomScale = Math.max(1, (bottomY - horizonY) / Math.max(1, this.cameraY));
 
-        // Exact continuous straight edge coordinates at bottom of screen (converging cleanly to vanishing point!)
         const bxRoadL = centerX - rHalf * bottomScale;
         const bxRoadR = centerX + rHalf * bottomScale;
         const bxCurbL = centerX - curbOuter * bottomScale;
@@ -10800,25 +10878,30 @@ class TypingRacerGame {
         const bxSwL = centerX - sidewalkOuter * bottomScale;
         const bxSwR = centerX + sidewalkOuter * bottomScale;
 
-        // Concrete Sidewalk Decks (Smooth unbroken perspective polygons)
-        this.ctx.fillStyle = '#0b101d';
+        // Outer Midnight Sidewalk Aprons
+        this.ctx.fillStyle = '#090d18';
         this.ctx.beginPath();
         this.ctx.moveTo(centerX, horizonY); this.ctx.lineTo(bxSwL, bottomY); this.ctx.lineTo(bxCurbL, bottomY); this.ctx.closePath();
         this.ctx.moveTo(centerX, horizonY); this.ctx.lineTo(bxCurbR, bottomY); this.ctx.lineTo(bxSwR, bottomY); this.ctx.closePath();
         this.ctx.fill();
 
-        // Sleek Steel Concrete Shoulders / Curbs along both edges
-        this.ctx.fillStyle = '#1e293b';
+        // Raised Concrete Highway Shoulders / Curbs
+        const curbGrad = this.ctx.createLinearGradient(0, horizonY, 0, bottomY);
+        curbGrad.addColorStop(0, '#2a2845');
+        curbGrad.addColorStop(0.35, '#263248');
+        curbGrad.addColorStop(1, '#1e293b');
+        this.ctx.fillStyle = curbGrad;
         this.ctx.beginPath();
         this.ctx.moveTo(centerX, horizonY); this.ctx.lineTo(bxCurbL, bottomY); this.ctx.lineTo(bxRoadL, bottomY); this.ctx.closePath();
         this.ctx.moveTo(centerX, horizonY); this.ctx.lineTo(bxRoadR, bottomY); this.ctx.lineTo(bxCurbR, bottomY); this.ctx.closePath();
         this.ctx.fill();
 
-        // Main Dark Wet-Asphalt Highway Surface Polygon (Zero stepping, zero gaps!)
+        // FULL-WIDTH REALISTIC CHARCOAL-SLATE ASPHALT SURFACE (CLEARLY VISIBLE ACROSS ALL 3 LANES!)
         const roadGrad = this.ctx.createLinearGradient(0, horizonY, 0, bottomY);
-        roadGrad.addColorStop(0, '#18142c');
-        roadGrad.addColorStop(0.24, '#111625');
-        roadGrad.addColorStop(1, '#0a0e18');
+        roadGrad.addColorStop(0, '#2e2545');
+        roadGrad.addColorStop(0.22, '#22283c');
+        roadGrad.addColorStop(0.65, '#192030');
+        roadGrad.addColorStop(1, '#121826');
         this.ctx.fillStyle = roadGrad;
         this.ctx.beginPath();
         this.ctx.moveTo(centerX, horizonY);
@@ -10827,36 +10910,56 @@ class TypingRacerGame {
         this.ctx.closePath();
         this.ctx.fill();
 
-        // Subtle Center Wet-Asphalt City-Light Sheen
+        // Moving Asphalt Surface Depth Bands across the ENTIRE road width (-rHalf to +rHalf)
+        this.dashOffset = (this.dashOffset || 0) - speedMuliplier * 2.2;
+        const dashCycle = 210;
+        while (this.dashOffset < 0) this.dashOffset += dashCycle;
+
+        for (let i = -1; i < 20; i++) {
+            const z1 = (i * dashCycle) + this.dashOffset;
+            const z2 = z1 + (dashCycle * 0.5);
+            if (z2 <= 1 || z1 > this.maxZ) continue;
+            const pL1 = this.project3D(-rHalf, this.cameraY, Math.max(1, z1));
+            const pR1 = this.project3D(rHalf, this.cameraY, Math.max(1, z1));
+            const pL2 = this.project3D(-rHalf, this.cameraY, Math.min(this.maxZ, z2));
+            const pR2 = this.project3D(rHalf, this.cameraY, Math.min(this.maxZ, z2));
+            if (pL1.y <= horizonY) continue;
+            this.ctx.fillStyle = 'rgba(255, 255, 255, 0.032)';
+            this.ctx.beginPath();
+            this.ctx.moveTo(pL2.x, pL2.y);
+            this.ctx.lineTo(pR2.x, pR2.y);
+            this.ctx.lineTo(pR1.x, pR1.y);
+            this.ctx.lineTo(pL1.x, pL1.y);
+            this.ctx.closePath();
+            this.ctx.fill();
+        }
+
+        // Full-Width Subtle Horizon City-Glow Reflection on Wet Tarmac
         const sheenG = this.ctx.createLinearGradient(0, horizonY, 0, bottomY);
-        sheenG.addColorStop(0, 'rgba(244, 114, 182, 0.14)');
-        sheenG.addColorStop(0.45, 'rgba(56, 189, 248, 0.06)');
+        sheenG.addColorStop(0, 'rgba(244, 114, 182, 0.16)');
+        sheenG.addColorStop(0.38, 'rgba(56, 189, 248, 0.06)');
         sheenG.addColorStop(1, 'rgba(0, 255, 204, 0.02)');
         this.ctx.fillStyle = sheenG;
         this.ctx.beginPath();
         this.ctx.moveTo(centerX, horizonY);
-        this.ctx.lineTo(centerX + (rHalf * 0.42) * bottomScale, bottomY);
-        this.ctx.lineTo(centerX - (rHalf * 0.42) * bottomScale, bottomY);
+        this.ctx.lineTo(bxRoadR, bottomY);
+        this.ctx.lineTo(bxRoadL, bottomY);
         this.ctx.closePath();
         this.ctx.fill();
 
-        // Smooth Moving Asphalt Depth Strips & Curb Reflector Ticks (For crisp speed sensation!)
-        this.dashOffset = (this.dashOffset || 0) - speedMuliplier * 2.2;
-        const dashCycle = 240;
-        while (this.dashOffset < 0) this.dashOffset += dashCycle;
-
-        // Crisp Tapered Moving Dashed Lane Dividers (-140 & +140)
-        [-140, 140].forEach(lx => {
-            for (let i = 0; i < 18; i++) {
+        // Crisp Tapered Moving Dashed Lane Dividers (Aligned cleanly to exact 1/3 & 2/3 of full road width!)
+        const laneDivX = Math.round(rHalf * 0.333);
+        [-laneDivX, laneDivX].forEach(lx => {
+            for (let i = -1; i < 22; i++) {
                 const z1 = (i * dashCycle) + this.dashOffset;
-                const z2 = z1 + 108;
-                if (z1 > this.maxZ) continue;
+                const z2 = z1 + 106;
+                if (z2 <= 1 || z1 > this.maxZ) continue;
                 const p1 = this.project3D(lx, this.cameraY, Math.max(1, z1));
                 const p2 = this.project3D(lx, this.cameraY, Math.min(this.maxZ, z2));
                 if (p1.y <= horizonY) continue;
-                const w1 = Math.max(0.8, 5.5 * p1.scale);
-                const w2 = Math.max(0.5, 5.5 * p2.scale);
-                this.ctx.fillStyle = 'rgba(226, 232, 240, 0.84)';
+                const w1 = Math.max(0.9, 6.2 * p1.scale);
+                const w2 = Math.max(0.5, 6.2 * p2.scale);
+                this.ctx.fillStyle = 'rgba(241, 245, 249, 0.9)';
                 this.ctx.beginPath();
                 this.ctx.moveTo(p2.x - w2, p2.y);
                 this.ctx.lineTo(p2.x + w2, p2.y);
@@ -10867,19 +10970,19 @@ class TypingRacerGame {
             }
         });
 
-        // Subtle Roadside Cat-Eye Reflector Markers along shoulders
+        // Alternating Curb Rumble Strips / Cat-Eye Reflector Markers along shoulders
         [-1, 1].forEach(side => {
-            const rx = side * (rHalf + 18);
-            this.ctx.fillStyle = side < 0 ? 'rgba(244, 114, 182, 0.72)' : 'rgba(0, 255, 204, 0.72)';
-            for (let i = 0; i < 16; i++) {
+            const rx = side * (rHalf + 22);
+            this.ctx.fillStyle = side < 0 ? 'rgba(244, 114, 182, 0.8)' : 'rgba(0, 255, 204, 0.8)';
+            for (let i = -1; i < 20; i++) {
                 const z1 = (i * dashCycle) + this.dashOffset;
-                const z2 = z1 + 52;
-                if (z1 > this.maxZ) continue;
+                const z2 = z1 + 64;
+                if (z2 <= 1 || z1 > this.maxZ) continue;
                 const p1 = this.project3D(rx, this.cameraY, Math.max(1, z1));
                 const p2 = this.project3D(rx, this.cameraY, Math.min(this.maxZ, z2));
                 if (p1.y <= horizonY) continue;
-                const w1 = Math.max(0.7, 3.6 * p1.scale);
-                const w2 = Math.max(0.4, 3.6 * p2.scale);
+                const w1 = Math.max(0.8, 4.2 * p1.scale);
+                const w2 = Math.max(0.4, 4.2 * p2.scale);
                 this.ctx.beginPath();
                 this.ctx.moveTo(p2.x - w2, p2.y);
                 this.ctx.lineTo(p2.x + w2, p2.y);
@@ -10893,16 +10996,14 @@ class TypingRacerGame {
         // RAZOR-SHARP CONTINUOUS TAPERED ROAD EDGE LINES (ZERO BREAKS, EXACT PERSPECTIVE!)
         const drawTaperedEdge = (edgeX, nearHalfW, col, glowCol) => {
             const bx = centerX + edgeX * bottomScale;
-            // Subtle soft outer sheen ribbon
             this.ctx.fillStyle = glowCol;
             this.ctx.beginPath();
             this.ctx.moveTo(centerX, horizonY);
-            this.ctx.lineTo(bx + nearHalfW * 2.4, bottomY);
-            this.ctx.lineTo(bx - nearHalfW * 2.4, bottomY);
+            this.ctx.lineTo(bx + nearHalfW * 2.5, bottomY);
+            this.ctx.lineTo(bx - nearHalfW * 2.5, bottomY);
             this.ctx.closePath();
             this.ctx.fill();
 
-            // Crisp solid perspective edge stripe
             this.ctx.fillStyle = col;
             this.ctx.beginPath();
             this.ctx.moveTo(centerX, horizonY);
@@ -10912,14 +11013,14 @@ class TypingRacerGame {
             this.ctx.fill();
         };
 
-        // Inner white-bright highway safety lines + clean neon-accent outer border strips
-        drawTaperedEdge(-rHalf, 4.2, '#f472b6', 'rgba(244, 114, 182, 0.22)');
-        drawTaperedEdge(rHalf, 4.2, '#00ffcc', 'rgba(0, 255, 204, 0.22)');
-        drawTaperedEdge(-rHalf + 14, 1.8, 'rgba(248, 250, 252, 0.72)', 'rgba(255, 255, 255, 0.08)');
-        drawTaperedEdge(rHalf - 14, 1.8, 'rgba(248, 250, 252, 0.72)', 'rgba(255, 255, 255, 0.08)');
-        // Outer metallic sidewalk curb border lines
-        drawTaperedEdge(-curbOuter, 2.2, '#475569', 'rgba(15, 23, 42, 0.2)');
-        drawTaperedEdge(curbOuter, 2.2, '#475569', 'rgba(15, 23, 42, 0.2)');
+        // Neon-accent outer border lines + crisp bright highway safety edge lines
+        drawTaperedEdge(-rHalf, 4.6, '#f472b6', 'rgba(244, 114, 182, 0.26)');
+        drawTaperedEdge(rHalf, 4.6, '#00ffcc', 'rgba(0, 255, 204, 0.26)');
+        drawTaperedEdge(-rHalf + 18, 2.0, 'rgba(248, 250, 252, 0.78)', 'rgba(255, 255, 255, 0.08)');
+        drawTaperedEdge(rHalf - 18, 2.0, 'rgba(248, 250, 252, 0.78)', 'rgba(255, 255, 255, 0.08)');
+        // Outer metallic highway guardrail curb lines
+        drawTaperedEdge(-curbOuter, 2.6, '#64748b', 'rgba(15, 23, 42, 0.25)');
+        drawTaperedEdge(curbOuter, 2.6, '#64748b', 'rgba(15, 23, 42, 0.25)');
 
         // ==========================================
         // 5. REALISTIC GLOWING HIGHWAY ROAD LIGHTS (BOTH SIDES — NO ROADSIDE BUILDINGS!)
@@ -10954,12 +11055,12 @@ class TypingRacerGame {
             const ly = topY - 12 * sc;
             const isCyan = s.accent === '#38bdf8';
 
-            // 1. Soft Wet-Asphalt Light Pool Reflection directly beneath lamp
-            const poolRx = Math.max(6, 78 * sc);
-            const poolRy = Math.max(2, 16 * sc);
-            this.ctx.fillStyle = isCyan ? 'rgba(56, 189, 248, 0.16)' : 'rgba(253, 224, 71, 0.15)';
+            // 1. Wide Wet-Asphalt Light Pool Reflection illuminating the road lane
+            const poolRx = Math.max(8, 128 * sc);
+            const poolRy = Math.max(2.5, 22 * sc);
+            this.ctx.fillStyle = isCyan ? 'rgba(56, 189, 248, 0.2)' : 'rgba(253, 224, 71, 0.19)';
             this.ctx.beginPath();
-            this.ctx.ellipse(lx, py + 2 * sc, poolRx, poolRy, 0, 0, Math.PI * 2);
+            this.ctx.ellipse(lx + armDir * 24 * sc, py + 2 * sc, poolRx, poolRy, 0, 0, Math.PI * 2);
             this.ctx.fill();
 
             // 2. Soft Downward Volumetric Light Cone illuminating the road edge
